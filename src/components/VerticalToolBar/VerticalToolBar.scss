@@ -1,0 +1,30 @@
+.verticalToolBarContainer {
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  margin-bottom: 64px;
+
+  background-color: var(--tools-header-background);
+  width: 88px;
+  z-index: 68;
+  height: calc(100% - 64px); // to account for header
+
+  &.closed {
+    height: 0px;
+    width: 0px;
+    display: none;
+  }
+
+  .ActionButton {
+    margin-top: 12px;
+    margin-bottom: 12px;
+    border-radius: 0;
+    height: 60px;
+    width: 60px;
+    border: 2px solid white;
+    padding: 3px;
+  }
+}
