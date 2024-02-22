@@ -17,7 +17,7 @@ function HeaderContainer() {
     return (
       <>
         <Header />
-        <ToolsHeader />
+        {/* <ToolsHeader /> */}
       </>
     );
   }
