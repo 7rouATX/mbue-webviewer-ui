@@ -7,6 +7,10 @@ import selectors from 'selectors';
 import core from 'core';
 import actions from 'actions';
 
+// mbue components
+import VerticalToolBar from 'components/VerticalToolBar';
+
+// apryse components
 import LogoBar from 'components/LogoBar';
 import Accessibility from 'components/Accessibility';
 import Header from 'components/Header';
@@ -366,6 +370,7 @@ const App = ({ removeEventHandlers }) => {
           {panels}
           {!isMultiViewerMode && <DocumentContainer />}
           {window?.ResizeObserver && <MultiViewer />}
+          <VerticalToolBar />
           <RightHeader />
           {!customizableUI && <RightPanel dataElement={DataElements.SEARCH_PANEL} onResize={(width) => dispatch(actions.setSearchPanelWidth(width))}>
             <LazyLoadWrapper

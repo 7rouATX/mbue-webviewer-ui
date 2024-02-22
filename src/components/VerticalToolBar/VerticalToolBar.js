@@ -46,12 +46,6 @@ const VerticalToolBar = () => {
       handlerKey: 'AnnotationCreateTextHighlight'
     },
     {
-      dataElement: 'calibrationToolButton',
-      handlerKey: 'AnnotationCreateCalibrationMeasurement',
-      img: '',
-      text: 'Calibrate',
-    },
-    {
       dataElement: 'distanceMeasurementToolButton',
       // img: 'icon-tool-measurement-distance-line',
       img: '',
@@ -85,7 +79,7 @@ const VerticalToolBar = () => {
                 className="Button tool-button"
                 dataElement={tool.dataElement}
                 label={tool.text}
-                title={tool.text}
+                // title={tool.text}
                 // img={tool.img}
                 onClick={() => handleSetToolModeAndGroup(tool.handlerKey)}
               />
