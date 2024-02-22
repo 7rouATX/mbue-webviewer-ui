@@ -167,11 +167,12 @@ export default {
         { type: 'toolButton', toolName: 'Pan' },
         { type: 'toolButton', toolName: 'TextSelect' }, // For mobile
         { type: 'toolButton', toolName: 'AnnotationEdit', hidden: ['small-mobile', 'mobile'] },
-        {
-          type: 'customElement',
-          render: () => <Ribbons />,
-          className: 'custom-ribbons-container',
-        },
+        // {
+        //   type: 'customElement',
+        //   render: () => <Ribbons />,
+        //   className: 'custom-ribbons-container',
+        // },
+        { type: 'spacer' },
         {
           type: 'toggleElementButton',
           dataElement: 'searchButton',
