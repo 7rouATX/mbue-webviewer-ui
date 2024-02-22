@@ -31,7 +31,6 @@ class Header extends React.PureComponent {
 
     return (
       <React.Fragment>
-        <TabsHeader />
         <div
           className={classNames({
             Header: true,
@@ -43,6 +42,7 @@ class Header extends React.PureComponent {
           {(!isToolsHeaderOpen || currentToolbarGroup === 'toolbarGroup-View') && !isMultiTab
           && <div className="view-header-border" />}
         </div>
+        <TabsHeader />
       </React.Fragment>
     );
   }
