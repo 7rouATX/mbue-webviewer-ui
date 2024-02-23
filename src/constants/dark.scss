@@ -1,10 +1,10 @@
 :root {
-  --blue-1: #192530;
-  --blue-2: #1B2B3A;
-  --blue-3: #334250;
-  --blue-4: #334758;
-  --blue-5: #1A4971;
-  --blue-6: #3183C8;
+  --blue-1: #430920;
+  --blue-2: #700f36;
+  --blue-3: #871241;
+  --blue-4: #b41856;
+  --blue-5: #e01f6c;
+  --blue-6: #E64486;
 
   --gray-0: #000000;
   --gray-1: #16181C;
@@ -20,9 +20,11 @@
   --gray-11: #F8F9FA;
   --gray-12: #FFFFFF;
 
-  --mbue-gray: #fff;
-  --mbue-pink: #fff;
-  --mbue-light-pink: #fff;
+  --mbue-gray: #333333;
+  --mbue-light-gray: #E5E5E5;
+
+  --mbue-pink: #E64486;
+  --mbue-light-pink: #b41856;
   
   --yellow-1: #e1b90080;
   --red: red;
@@ -67,7 +69,7 @@
   --border: var(--gray-4);
   --selected-icon-color: var(--gray-8);
   --view-header-icon-active-fill: var(--gray-10);
-  --document-background-color: var(--gray-2);
+  --document-background-color: var(--mbue-light-gray-2);
 
   --view-header-button-hover: var(--blue-3);
   --view-header-button-active: var(--blue-4);
@@ -96,8 +98,8 @@
   --note-box-shadow: var(--gray-2);
   --note-box-shadow-expanded: var(--gray-2);
 
-  --tools-header-background: var(--gray-1);
-  --view-header-background: var(--gray-3);
+  --tools-header-background: var(--mbue-gray);
+  --view-header-background: var(--mbue-gray);
   --tools-overlay-background: var(--gray-2);
 
 
