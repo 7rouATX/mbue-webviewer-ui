@@ -12,11 +12,6 @@ import selectors from 'selectors';
 import './VerticalToolBar.scss';
 
 const VerticalToolBar = () => {
-  const store = useStore();
-
-  const handleSetToolModeAndGroup = (toolMode) => {
-    setToolModeAndGroup(store, toolMode);
-  };
 
   const rightPanelDataElements = [
     DataElements.SEARCH_PANEL,
@@ -74,20 +69,43 @@ const VerticalToolBar = () => {
         {
           tools.map((tool, idx) => {
             return (
-              <ActionButton
+              <CustomToolButton
+                tool={tool}
                 key={idx}
-                className="Button tool-button"
-                dataElement={tool.dataElement}
-                label={tool.text}
-                // title={tool.text}
-                // img={tool.img}
-                onClick={() => handleSetToolModeAndGroup(tool.handlerKey)}
               />
             );
           })
         }
       </div>
     </div>
+  );
+};
+
+const CustomToolButton = ({ tool }) => {
+
+  const store = useStore();
+
+  const handleSetToolModeAndGroup = (toolMode) => {
+    setToolModeAndGroup(store, toolMode);
+  };
+
+  const [
+    isActive,
+  ] = useSelector(
+    (state) => [
+      selectors.getActiveToolName(state) === tool.handlerKey,
+    ],
+  );
+
+  return (
+    <ActionButton
+      className={classNames('Button tool-button', { 'active': isActive})}
+      dataElement={tool.dataElement}
+      label={tool.text}
+      // title={tool.text}
+      // img={tool.img}
+      onClick={() => handleSetToolModeAndGroup(tool.handlerKey)}
+    />
   );
 };
 
