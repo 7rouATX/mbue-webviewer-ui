@@ -9,8 +9,17 @@
 
   background-color: var(--tools-header-background);
   width: 88px;
+  height: 100%;
   z-index: 68;
-  height: calc(100% - 64px); // to account for header
+
+  .verticalToolBar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    height: calc(100% - 64px);
+  }
 
   &.closed {
     height: 0px;
