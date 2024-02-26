@@ -27,36 +27,44 @@ const VerticalToolBar = () => {
     rightPanelDataElements.some((dataElement) => selectors.isElementOpen(state, dataElement))
   );
 
+  /*
+   pan Pan
+   freetext AnnotationCreateFreeText
+   highlight AnnotationCreateTextHighlight
+   stickynote AnnotationCreateSticky
+   arrow AnnotationCreateArrow
+   line AnnotationCreateLine
+   polygon AnnotationCreatePolygon
+   rectangle AnnotationCreateRectangle
+   arc AnnotationCreateArc
+   cloud AnnotationCreatePolygonCloud
+   distance AnnotationCreateDistanceMeasurement
+   */
+
   const tools = [
+    {
+      dataElement: 'panToolButton',
+      text: 'tool.pan',
+      handlerKey: 'Pan',
+    },
     {
       dataElement: 'freeTextToolButton',
       text: 'Text',
-      img: '',
       handlerKey: 'AnnotationCreateFreeText'
     },
     {
       dataElement: 'textHighlightToolButton',
       text: 'Highlight',
-      img: '',
       handlerKey: 'AnnotationCreateTextHighlight'
     },
     {
       dataElement: 'distanceMeasurementToolButton',
-      // img: 'icon-tool-measurement-distance-line',
-      img: '',
       text: 'Measure',
       handlerKey: 'AnnotationCreateDistanceMeasurement'
     },
     {
-      dataElement: 'panToolButton',
-      text: 'tool.pan',
-      img: 'icon-header-pan',
-      handlerKey: 'Pan',
-    },
-    {
       dataElement: 'shapeToolGroupButton',
       text: 'Rect',
-      img: '',
       handlerKey: 'AnnotationCreateRectangle',
     },
   ];
@@ -102,8 +110,6 @@ const CustomToolButton = ({ tool }) => {
       className={classNames('Button tool-button', { 'active': isActive})}
       dataElement={tool.dataElement}
       label={tool.text}
-      // title={tool.text}
-      // img={tool.img}
       onClick={() => handleSetToolModeAndGroup(tool.handlerKey)}
     />
   );
