@@ -58,14 +58,44 @@ const VerticalToolBar = () => {
       handlerKey: 'AnnotationCreateTextHighlight'
     },
     {
-      dataElement: 'distanceMeasurementToolButton',
-      text: 'Measure',
-      handlerKey: 'AnnotationCreateDistanceMeasurement'
+      dataElement: 'stickyToolButton',
+      text: 'Sticky',
+      handlerKey: 'AnnotationCreateSticky'
+    },
+    {
+      dataElement: 'arrowToolButton',
+      text: 'Arrow',
+      handlerKey: 'AnnotationCreateArrow'
+    },
+    {
+      dataElement: 'lineToolButton',
+      text: 'Line',
+      handlerKey: 'AnnotationCreateLine'
+    },
+    {
+      dataElement: 'polygonToolButton',
+      text: 'Polygon',
+      handlerKey: 'AnnotationCreatePolygon'
     },
     {
       dataElement: 'shapeToolGroupButton',
       text: 'Rect',
       handlerKey: 'AnnotationCreateRectangle',
+    },
+    {
+      dataElement: 'arcMeasurementToolButton',
+      text: 'Arc',
+      handlerKey: 'AnnotationCreateArc'
+    },
+    {
+      dataElement: 'cloudToolButton',
+      text: 'Cloud',
+      handlerKey: 'AnnotationCreatePolygonCloud'
+    },
+    {
+      dataElement: 'distanceMeasurementToolButton',
+      text: 'Measure',
+      handlerKey: 'AnnotationCreateDistanceMeasurement'
     },
   ];
 
