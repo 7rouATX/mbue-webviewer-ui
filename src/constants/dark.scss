@@ -1,10 +1,10 @@
 :root {
-  --blue-1: #430920;
-  --blue-2: #700f36;
-  --blue-3: #871241;
-  --blue-4: #b41856;
-  --blue-5: #e01f6c;
-  --blue-6: #E64486;
+  --pink-1: #430920;
+  --pink-2: #700f36;
+  --pink-3: #871241;
+  --pink-4: #b41856;
+  --pink-5: #e01f6c;
+  --pink-6: #E64486;
 
   --gray-0: #000000;
   --gray-1: #16181C;
@@ -29,10 +29,10 @@
   --yellow-1: #e1b90080;
   --red: red;
 
-  --panel-background: var(--gray-3);
+  --panel-background: var(--mbue-gray);
   --faded-component-background: var(--gray-1);
-  --toggle-zoom-overlay-background: var(--gray-4);
-  --component-background: var(--gray-2);
+  --toggle-zoom-overlay-background: var(--mbue-gray);
+  --component-background: var(--mbue-gray);
   --mobile-tool-style-popup: var(--gray-3);
   --preset-background: var(--gray-3);
   --mobile-divider: var(--gray-7);
@@ -44,26 +44,26 @@
   --ribbons-background: var(--gray-2);
   --box-shadow: var(--gray-5);
   --document-box-shadow: var(--gray-5);
-  --focus-border: var(--blue-6);
+  --focus-border: var(--pink-6);
 
   --scroll-chevron-color: var(--gray-5);
-  --icon-color: var(--gray-6);
+  --icon-color: var(--gray-8);
   --faded-text: var(--gray-6);
   --text-color: var(--gray-11);
   --placeholder-text: var(--gray-5);
-  --ribbon-active-color: var(--blue-6);
+  --ribbon-active-color: var(--pink-6);
 
   --no-presets-text: var(--gray-6);
   --disabled-text: var(--gray-4);
   --disabled-icon: var(--gray-4);
 
-  --slider-filled: var(--blue-6);
+  --slider-filled: var(--pink-6);
   --slider-background: var(--gray-4);
   --badge-fill: var(--gray-4);
   --badge-text-color: var(--gray-12);
-  --primary-button: var(--blue-6);
+  --primary-button: var(--pink-6);
   --primary-button-text: var(--gray-11);
-  --secondary-button-text: var(--blue-6);
+  --secondary-button-text: var(--pink-6);
   --divider: var(--gray-4);
   --side-panel-border: var(--panel-background);
   --border: var(--gray-4);
@@ -71,21 +71,21 @@
   --view-header-icon-active-fill: var(--gray-10);
   --document-background-color: var(--mbue-gray);
 
-  --view-header-button-hover: var(--blue-3);
-  --view-header-button-active: var(--blue-4);
+  --view-header-button-hover: var(--pink-3);
+  --view-header-button-active: var(--pink-4);
 
-  --popup-button-hover: var(--blue-3);
-  --popup-button-active: var(--blue-4);
+  --popup-button-hover: var(--pink-3);
+  --popup-button-active: var(--pink-4);
 
-  --primary-button-hover: var(--blue-5);
-  --secondary-button-hover: var(--blue-5);
+  --primary-button-hover: var(--pink-5);
+  --secondary-button-hover: var(--pink-5);
 
   --color-palette-border: var(--gray-7);
 
-  --image-signature-drop-background: var(--blue-1);
-  --image-signature-drop-border: var(--blue-6);
-  --file-picker-drop-background: var(--blue-1);
-  --file-picker-drop-border: var(--blue-6);
+  --image-signature-drop-background: var(--pink-1);
+  --image-signature-drop-border: var(--pink-6);
+  --file-picker-drop-background: var(--pink-1);
+  --file-picker-drop-border: var(--pink-6);
   --signature-draw-background: var(--gray-3);
   --modal-stroke-and-border: var(--gray-4);
   --modal-negative-space: rgba(0, 0, 0, 0.3);
@@ -103,15 +103,15 @@
   --tools-overlay-background: var(--gray-2);
 
 
-  --tools-button-hover: var(--blue-1);
+  --tools-button-hover: var(--pink-1);
   --tools-button-active: var(--blue-2);
 
-  --tools-overlay-button-hover: var(--blue-3);
-  --tools-overlay-button-active: var(--blue-4);
+  --tools-overlay-button-hover: var(--pink-3);
+  --tools-overlay-button-active: var(--pink-4);
 
-  --outline-color: var(--blue-6);
-  --outline-hover: var(--blue-3);
-  --outline-selected: var(--blue-3);
+  --outline-color: var(--pink-6);
+  --outline-hover: var(--pink-3);
+  --outline-selected: var(--pink-3);
 
-  --scale-overlay-item-hover: var(--blue-3);
+  --scale-overlay-item-hover: var(--pink-3);
 }
