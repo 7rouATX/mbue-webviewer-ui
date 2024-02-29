@@ -28,6 +28,7 @@ const VerticalToolBar = () => {
   );
 
   /*
+   select AnnotationEdit
    pan Pan
    freetext AnnotationCreateFreeText
    highlight AnnotationCreateTextHighlight
@@ -43,59 +44,76 @@ const VerticalToolBar = () => {
 
   const tools = [
     {
+      dataElement: 'selectToolButton',
+      text: 'Select',
+      handlerKey: 'AnnotationEdit',
+      img: 'multi select',
+    },
+    {
       dataElement: 'panToolButton',
       text: 'tool.pan',
       handlerKey: 'Pan',
+      img: 'icon-header-pan',
     },
     {
       dataElement: 'freeTextToolButton',
       text: 'Text',
-      handlerKey: 'AnnotationCreateFreeText'
+      handlerKey: 'AnnotationCreateFreeText',
+      img: 'icon-tool-text-free-text',
     },
     {
       dataElement: 'textHighlightToolButton',
       text: 'Highlight',
-      handlerKey: 'AnnotationCreateTextHighlight'
+      handlerKey: 'AnnotationCreateTextHighlight',
+      img: 'icon-tool-text-manipulation-highlight',
     },
     {
       dataElement: 'stickyToolButton',
       text: 'Sticky',
-      handlerKey: 'AnnotationCreateSticky'
+      handlerKey: 'AnnotationCreateSticky',
+      img: 'icon-tool-comment-line',
     },
     {
       dataElement: 'arrowToolButton',
       text: 'Arrow',
-      handlerKey: 'AnnotationCreateArrow'
+      handlerKey: 'AnnotationCreateArrow',
+      img: 'icon-tool-shape-arrow',
     },
     {
       dataElement: 'lineToolButton',
       text: 'Line',
-      handlerKey: 'AnnotationCreateLine'
+      handlerKey: 'AnnotationCreateLine',
+      img: 'icon-tool-shape-line',
     },
     {
       dataElement: 'polygonToolButton',
       text: 'Polygon',
-      handlerKey: 'AnnotationCreatePolygon'
+      handlerKey: 'AnnotationCreatePolygon',
+      img: 'icon-tool-shape-polygon',
     },
     {
       dataElement: 'shapeToolGroupButton',
       text: 'Rect',
       handlerKey: 'AnnotationCreateRectangle',
+      img: 'icon-tool-shape-rectangle',
     },
     {
-      dataElement: 'arcMeasurementToolButton',
-      text: 'Arc',
-      handlerKey: 'AnnotationCreateArc'
+      dataElement: 'ellipseToolButton',
+      text: 'Ellipse',
+      handlerKey: 'AnnotationCreateEllipse',
+      img: 'icon-tool-shape-oval',
     },
     {
       dataElement: 'cloudToolButton',
       text: 'Cloud',
-      handlerKey: 'AnnotationCreatePolygonCloud'
+      handlerKey: 'AnnotationCreatePolygonCloud',
+      img: 'icon-tool-shape-cloud',
     },
     {
       dataElement: 'distanceMeasurementToolButton',
       text: 'Measure',
-      handlerKey: 'AnnotationCreateDistanceMeasurement'
+      handlerKey: 'AnnotationCreateDistanceMeasurement',
+      img: 'icon-tool-measurement-distance-line',
     },
   ];
 
@@ -137,9 +155,10 @@ const CustomToolButton = ({ tool }) => {
 
   return (
     <ActionButton
-      className={classNames('Button tool-button', { 'active': isActive})}
+      className={classNames('Button tool-button', { 'active': isActive })}
       dataElement={tool.dataElement}
-      label={tool.text}
+      title={tool.text}
+      img={tool.img}
       onClick={() => handleSetToolModeAndGroup(tool.handlerKey)}
     />
   );
