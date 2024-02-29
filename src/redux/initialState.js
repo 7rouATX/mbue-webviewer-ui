@@ -163,10 +163,10 @@ export default {
           element: DataElements.ZOOM_OVERLAY,
           hiddenOnMobileDevice: true,
         },
-        { type: 'divider', hidden: ['small-mobile', 'mobile', 'tablet'] },
-        { type: 'toolButton', toolName: 'Pan' },
-        { type: 'toolButton', toolName: 'TextSelect' }, // For mobile
-        { type: 'toolButton', toolName: 'AnnotationEdit', hidden: ['small-mobile', 'mobile'] },
+        // { type: 'divider', hidden: ['small-mobile', 'mobile', 'tablet'] },
+        // { type: 'toolButton', toolName: 'Pan' },
+        // { type: 'toolButton', toolName: 'TextSelect' }, // For mobile
+        // { type: 'toolButton', toolName: 'AnnotationEdit', hidden: ['small-mobile', 'mobile'] },
         // {
         //   type: 'customElement',
         //   render: () => <Ribbons />,
