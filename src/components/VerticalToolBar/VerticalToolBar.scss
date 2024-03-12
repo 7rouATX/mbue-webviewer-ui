@@ -1,0 +1,46 @@
+.verticalToolBarContainer {
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  background-color: var(--tools-header-background);
+  width: 88px;
+  // height: 100%;
+  z-index: 68;
+
+  .verticalToolBar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    height: calc(100% - 64px);
+  }
+
+  &.closed {
+    height: 0px;
+    width: 0px;
+    display: none;
+  }
+
+  .ActionButton {
+    margin-top: 8px;
+    margin-bottom: 8px;
+    border-radius: 0;
+    height: 60px;
+    width: 60px;
+    border: 2px solid var(--gray-8);
+    padding: 3px;
+
+    &.active {
+      background: var(--pink-4);
+      border: none;
+    }
+  }
+
+  .ActionButton:hover {
+    border: 2px solid var(--pink-4);
+  }
+}
