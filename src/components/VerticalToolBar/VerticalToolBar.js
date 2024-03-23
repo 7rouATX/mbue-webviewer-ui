@@ -43,12 +43,12 @@ const VerticalToolBar = () => {
    */
 
   const tools = [
-    {
-      dataElement: 'marqueeZoomTool',
-      text: 'Zoom',
-      img: 'icon-header-zoom-marquee',
-      handlerKey: 'MarqueeZoomTool'
-    },
+    // {
+    //   dataElement: 'marqueeZoomTool',
+    //   text: 'Zoom',
+    //   img: 'icon-header-zoom-marquee',
+    //   handlerKey: 'MarqueeZoomTool'
+    // },
     {
       dataElement: 'selectToolButton',
       text: 'Select',
