@@ -44,10 +44,16 @@ const VerticalToolBar = () => {
 
   const tools = [
     {
+      dataElement: 'marqueeZoomTool',
+      text: 'Zoom',
+      img: 'icon-header-zoom-marquee',
+      handlerKey: 'MarqueeZoomTool'
+    },
+    {
       dataElement: 'selectToolButton',
       text: 'Select',
       handlerKey: 'AnnotationEdit',
-      img: 'multi select',
+      img: 'icon-pointer',
     },
     {
       dataElement: 'panToolButton',
@@ -57,7 +63,7 @@ const VerticalToolBar = () => {
     },
     {
       dataElement: 'freeTextToolButton',
-      text: 'Text',
+      text: 'Free Text',
       handlerKey: 'AnnotationCreateFreeText',
       img: 'icon-tool-text-free-text',
     },
@@ -160,6 +166,7 @@ const CustomToolButton = ({ tool }) => {
       title={tool.text}
       img={tool.img}
       onClick={() => handleSetToolModeAndGroup(tool.handlerKey)}
+      forceTooltipPosition={'left'}
     />
   );
 };
