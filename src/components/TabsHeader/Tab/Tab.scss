@@ -24,12 +24,9 @@
   justify-content: space-between;
   direction: ltr;
   cursor: pointer;
-  background-color: var(--mbue-gray);
+  background-color: transparent;
 
-  border-top: 1px solid #fff;
-  border-bottom: 1px solid #fff;
-  border-left: 0.5px solid #fff;
-  border-right: 0.5px solid #fff;
+  border: #000000 1px solid;
 
   .file-text {
     // min-width: 60%;
@@ -87,6 +84,7 @@
     // border: 1px solid var(--divider);
     // border-bottom: 0;
     background-color: var(--mbue-pink);
+    border: none;
     @include mobile {
       // background-color: var(--tools-header-background);
     }
