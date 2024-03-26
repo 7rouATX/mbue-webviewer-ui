@@ -70,7 +70,7 @@ const VerticalToolBar = () => {
     },
     {
       dataElement: 'freeTextToolButton',
-      text: 'tool.freetext',
+      text: 'Free Text',
       handlerKey: 'AnnotationCreateFreeText',
       img: 'icon-tool-text-free-text',
     },
