@@ -26,17 +26,16 @@
   }
 
   .ActionButton {
-    margin-top: 8px;
-    margin-bottom: 8px;
+    // margin-top: 8px;
+    // margin-bottom: 8px;
     border-radius: 0;
     height: 48px;
     width: 48px;
     padding: 3px;
-    background: var(--mbue-dark-gray);
     border-radius: 4px;
 
     &.active {
-      background: var(--mbue-pink);
+      background: var(--mbue-pink) !important;
       border: none;
     }
 
@@ -47,6 +46,6 @@
   }
 
   .ActionButton:hover {
-    background: var(--mbue-pink);
+    background: var(--mbue-dark-gray);
   }
 }

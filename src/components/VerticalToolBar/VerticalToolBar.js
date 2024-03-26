@@ -41,6 +41,13 @@ const VerticalToolBar = () => {
    cloud AnnotationCreatePolygonCloud
    distance AnnotationCreateDistanceMeasurement
    */
+  /*
+    Callout
+    Freehand
+    Delete
+    Area
+    Perimeter
+   */
 
   const tools = [
     // {
@@ -51,7 +58,7 @@ const VerticalToolBar = () => {
     // },
     {
       dataElement: 'selectToolButton',
-      text: 'Select',
+      text: 'tool.select',
       handlerKey: 'AnnotationEdit',
       img: 'icon-pointer',
     },
@@ -63,7 +70,7 @@ const VerticalToolBar = () => {
     },
     {
       dataElement: 'freeTextToolButton',
-      text: 'Free Text',
+      text: 'tool.freetext',
       handlerKey: 'AnnotationCreateFreeText',
       img: 'icon-tool-text-free-text',
     },
@@ -80,10 +87,22 @@ const VerticalToolBar = () => {
       img: 'icon-tool-comment-line',
     },
     {
-      dataElement: 'arrowToolButton',
-      text: 'Arrow',
-      handlerKey: 'AnnotationCreateArrow',
-      img: 'icon-tool-shape-arrow',
+      dataElement: 'calloutToolButton',
+      text: 'Callout',
+      handlerKey: 'AnnotationCreateCallout',
+      img: 'icon-tool-callout-line',
+    },
+    {
+      dataElement: 'cloudToolButton',
+      text: 'Cloud',
+      handlerKey: 'AnnotationCreatePolygonCloud',
+      img: 'icon-tool-shape-cloud',
+    },
+    {
+      dataElement: 'freeHandToolButton',
+      text: 'Free Hand',
+      handlerKey: 'AnnotationCreateFreeHand',
+      img: 'icon-tool-pen-line',
     },
     {
       dataElement: 'lineToolButton',
@@ -98,29 +117,35 @@ const VerticalToolBar = () => {
       img: 'icon-tool-shape-polygon',
     },
     {
-      dataElement: 'shapeToolGroupButton',
-      text: 'Rect',
-      handlerKey: 'AnnotationCreateRectangle',
-      img: 'icon-tool-shape-rectangle',
+      dataElement: 'arrowToolButton',
+      text: 'Arrow',
+      handlerKey: 'AnnotationCreateArrow',
+      img: 'icon-tool-shape-arrow',
     },
     {
-      dataElement: 'ellipseToolButton',
-      text: 'Ellipse',
-      handlerKey: 'AnnotationCreateEllipse',
-      img: 'icon-tool-shape-oval',
-    },
-    {
-      dataElement: 'cloudToolButton',
-      text: 'Cloud',
-      handlerKey: 'AnnotationCreatePolygonCloud',
-      img: 'icon-tool-shape-cloud',
+      dataElement: 'eraserToolButton',
+      text: 'Erase',
+      handlerKey: 'AnnotationEraserTool',
+      img: 'ic_annotation_eraser_black_24px',
     },
     {
       dataElement: 'distanceMeasurementToolButton',
-      text: 'Measure',
+      text: 'Distance Measurement',
       handlerKey: 'AnnotationCreateDistanceMeasurement',
       img: 'icon-tool-measurement-distance-line',
     },
+    {
+      dataElement: 'areaMeasurementToolButton',
+      text: 'Area Measurement',
+      handlerKey: 'AnnotationCreateAreaMeasurement',
+      img: 'icon-tool-measurement-area-polygon-line',
+    },
+    {
+      dataElement: 'perimeterMeasurementToolButton',
+      text: 'Perimeter Measurement',
+      handlerKey: 'AnnotationCreatePerimeterMeasurement',
+      img: 'icon-tool-measurement-perimeter',
+    }
   ];
 
   return (
