@@ -36,7 +36,7 @@
     border-radius: 4px;
 
     &.active {
-      background: var(--pink-4);
+      background: var(--mbue-pink);
       border: none;
     }
 
@@ -47,6 +47,6 @@
   }
 
   .ActionButton:hover {
-    background: var(--pink-4);
+    background: var(--mbue-pink);
   }
 }
