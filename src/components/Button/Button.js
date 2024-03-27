@@ -36,6 +36,7 @@ const propTypes = {
   hideTooltipShortcut: PropTypes.bool,
   useI18String: PropTypes.bool,
   shouldPassActiveDocumentViewerKeyToOnClickHandler: PropTypes.bool,
+  forceTooltipPosition: PropTypes.string,
 };
 
 const Button = (props) => {

@@ -24,9 +24,9 @@
   justify-content: space-between;
   direction: ltr;
   cursor: pointer;
-  background-color: var(--mbue-gray);
+  background-color: transparent;
 
-  border: 1px solid #000000;
+  border: #000000 1px solid;
 
   .file-text {
     // min-width: 60%;
@@ -84,6 +84,7 @@
     // border: 1px solid var(--divider);
     // border-bottom: 0;
     background-color: var(--mbue-pink);
+    border: none;
     @include mobile {
       // background-color: var(--tools-header-background);
     }
@@ -98,8 +99,7 @@
   }
 
   &:hover {
-    // background-color: var(--view-header-button-hover);
-    background-color: var(--mbue-light-pink);
+    background-color: var(--mbue-pink);
   }
 
   .hide {
