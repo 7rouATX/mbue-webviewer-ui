@@ -44,8 +44,8 @@
         background: var(--view-header-button-hover);
       }
 
-      &.active {
-        background: var(--view-header-button-active);
+      &.active &:not(.OverlayButton) {
+        background: var(--view-header-button-active) !important;
 
         .Icon {
           color: var(--view-header-icon-active-fill);

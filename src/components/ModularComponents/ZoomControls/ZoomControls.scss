@@ -29,7 +29,7 @@
     }
 
     &.active {
-      background-color: var(--view-header-button-active);
+      background-color: var(--view-header-button-active) !important;
     }
 
     .ToggleElementButton {

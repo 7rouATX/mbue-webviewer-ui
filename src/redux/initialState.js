@@ -1,6 +1,7 @@
 import React from 'react';
 import actions from 'actions';
 import core from 'core';
+import HorizontalToolBar from 'components/HorizontalToolBar';
 import ToggleZoomOverlay from 'components/ToggleZoomOverlay';
 import ToolsOverlay from 'components/ToolsOverlay';
 import Ribbons from 'components/Ribbons';
@@ -171,6 +172,7 @@ export default {
         //   img: 'icon-header-zoom-marquee',
         //   toolName: 'MarqueeZoomTool',
         // },
+        { type: 'spacer' },
         {
           type: 'toolButton',
           toolName: 'Pan',
@@ -179,6 +181,11 @@ export default {
           type: 'toolButton',
           toolName: 'AnnotationEdit',
         },
+        {
+          type: 'customElement',
+          render: () => <HorizontalToolBar />,
+        },
+        { type: 'spacer' },
         // { type: 'toolButton', toolName: 'Pan' },
 
         // // { type: 'toolButton', toolName: 'TextSelect' }, // For mobile

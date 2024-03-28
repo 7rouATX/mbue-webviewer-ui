@@ -9,23 +9,9 @@ import setToolModeAndGroup from 'helpers/setToolModeAndGroup';
 
 import selectors from 'selectors';
 
-import './VerticalToolBar.scss';
+import './HorizontalToolBar.scss';
 
-const VerticalToolBar = () => {
-
-  const rightPanelDataElements = [
-    DataElements.SEARCH_PANEL,
-    'notesPanel',
-    'redactionPanel',
-    'watermarkPanel',
-    'wv3dPropertiesPanel',
-    'textEditingPanel',
-    'comparePanel'
-  ];
-
-  const isAnyRightPanelOpen = useSelector(state =>
-    rightPanelDataElements.some((dataElement) => selectors.isElementOpen(state, dataElement))
-  );
+const HorizontalToolBar = () => {
 
   /*
    select AnnotationEdit
@@ -56,18 +42,6 @@ const VerticalToolBar = () => {
     //   img: 'icon-header-zoom-marquee',
     //   handlerKey: 'MarqueeZoomTool'
     // },
-    {
-      dataElement: 'selectToolButton',
-      text: 'tool.select',
-      handlerKey: 'AnnotationEdit',
-      img: 'icon-pointer',
-    },
-    {
-      dataElement: 'panToolButton',
-      text: 'tool.pan',
-      handlerKey: 'Pan',
-      img: 'icon-header-pan',
-    },
     {
       dataElement: 'freeTextToolButton',
       text: 'annotation.freetext',
@@ -150,9 +124,9 @@ const VerticalToolBar = () => {
 
   return (
     <div
-      className={classNames('verticalToolBarContainer', { 'closed': isAnyRightPanelOpen })}
+      className={classNames('HorizontalToolBarContainer')}
     >
-      <div className="verticalToolBar">
+      <div className="HorizontalToolBar">
         {
           tools.map((tool, idx) => {
             return (
@@ -191,9 +165,9 @@ const CustomToolButton = ({ tool }) => {
       title={tool.text}
       img={tool.img}
       onClick={() => handleSetToolModeAndGroup(tool.handlerKey)}
-      forceTooltipPosition={'left'}
+      forceTooltipPosition={'bottom'}
     />
   );
 };
 
-export default VerticalToolBar;
+export default HorizontalToolBar;

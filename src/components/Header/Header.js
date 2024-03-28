@@ -9,6 +9,7 @@ import selectors from 'selectors';
 import classNames from 'classnames';
 
 import './Header.scss';
+import HorizontalToolBar from '../HorizontalToolBar';
 
 class Header extends React.PureComponent {
   static propTypes = {

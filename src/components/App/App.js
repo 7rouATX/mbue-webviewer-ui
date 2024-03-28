@@ -8,7 +8,7 @@ import core from 'core';
 import actions from 'actions';
 
 // mbue components
-import VerticalToolBar from 'components/VerticalToolBar';
+import VerticalToolBar from 'src/components/HorizontalToolBar';
 
 // apryse components
 import LogoBar from 'components/LogoBar';
@@ -370,7 +370,7 @@ const App = ({ removeEventHandlers }) => {
           {panels}
           {!isMultiViewerMode && <DocumentContainer />}
           {window?.ResizeObserver && <MultiViewer />}
-          <VerticalToolBar />
+          {/* <VerticalToolBar /> */}
           <RightHeader />
           {!customizableUI && <RightPanel dataElement={DataElements.SEARCH_PANEL} onResize={(width) => dispatch(actions.setSearchPanelWidth(width))}>
             <LazyLoadWrapper
