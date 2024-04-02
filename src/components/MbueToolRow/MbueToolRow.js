@@ -16,7 +16,27 @@ import { useMbueToolContext } from 'src/context/MbueToolContext';
 
 const MbueToolRow = () => {
 
-  const { toolGroups, toolGroupElements } = useMbueToolContext();
+  const { toolGroups, toolGroupElements, setFocusedTool, getToolGroupNameByHandlerKey, getToolData } = useMbueToolContext();
+
+  const store = useStore();
+
+
+  // Listener for shortcut key presses to switch tools
+  useEffect(() => {
+    let currentValue;
+
+    const handleChange = () => {
+      let previousValue = currentValue;
+      const state = store.getState();
+      currentValue = state.viewer.activeToolName;
+      if (previousValue !== currentValue) {
+        const toolGroup = getToolGroupNameByHandlerKey(currentValue);
+        setFocusedTool(toolGroup, getToolData(toolGroup, currentValue));
+      }
+    };
+    const unsubscribe = store.subscribe(handleChange);
+    return unsubscribe;
+  }, [store, setFocusedTool]);
 
   return (
     <div

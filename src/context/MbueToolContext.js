@@ -138,12 +138,27 @@ export const MbueToolProvider = ({ children }) => {
     }));
   };
 
+  const getToolData = (toolGroup, toolName) => {
+    return toolGroups[toolGroup].find((tool) => tool.handlerKey === toolName);
+  };
+
+  const getToolGroupNameByHandlerKey = (handlerKey) => {
+    for (const groupName in toolGroups) {
+      if (toolGroups[groupName].some((tool) => tool.handlerKey === handlerKey)) {
+        return groupName;
+      }
+    }
+    return null; // Return null if no matching tool group is found
+  };
+
   return (
     <MbueToolContext.Provider value={{
       focusedTools,
       setFocusedTool,
       toolGroups,
-      toolGroupElements
+      toolGroupElements,
+      getToolData,
+      getToolGroupNameByHandlerKey
     }}>
       {children}
     </MbueToolContext.Provider>
