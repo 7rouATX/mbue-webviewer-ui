@@ -31,7 +31,10 @@ const MbueToolRow = () => {
       currentValue = state.viewer.activeToolName;
       if (previousValue !== currentValue) {
         const toolGroup = getToolGroupNameByHandlerKey(currentValue);
-        setFocusedTool(toolGroup, getToolData(toolGroup, currentValue));
+
+        if (toolGroup && getToolData(toolGroup, currentValue)) {
+          setFocusedTool(toolGroup, getToolData(toolGroup, currentValue));
+        }
       }
     };
     const unsubscribe = store.subscribe(handleChange);
