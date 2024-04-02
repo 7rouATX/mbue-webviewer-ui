@@ -39,25 +39,25 @@ html, body , #app {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  font-family: 'Lato', sans-serif;
+  font-family: 'Nunito', sans-serif;
   color: var(--text-color);
   visibility: visible !important;
 }
 // This needed in WebComponent mode
 #note-state-popup-portal {
-  font-family: 'Lato', sans-serif;
+  font-family: 'Nunito', sans-serif;
   color: var(--text-color);
 }
 
 input, button, label, textarea, form, select, #app {
   font-size: 13px;
-  font-family: 'Lato', sans-serif;
+  font-family: 'Nunito', sans-serif;
   color: var(--text-color);
 
   @include mobile {
     font-size : 16px;
   }
-  font-family: 'Lato', sans-serif;
+  font-family: 'Nunito', sans-serif;
 }
 
 input, textarea, select {
@@ -112,7 +112,7 @@ input, textarea, select {
   }
 
   input[type=text] {
-    font-family: 'Lato';
+    font-family: 'Nunito';
     appearance: none;
     user-select: text !important;
   }
