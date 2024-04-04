@@ -14,5 +14,6 @@ export default [
   DataElements.THUMBNAILS_CONTROL_MANIPULATE_POPUP,
   DataElements.TOOL_COMMENT_MENU,
   DataElements.TOOL_DRAW_MENU,
-  DataElements.TOOL_MEASURE_MENU
+  DataElements.TOOL_MEASURE_MENU,
+  DataElements.TOOL_MOBILE_MENU
 ];

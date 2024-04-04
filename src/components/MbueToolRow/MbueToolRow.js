@@ -1,25 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import classNames from 'classnames';
-import { useStore, useSelector } from 'react-redux';
-
-import DataElements from 'constants/dataElement';
+import actions from 'actions';
+import { useStore, useSelector, useDispatch } from 'react-redux';
 
 import ActionButton from 'components/ActionButton';
 import setToolModeAndGroup from 'helpers/setToolModeAndGroup';
 
 import ToggleElementButton from 'components/ToggleElementButton';
 
+import { useMbueToolContext } from 'src/context/MbueToolContext';
+
 import selectors from 'selectors';
 
+import { isMobile } from 'helpers/device';
+
 import './MbueToolRow.scss';
-import { useMbueToolContext } from 'src/context/MbueToolContext';
 
 const MbueToolRow = () => {
 
   const { toolGroups, toolGroupElements, setFocusedTool, getToolGroupNameByHandlerKey, getToolData } = useMbueToolContext();
 
   const store = useStore();
-
 
   // Listener for shortcut key presses to switch tools
   useEffect(() => {
@@ -47,9 +48,18 @@ const MbueToolRow = () => {
     >
       <div className="MbueToolRow">
         {
-          Object.keys(toolGroups).map((key, index) => (
+          !isMobile() && Object.keys(toolGroups).map((key, index) => (
             <MbueToolButton key={index} toolGroupName={key} toolGroup={toolGroups[key]} toolElements={toolGroupElements} />
           ))
+        }
+        {
+          isMobile() && (
+            <>
+            </>
+          )
+        }
+        {
+          isMobile() && <MbueToolButton toolGroupName={'mobile'} toolGroup={undefined} toolElements={toolGroupElements} />
         }
       </div>
     </div>
@@ -60,11 +70,14 @@ const MbueToolButton = ({ toolGroupName, toolGroup, toolElements }) => {
 
   const store = useStore();
 
-  const { focusedTools, setFocusedTool } = useMbueToolContext();
+  const { focusedTools, setFocusedTool, toolGroupElements } = useMbueToolContext();
 
-  const handleSetToolModeAndGroup = (toolMode) => {
-    setToolModeAndGroup(store, toolMode);
-    setFocusedTool(toolGroupName, toolGroup.find((tool) => tool.handlerKey === toolMode));
+  const dispatch = useDispatch();
+
+  const handleSetToolModeAndGroup = (tool) => {
+    setToolModeAndGroup(store, tool.handlerKey);
+    setFocusedTool(toolGroupName, tool);
+    dispatch(actions.closeElements(toolGroupElements[toolGroupName].element));
   };
 
   const [
@@ -87,7 +100,7 @@ const MbueToolButton = ({ toolGroupName, toolGroup, toolElements }) => {
               dataElement={focusedTools[toolGroupName].dataElement}
               title={focusedTools[toolGroupName].text}
               img={focusedTools[toolGroupName].img}
-              onClick={() => handleSetToolModeAndGroup(focusedTools[toolGroupName].handlerKey)}
+              onClick={() => handleSetToolModeAndGroup(focusedTools[toolGroupName])}
               forceTooltipPosition={'bottom'}
             >
             </ActionButton>
@@ -97,7 +110,7 @@ const MbueToolButton = ({ toolGroupName, toolGroup, toolElements }) => {
               // img={`icon-chevron-${'down'}`}
               element={toolElements[toolGroupName].element}
               dataElement={toolElements[toolGroupName].buttonName}
-              title={`${toolGroupName.charAt(0).toUpperCase() + toolGroupName.slice(1)} Tools`}
+              title={`${(toolGroupName === 'mobile' ? 'All' : toolGroupName.charAt(0).toUpperCase() + toolGroupName.slice(1))} Tools`}
               forceTooltipPosition={'left'}
               tabIndex={-1}
             />

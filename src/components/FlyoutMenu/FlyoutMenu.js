@@ -31,6 +31,7 @@ const MENUS = [
   DataElements.TOOL_COMMENT_MENU,
   DataElements.TOOL_DRAW_MENU,
   DataElements.TOOL_MEASURE_MENU,
+  DataElements.TOOL_MOBILE_MENU
 ];
 
 const TRIGGERS = [
@@ -47,6 +48,7 @@ const TRIGGERS = [
   DataElements.TOOL_COMMENT_OVERLAY_BUTTON + "_CONTAINER",
   DataElements.TOOL_DRAW_OVERLAY_BUTTON + "_CONTAINER",
   DataElements.TOOL_MEASURE_OVERLAY_BUTTON + "_CONTAINER",
+  DataElements.TOOL_MOBILE_OVERLAY_BUTTON + "_CONTAINER",
 ];
 
 const propTypes = {

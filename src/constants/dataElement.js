@@ -88,6 +88,8 @@ const DataElements = {
   TOOL_DRAW_MENU: 'toolDrawMenu',
   TOOL_MEASURE_OVERLAY_BUTTON: 'toolMeasureOverlayButton',
   TOOL_MEASURE_MENU: 'toolMeasureMenu',
+  TOOL_MOBILE_OVERLAY_BUTTON: 'toolMobileOverlayButton',
+  TOOL_MOBILE_MENU: 'toolMobileMenu',
   ZOOM_OVERLAY: 'zoomOverlay',
   ZOOM_OVERLAY_BUTTON: 'zoomOverlayButton',
   PAGE_MANIPULATION_OVERLAY: 'pageManipulationOverlay',

@@ -450,6 +450,13 @@ const App = ({ removeEventHandlers }) => {
             buttonElement={DataElements.TOOL_MEASURE_OVERLAY_BUTTON}
           />
           <LazyLoadWrapper
+            Component={LazyLoadComponents.MbueToolMenu}
+            dataElement={DataElements.TOOL_MOBILE_MENU}
+            toolGroupName={'mobile'}
+            menuElement={DataElements.TOOL_MOBILE_MENU}
+            buttonElement={DataElements.TOOL_MOBILE_OVERLAY_BUTTON}
+          />
+          <LazyLoadWrapper
             Component={LazyLoadComponents.AnnotationContentOverlay}
             dataElement={DataElements.ANNOTATION_CONTENT_OVERLAY}
             onOpenHook={useOnAnnotationContentOverlayOpen}

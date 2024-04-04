@@ -19,6 +19,10 @@ const toolGroupElements = {
     buttonName: DataElements.TOOL_MEASURE_OVERLAY_BUTTON,
     element: DataElements.TOOL_MEASURE_MENU
   },
+  'mobile': {
+    buttonName: DataElements.TOOL_MOBILE_OVERLAY_BUTTON,
+    element: DataElements.TOOL_MOBILE_MENU
+  }
 };
 
 const toolGroups = {
@@ -129,7 +133,15 @@ export const MbueToolProvider = ({ children }) => {
       handlerKey: 'AnnotationCreateDistanceMeasurement',
       img: 'icon-tool-measurement-distance-line',
     },
+    'mobile': {
+      dataElement: 'stickyToolButton',
+      text: 'annotation.stickyNote',
+      handlerKey: 'AnnotationCreateSticky',
+      img: 'icon-tool-comment-line',
+    }
   });
+
+  const allTools = _.flatten(Object.keys(toolGroups).map((toolGroup) => toolGroups[toolGroup]));
 
   const setFocusedTool = (groupName, tool) => {
     setFocusedTools((prevFocusedTools) => ({
@@ -139,7 +151,11 @@ export const MbueToolProvider = ({ children }) => {
   };
 
   const getToolData = (toolGroup, toolName) => {
-    return toolGroups[toolGroup].find((tool) => tool.handlerKey === toolName);
+    if (toolGroup === 'mobile') {
+      return allTools.find((tool) => tool.handlerKey === toolName);
+    } else {
+      return toolGroups[toolGroup].find((tool) => tool.handlerKey === toolName);
+    }
   };
 
   const getToolGroupNameByHandlerKey = (handlerKey) => {
@@ -151,12 +167,14 @@ export const MbueToolProvider = ({ children }) => {
     return null; // Return null if no matching tool group is found
   };
 
+
   return (
     <MbueToolContext.Provider value={{
       focusedTools,
       setFocusedTool,
       toolGroups,
       toolGroupElements,
+      allTools,
       getToolData,
       getToolGroupNameByHandlerKey
     }}>
