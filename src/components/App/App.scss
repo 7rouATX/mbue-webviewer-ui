@@ -80,7 +80,15 @@ input, textarea, select {
   height: 100%;
   margin: 0;
   padding: 0;
-  background-color: var(--document-background-color);
+  // background: linear-gradient(299.33deg, #e64486 38.58%, #ffab40 100% 100%);
+  --dot-bg: var(--mbue-dark-gray);
+  --dot-color: white;
+  --dot-size: 0.5px;
+  --dot-space: 22px;
+	background:
+		linear-gradient(90deg, var(--dot-bg) calc(var(--dot-space) - var(--dot-size)), transparent 1%) center / var(--dot-space) var(--dot-space),
+		linear-gradient(var(--dot-bg) calc(var(--dot-space) - var(--dot-size)), transparent 1%) center / var(--dot-space) var(--dot-space),
+		var(--dot-color);
   -webkit-font-smoothing: antialiased;
 
   >.content {
