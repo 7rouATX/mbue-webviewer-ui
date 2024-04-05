@@ -53,12 +53,6 @@ const MbueToolRow = () => {
           ))
         }
         {
-          isMobile() && (
-            <>
-            </>
-          )
-        }
-        {
           isMobile() && <MbueToolButton toolGroupName={'mobile'} toolGroup={undefined} toolElements={toolGroupElements} />
         }
       </div>

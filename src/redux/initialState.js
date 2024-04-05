@@ -172,6 +172,7 @@ export default {
         //   img: 'icon-header-zoom-marquee',
         //   toolName: 'MarqueeZoomTool',
         // },
+        { type: 'spacer' },
         {
           type: 'toolButton',
           toolName: 'Pan',

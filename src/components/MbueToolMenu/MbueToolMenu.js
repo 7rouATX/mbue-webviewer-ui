@@ -130,28 +130,3 @@ const MbueToolMenu = ({ toolGroupName }) => {
 };
 
 export default MbueToolMenu;
-
-// const MbueMobileMenu = ({ toolGroupName }) => {
-//   const store = useStore();
-
-//   const { allTools, setFocusedTool, focusedTools } = useMbueToolContext();
-
-//   const [
-//     activeTool,
-//   ] = useSelector(
-//     (state) => [
-//       selectors.getActiveToolName(state),
-//     ],
-//   );
-
-//   const handleSetToolModeAndGroup = (tool) => {
-//     setToolModeAndGroup(store, tool.handlerKey);
-//     setFocusedTool(toolGroupName, tool);
-//   };
-
-//   return (
-//     <div className={'MbueMobileMenu'}>
-      
-//     </div>
-//   );
-// };
