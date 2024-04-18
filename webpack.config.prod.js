@@ -152,7 +152,7 @@ module.exports = {
         use: ['svg-inline-loader'],
       },
       {
-        test: /\.woff(2)?$/,
+        test: /\.(woff(2)?|ttf)$/,
         use: [
           {
             loader: 'file-loader',
@@ -165,7 +165,7 @@ module.exports = {
             },
           },
         ],
-      },
+      }
     ],
   },
   resolve: {

@@ -1,0 +1,48 @@
+.MbueToolMenu {
+  width: 200px;
+
+  z-index: 999;
+
+  .ActionButton {
+    width: 100%;
+
+    &.active {
+      border: none;
+      background: var(--mbue-pink) !important;
+    }
+
+    .WithinActionButtonContainer {
+      width: 100%;
+
+      margin-left: 10px;
+      margin-right: 10px;
+
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+
+      .Icon {
+        height: 24px;
+        width: 24px;
+      }
+
+      .IconAndTitle {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+
+        gap: 10px;
+      }
+
+      .shortcutLabel {
+        font-weight: bold;
+      }
+    }
+  }
+
+  .ActionButton:hover {
+    background: var(--mbue-dark-gray)
+  }
+}

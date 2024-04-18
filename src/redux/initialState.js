@@ -29,6 +29,7 @@ import { SYNC_MODES } from 'constants/multiViewerContants';
 import { getInstanceID } from 'helpers/getRootNode';
 import { initialColors, initialTextColors } from 'helpers/initialColorStates';
 import { defaultModularComponents, defaultModularHeaders } from './modularComponents';
+import MbueToolRow from 'src/components/MbueToolRow';
 
 const { ToolNames } = window.Core.Tools;
 const instanceId = getInstanceID();
@@ -171,6 +172,7 @@ export default {
         //   img: 'icon-header-zoom-marquee',
         //   toolName: 'MarqueeZoomTool',
         // },
+        { type: 'spacer' },
         {
           type: 'toolButton',
           toolName: 'Pan',
@@ -179,6 +181,16 @@ export default {
           type: 'toolButton',
           toolName: 'AnnotationEdit',
         },
+        { type: 'spacer' },
+        {
+          type: 'customElement',
+          render: () => <MbueToolRow />,
+        },
+        // {
+        //   type: 'customElement',
+        //   render: () => <HorizontalToolBar />,
+        // },
+        { type: 'spacer' },
         // { type: 'toolButton', toolName: 'Pan' },
 
         // // { type: 'toolButton', toolName: 'TextSelect' }, // For mobile
