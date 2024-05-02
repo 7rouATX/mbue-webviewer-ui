@@ -3,7 +3,6 @@ import actions from 'actions';
 import core from 'core';
 import ToggleZoomOverlay from 'components/ToggleZoomOverlay';
 import ToolsOverlay from 'components/ToolsOverlay';
-import Ribbons from 'components/Ribbons';
 import ApplyFormFieldButton from 'components/ApplyFormFieldButton';
 import DataElements from 'constants/dataElement';
 import defaultTool from 'constants/defaultTool';
@@ -166,12 +165,11 @@ export default {
         },
         // { type: 'divider', hidden: ['small-mobile', 'mobile', 'tablet'] },
         // Disabled because tool does not disable without refresh.
-        // {
-        //   type: 'toolButton',
-        //   dataElement: DataElements.MarqueeZoomTool,
-        //   img: 'icon-header-zoom-marquee',
-        //   toolName: 'MarqueeZoomTool',
-        // },
+        {
+          type: 'toolButton',
+          img: 'icon-header-zoom-marquee',
+          toolName: 'MarqueeZoomTool',
+        },
         { type: 'spacer' },
         {
           type: 'toolButton',
