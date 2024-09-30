@@ -1,10 +1,23 @@
-import { isAndroid, isChrome } from 'helpers/device';
+import { isAndroid, isMobile } from 'helpers/device';
 import { defaultNoteDateFormat, defaultPrintedNoteDateFormat } from 'constants/defaultTimeFormat';
-import { panelMinWidth, RESIZE_BAR_WIDTH } from 'constants/panel';
+import { panelMinWidth, RESIZE_BAR_WIDTH, panelNames } from 'constants/panel';
 import { PLACEMENT, POSITION, ITEM_TYPE } from 'constants/customizationVariables';
 import DataElements from 'constants/dataElement';
+import { getAllAssociatedGroupedItems, getFirstToolForGroupedItems } from '../actions/exposedActions';
+import { getNestedGroupedItems } from 'helpers/modularUIHelpers';
+import * as exposedOfficeEditorSelectors from './officeEditorSelectors';
+
+// OE selectors
+export const {
+  isStyleButtonActive,
+  getPointSizeSelectionKey,
+  getCursorStyleToPreset,
+  getCurrentFontFace,
+  isListToggleActive,
+} = exposedOfficeEditorSelectors;
 
 // viewer
+export const getModularComponent = (state, dataElement) => state.viewer.modularComponents[dataElement];
 export const getScaleOverlayPosition = (state) => state.viewer.scaleOverlayPosition;
 export const getDefaultPrintMargins = (state) => state.viewer.defaultPrintMargins;
 export const getColors = (state, tool, type) => {
@@ -52,6 +65,7 @@ export const getLastPickedToolForGroup = (state, group) => state.viewer.lastPick
 export const getStandardStamps = (state) => state.viewer.standardStamps;
 export const getCustomStamps = (state) => state.viewer.customStamps;
 export const getSelectedStampIndex = (state) => state.viewer.selectedStampIndex;
+export const getLastSelectedStampIndex = (state) => state.viewer.lastSelectedStampIndex;
 export const getSelectedStamp = (state) => {
   const standardStamps = getStandardStamps(state);
   const customStamps = getCustomStamps(state);
@@ -92,6 +106,7 @@ export const getTextEditingPanelWidth = (state) => state.viewer.panelWidths.text
 
 export const getWatermarkPanelWidth = (state) => state.viewer.panelWidths.watermarkPanel;
 
+export const getMobilePanelSize = (state) => state.viewer.mobilePanelSize;
 export const getLeftPanelWidthWithResizeBar = (state) => state.viewer.panelWidths.leftPanel + RESIZE_BAR_WIDTH;
 export const getSearchPanelWidthWithResizeBar = (state) => state.viewer.panelWidths.searchPanel + RESIZE_BAR_WIDTH;
 export const getNotesPanelWidthWithResizeBar = (state) => state.viewer.panelWidths.notesPanel + RESIZE_BAR_WIDTH;
@@ -145,9 +160,25 @@ export const getDocumentContentContainerWidthStyle = (state) => {
 
 export const getOpenGenericPanel = (state, location) => {
   let genericPanels = state.viewer.genericPanels;
+  const panelsWithMobileVersion = [
+    panelNames.SIGNATURE_LIST,
+    panelNames.RUBBER_STAMP,
+    panelNames.STYLE,
+    panelNames.NOTES,
+    panelNames.SEARCH,
+    panelNames.TEXT_EDITING,
+    panelNames.TABS,
+    panelNames.REDACTION,
+  ];
 
   if (location) {
-    genericPanels = state.viewer.genericPanels.filter((item) => item.location === location);
+    genericPanels = state.viewer.genericPanels.filter((item) => {
+      if (!isMobile()) {
+        return item.location === location;
+      }
+      // when we are on mobile, if the panel has a mobile version, we don't need to count on this panel measurement
+      return item.location === location && !panelsWithMobileVersion.includes(item.dataElement);
+    });
   }
 
   return genericPanels
@@ -234,9 +265,34 @@ export const getActiveGroupedItems = (state) => state.viewer.activeGroupedItems;
 
 export const getFixedGroupedItems = (state) => state.viewer.fixedGroupedItems;
 
-export const getLastPickedToolForGroupedItems = (state, dataElement) => state.viewer.lastPickedToolForGroupedItems[dataElement];
+export const getLastPickedToolForGroupedItems = (state, group) => {
+  const getLastPickedTool = (group) => {
+    const lastPickedTool = state.viewer.lastPickedToolForGroupedItems[group];
+
+    if (!lastPickedTool) {
+      const firstToolForGroupedItems = getFirstToolForGroupedItems(state, group);
+      return firstToolForGroupedItems;
+    }
+    return lastPickedTool;
+  };
+
+  if (Array.isArray(group)) {
+    let firstTool = '';
+    for (const groupItem of group) {
+      const lastPickedTool = getLastPickedTool(groupItem);
+      if (lastPickedTool) {
+        firstTool = lastPickedTool;
+        break;
+      }
+    }
+    return firstTool;
+  }
+  return getLastPickedTool(group);
+};
 
 export const getActiveCustomRibbon = (state) => state.viewer.activeCustomRibbon;
+
+export const getLastPickedToolAndGroup = (state) => state.viewer.lastPickedToolAndGroup;
 
 export const getActiveHeaders = (state) => {
   const allHeaders = Object.values(state.viewer.modularHeaders);
@@ -271,7 +327,7 @@ export const getDefaultHeaderItems = (state) => {
   return state.viewer.headers.default;
 };
 
-//* * The following selectors use the normalized header structure, replacing the exisitng selectors */
+//* * The following selectors use the normalized header structure, replacing the existing selectors */
 const hydrateItems = (itemIds, components) => {
   return itemIds.map((itemId) => {
     const item = components[itemId];
@@ -404,29 +460,66 @@ export const getToolsHeaderItems = (state) => {
   return state.viewer.headers[toolbarGroup] || [];
 };
 
-export const getGroupedItemsWithCreateSignatureTool = (state) => {
+export const getGroupedItemsWithSelectedTool = (state, toolName) => {
   const modularComponents = state.viewer.modularComponents;
-  return Object.keys(modularComponents).filter((dataElement) => {
+
+  const filterGroupedItems = (dataElement) => {
     const { type, items } = modularComponents[dataElement];
 
-    return type === ITEM_TYPE.GROUPED_ITEMS &&
-      items.some((item) => {
+    if (type !== ITEM_TYPE.GROUPED_ITEMS) {
+      return false;
+    }
+
+    if (type === ITEM_TYPE.GROUPED_ITEMS) {
+      const nestedGroupedItems = [dataElement, ...getNestedGroupedItems(state, dataElement)];
+      if (nestedGroupedItems.length > 0) {
+        return nestedGroupedItems.some((groupedItem) => modularComponents[groupedItem].items.some((subItem) => {
+          const subItemDetails = modularComponents[subItem];
+          return subItemDetails?.type === ITEM_TYPE.TOOL_BUTTON && subItemDetails.toolName === toolName;
+        }),
+        );
+      }
+
+      return items.some((item) => {
         const itemDetails = modularComponents[item];
-        return itemDetails.type === ITEM_TYPE.TOOL_BUTTON &&
-          itemDetails.toolName === 'AnnotationCreateSignature';
+        return itemDetails?.type === ITEM_TYPE.TOOL_BUTTON && itemDetails.toolName === toolName;
       });
-  });
+    }
+
+    return false;
+  };
+
+  return Object.keys(modularComponents).filter(filterGroupedItems);
+};
+
+export const getAlwaysVisibleGroupedItems = (state) => {
+  const modularComponents = state.viewer.modularComponents;
+  return Object.keys(modularComponents).filter((dataElement) => modularComponents[dataElement].alwaysVisible);
+};
+
+export const getGroupedItemsOfCustomRibbon = (state, customRibbonDataElement) => {
+  const modularComponents = state.viewer.modularComponents;
+  const groupedItems = modularComponents[customRibbonDataElement]?.groupedItems || [];
+  const allAssociatedGroupedItems = getAllAssociatedGroupedItems(state, groupedItems);
+
+  return allAssociatedGroupedItems;
 };
 
 export const getRibbonItemAssociatedWithGroupedItem = (state, groupedItemDataElement) => {
   const modularComponents = state.viewer.modularComponents;
   const ribbonItems = Object.keys(modularComponents).find((component) => {
-    const { type, groupedItems } = modularComponents[component];
+    const { type, groupedItems = [] } = modularComponents[component];
 
-    return type === ITEM_TYPE.RIBBON_ITEM && groupedItems?.includes(groupedItemDataElement);
+    if (type === ITEM_TYPE.RIBBON_ITEM) {
+      const allGroupedItems = [...groupedItems, ...getNestedGroupedItems(state, groupedItems)];
+      return allGroupedItems?.includes(groupedItemDataElement);
+    }
+    return false;
   });
   return ribbonItems;
 };
+
+export const getModularComponentFunctions = (state) => state.viewer.modularComponentFunctions;
 
 export const getToolbarGroupItems = (toolbarGroup) => (state) => {
   return state.viewer.headers[toolbarGroup];
@@ -540,7 +633,9 @@ export const getDisabledCustomPanelTabs = (state) => state.viewer.customPanels.r
   return disabledTabs;
 }, []);
 
-export const isEmbedPrintSupported = (state) => isChrome && !isAndroid && state.viewer.useEmbeddedPrint;
+export const isEmbedPrintSupported = (state) => !isAndroid && state.viewer.useEmbeddedPrint;
+
+export const useClientSidePrint = (state) => state.viewer.useClientSidePrint;
 
 export const isOutlineControlVisible = (state) => state.viewer.outlineControlVisibility;
 
@@ -778,6 +873,8 @@ export const shouldResetAudioPlaybackPosition = (state) => state.viewer.shouldRe
 
 export const getActiveSoundAnnotation = (state) => state.viewer.activeSoundAnnotation;
 
+export const getEmbeddedJSPopupStyle = (state) => state.viewer.embeddedJSPopupStyle;
+
 export const getWv3dPropertiesPanelModelData = (state) => state.wv3dPropertiesPanel.modelData;
 
 export const getWv3dPropertiesPanelSchema = (state) => state.wv3dPropertiesPanel.schema;
@@ -785,8 +882,10 @@ export const getWv3dPropertiesPanelSchema = (state) => state.wv3dPropertiesPanel
 export const getIsOfficeEditorMode = (state) => state.viewer.isOfficeEditorMode;
 
 export const getOfficeEditorCursorProperties = (state) => state.officeEditor.cursorProperties;
-
 export const getOfficeEditorSelectionProperties = (state) => state.officeEditor.selectionProperties;
+export const isCursorInTable = (state) => getOfficeEditorCursorProperties(state).locationProperties.inTable;
+
+export const getOfficeEditorEditMode = (state) => state.officeEditor.editMode;
 
 export const getAvailableFontFaces = (state) => state.officeEditor.availableFontFaces;
 
@@ -868,4 +967,14 @@ export const getIsMultiViewerModeAvailable = (state) => {
 
 export const getMaxPasswordAttempts = (state) => {
   return state.document.maxPasswordAttempts;
+};
+
+export const isKeyboardOpen = (state) => state.viewer.isKeyboardOpen;
+
+export const canUndo = (state) => {
+  return state.viewer.canUndo[state.viewer.activeDocumentViewerKey];
+};
+
+export const canRedo = (state) => {
+  return state.viewer.canRedo[state.viewer.activeDocumentViewerKey];
 };

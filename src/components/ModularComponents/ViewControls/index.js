@@ -1,3 +1,3 @@
-import ViewControls from './ViewControlsToggleButton';
+import ViewControlsToggleButton from './ViewControlsToggleButton';
 
-export default ViewControls;
+export default ViewControlsToggleButton;

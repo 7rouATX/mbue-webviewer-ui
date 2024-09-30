@@ -16,6 +16,9 @@ import {
 export default {
   title: 'ModularComponents/FloatingHeader/TopHeader',
   component: TopHeader,
+  parameters: {
+    customizableUI: true,
+  }
 };
 
 const MockDocumentContainer = () => {

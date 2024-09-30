@@ -18,6 +18,7 @@ import selectors from 'selectors';
 export default (store) => () => {
   print(
     store.dispatch,
+    selectors.useClientSidePrint(store.getState()),
     selectors.isEmbedPrintSupported(store.getState()),
     selectors.getSortStrategy(store.getState()),
     selectors.getColorMap(store.getState()),

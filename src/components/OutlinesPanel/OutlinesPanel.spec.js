@@ -32,7 +32,7 @@ describe('OutlinesPanel', () => {
     }).not.toThrow();
   });
 
-  it('Clicks on one outline should make it active', async () => {
+  it('Clicks on one outline should make it active and clicks on the panel empty area should deselect the selected outline', async () => {
     const { container } = render(<BasicOutlinesPanel />);
 
     const outlineElements = container.querySelectorAll('.outline-drag-container');
@@ -46,6 +46,13 @@ describe('OutlinesPanel', () => {
     await waitFor(() => {
       // use waitFor since there's a 300ms delay before setting an outline as active
       expect(outlineSingle.className).toContain('default selected');
+    });
+
+    const outlinePanelEmptyArea = container.querySelector('.bookmark-outline-row');
+    fireEvent.click(outlinePanelEmptyArea);
+    const outlineSingleAfterClickingOutside = outlineElements[0].querySelector('.bookmark-outline-single-container');
+    await waitFor(() => {
+      expect(outlineSingleAfterClickingOutside.className).not.toContain('selected');
     });
   });
 
@@ -69,7 +76,7 @@ describe('OutlinesPanel', () => {
 
     expect(addNewOutline).toHaveBeenCalledTimes(1);
     await waitFor(() => {
-      expect(addNewOutline).toHaveBeenCalledWith('new outline', null, undefined, 0, 0, 0);
+      expect(addNewOutline).toHaveBeenCalledWith('new outline', null, 1, 0, 0, 0);
     });
 
     addNewOutline.mockRestore();

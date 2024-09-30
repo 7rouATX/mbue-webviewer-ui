@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Button from '../Button';
 import classNames from 'classnames';
 import './AudioPlaybackPopup.scss';
+import { COMMON_COLORS } from 'constants/commonColors';
 
 const PLAY_AUDIO_SVG = 'ic_play_24px';
 const PAUSE_AUDIO_SVG = 'ic_pause_24px';
@@ -113,7 +114,7 @@ function AudioPlaybackPopup({
     >
       <div className="audio-popup-draggable-header">
         <svg width="12" height="2" viewBox="0 0 12 2" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="12" height="2" rx="1" fill="#CFD4DA"/>
+          <rect width="12" height="2" rx="1" fill={COMMON_COLORS['gray4']}/>
         </svg>
       </div>
       <div className="audio-popup-ui">

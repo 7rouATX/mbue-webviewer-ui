@@ -8,7 +8,6 @@
   }
 
   display: flex;
-  background-color: var(--panel-background);
   display: flex;
   flex-direction: row;
   position: relative;
@@ -19,7 +18,6 @@
   }
 
   @include mobile {
-    position: fixed;
     top: 0;
     right: 0;
     height: 100%;
@@ -27,6 +25,7 @@
   }
 
   .NotesPanel {
+    width: 100%;
     padding-left: 16px;
     padding-bottom: 0px;
     display: flex;
@@ -39,8 +38,9 @@
       justify-content: flex-end;
 
       @include mobile {
-        height: 64px;
-        padding-right: 12px;
+        height: 28px;
+        padding-right: 16px;
+        margin-bottom: 8px;
       }
 
       .close-icon-container {
@@ -59,7 +59,22 @@
       height: 72px;
     }
 
+    .preview-all-changes {
+      height: 57px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      margin-right: 16px;
 
+      .divider {
+        height: 1px;
+        width: 100%;
+        background: var(--divider);
+        position: absolute;
+        top: 0px;
+      }
+    }
 
     .reply-area-container .reply-button {
       @include ie11 {
@@ -75,6 +90,10 @@
       width: 100%;
       min-width: 100%;
       padding-top: 0px;
+
+      .normal-notes-container {
+        padding-bottom: 16px;
+      }
     }
 
     .no-annotations {
@@ -101,8 +120,8 @@
         }
 
         * {
-          fill: var(--gray-5);
-          color: var(--gray-5);
+          fill: var(--gray-6);
+          color: var(--gray-6);
         }
       }
     }

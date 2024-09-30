@@ -13,6 +13,9 @@ export default {
       control: { type: 'radio' },
     },
   },
+  parameters: {
+    customizableUI: true,
+  }
 };
 
 function noop() {
@@ -32,6 +35,10 @@ const initialState = {
       typeFilter: [],
       statusFilter: []
     },
+  },
+  officeEditor: {},
+  featureFlags: {
+    customizableUI: true,
   }
 };
 

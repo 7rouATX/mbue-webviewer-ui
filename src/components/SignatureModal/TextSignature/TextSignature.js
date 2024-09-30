@@ -9,6 +9,7 @@ import { isIOS, isMobile } from 'helpers/device';
 import cropImageFromCanvas from 'helpers/cropImageFromCanvas';
 import selectors from 'selectors';
 import { useTranslation } from 'react-i18next';
+import { COMMON_COLORS, BASIC_PALETTE } from 'constants/commonColors';
 
 import './TextSignature.scss';
 import getRootNode from 'helpers/getRootNode';
@@ -24,7 +25,7 @@ const propTypes = {
 const FONT_SIZE = 72;
 const TYPED_SIGNATURE_FONT_SIZE = (FONT_SIZE * 2) / 3;
 const MAX_SIGNATURE_LENGTH = 350;
-const DEFAULT_FONT_COLOR = '#000000';
+const DEFAULT_FONT_COLOR = COMMON_COLORS['black'];
 const CANVAS_MULTIPLIER = window.Core.getCanvasMultiplier();
 const TEXT_CLIP_PADDING = 100;
 
@@ -130,7 +131,7 @@ const TextSignature = ({
   // Create button is only enabled when there's a signature
   // if initials are enabled, then those must also be filled in
   useEffect(() => {
-    if (fullSignature && (!isInitialsModeEnabled || initials)) {
+    if (fullSignature?.length > 0 && (!isInitialsModeEnabled || initials)) {
       enableCreateButton();
     } else {
       disableCreateButton();
@@ -343,6 +344,7 @@ const TextSignature = ({
             <input
               className="text-signature-input"
               ref={inputRef}
+              aria-label={t('option.signatureModal.typeSignature')}
               type="text"
               value={fullSignature}
               onChange={handleFullSignatureChange}
@@ -356,6 +358,7 @@ const TextSignature = ({
             </div>
             <button
               className="footer-signature-clear"
+              aria-label={t('action.clearSignature')}
               onClick={() => {
                 setFullSiganture('');
                 inputRef.current.focus();
@@ -372,6 +375,7 @@ const TextSignature = ({
               className="text-signature-input"
               type="text"
               value={initials}
+              aria-label={t('option.signatureModal.typeInitial')}
               onChange={handleInitialsChange}
               style={{ fontFamily: selectedFontFamily || fonts, fontSize, color: fontColor.toHexString() }}
               disabled={isDisabled}
@@ -383,6 +387,7 @@ const TextSignature = ({
             </div>
             <button
               className="footer-signature-clear"
+              aria-label={t('action.clearInitial')}
               onClick={() => setInitials('')}
               disabled={isDisabled || initials.length === 0}
             >
@@ -403,7 +408,8 @@ const TextSignature = ({
             color={fontColor}
             property="fontColor"
             onStyleChange={(property, value) => handleColorInputChange(property, value)}
-            overridePalette2={['#000000', '#4E7DE9', '#E44234']}
+            /* eslint-disable-next-line custom/no-hex-colors */
+            overridePalette2={[COMMON_COLORS['black'], BASIC_PALETTE[12], BASIC_PALETTE[7]]}
           />
         </div>
       </div>

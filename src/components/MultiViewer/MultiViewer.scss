@@ -23,14 +23,14 @@
     box-sizing: border-box;
     overflow: hidden;
 
-    // &.active {
-    //   border: 2px solid var(--mbue-dark-gray);
-    // }
+    &.active {
+      border: 2px solid var(--blue-5);
+    }
 
     .borderLineBottom {
       visibility: hidden;
       height: 2px;
-      background-color: var(--mbue-dark-gray);
+      background-color: var(--blue-5);
       position: absolute;
       bottom: 0;
       z-index: 41;

@@ -8,6 +8,9 @@ import initialState from 'src/redux/initialState';
 export default {
   title: 'Components/WatermarkModal',
   component: WatermarkModal,
+  parameters: {
+    customizableUI: true
+  }
 };
 
 const reducer = combineReducers({

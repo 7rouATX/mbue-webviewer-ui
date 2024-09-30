@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useLayoutEffect } from 'react';
 import { useSelector, useDispatch, shallowEqual } from 'react-redux';
 import PropTypes from 'prop-types';
-import throttle from 'lodash/throttle';
+import debounce from 'lodash/debounce';
 
 import core from 'core';
 import { getAnnotationPopupPositionBasedOn } from 'helpers/getPopupPosition';
@@ -163,11 +163,11 @@ const AnnotationPopupContainer = ({
     }
   };
 
-  const handleResize = throttle(() => {
+  const handleResize = debounce(() => {
     if (AnnotationPopupContainer) {
       setPopupPosition();
     }
-  }, sixtyFramesPerSecondIncrement);
+  }, sixtyFramesPerSecondIncrement, { 'trailing': true, 'leading': false });
 
   useEffect(() => {
     window.addEventListener('resize', handleResize);
@@ -180,7 +180,7 @@ const AnnotationPopupContainer = ({
   // useLayoutEffect here to avoid flashing issue when popup is close and open on scroll
   useLayoutEffect(() => {
     if (focusedAnnotation || isStylePopupOpen || isDatePickerMount) {
-      setPopupPosition();
+      handleResize();
     }
     // canModify is needed here because the effect from useOnAnnotationPopupOpen hook will run again and determine which button to show, which in turn change the popup size and will need to recalculate position
   }, [focusedAnnotation, isStylePopupOpen, isDatePickerMount, canModify, activeDocumentViewerKey]);
@@ -276,6 +276,11 @@ const AnnotationPopupContainer = ({
     }
   };
 
+  const onOpenAlignmentModal = () => {
+    dispatch(actions.openElement(DataElements.ANNOTATION_ALIGNMENT_POPUP));
+    closePopup();
+  };
+
   const handleDateChange = (text) => {
     annotManager.setNoteContents(focusedAnnotation, text);
     annotManager.updateAnnotation(focusedAnnotation);
@@ -337,7 +342,7 @@ const AnnotationPopupContainer = ({
   const showRedactionButton = redactionEnabled && !multipleAnnotationsSelected && !includesFormFieldAnnotation;
 
   const onApplyRedaction = () => {
-    dispatch(applyRedactions(focusedAnnotation));
+    dispatch(applyRedactions(focusedAnnotation, undefined, activeDocumentViewerKey));
     dispatch(actions.closeElement(DataElements.ANNOTATION_POPUP));
   };
 
@@ -491,6 +496,7 @@ const AnnotationPopupContainer = ({
       popupRef={popupRef}
       position={position}
       focusedAnnotation={focusedAnnotation}
+      multipleAnnotationsSelected={multipleAnnotationsSelected}
 
       showViewFileButton={showViewFileButton}
       onViewFile={onViewFile}
@@ -549,6 +555,8 @@ const AnnotationPopupContainer = ({
       openStylePanel={openStylePanel}
       isStylePanelOpen={isStylePanelOpen}
       isInReadOnlyMode={isInReadOnlyMode}
+
+      onOpenAlignmentModal={onOpenAlignmentModal}
     />
   );
 };

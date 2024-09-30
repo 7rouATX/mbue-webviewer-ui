@@ -1,8 +1,7 @@
 /**
- * @ignore
  * Returns a list of panels that are currently in the UI
  * @method UI.getPanels
- * @return {UI.Panel} Panel object
+ * @return {Array<UI.Components.Panel>} Array of Panel objects
  * @example
  WebViewer(...)
  .then(function(instance) {
@@ -14,38 +13,33 @@
 import selectors from 'selectors';
 import actions from 'actions';
 import { panelNames } from 'constants/panel';
+import { panelItemType, UNSUPPORTED_PANELS } from 'src/apis/ModularComponents/tabPanel';
 
 export default (store) => () => {
   const panels = selectors.getGenericPanels(store.getState());
-  return panels.map((panel) => new Panel(store, panel));
+  return panels.map((panel) => (panel.render === panelNames.TABS ? new TabPanel(store, panel) : new Panel(store, panel)));
 };
 
 /**
- * @ignore
- * Represents a panel in the UI
- * @class UI.Panel
- * @method setLocation Sets the location of the panel in UI
- * @param {string} location Location of the panel in UI, left or right.
+ * Represents a panel abstraction that can be used to manipulate a panel in the UI
+ * @name Panel
+ * @memberOf UI.Components
+ * @class UI.Components.Panel
  * @example
- * WebViewer(...)
- *  .then(function(instance) {
- *  const panelList = instance.UI.getPanels();
- *  panelList[0].setLocation('right');
- *  });
- * @method delete Deletes the panel from the UI
- * @example
- * WebViewer(...)
- * .then(function(instance) {
- * const panelList = instance.UI.getPanels();
- * panelList[0].delete();
- * });
- * @property {string} dataElement The dataElement of the panel, setting this will update the panel in the UI
- * @property {string | UI.renderCustomPanel} render The render function of the panel, setting this will update the panel in the UI
- * @property {string} location The location of the panel, setting this will update the panel in the UI
+ WebViewer(...)
+ .then(function(instance) {
+ // Returns a list of instances of the panel, each instance can be used to manipulate the panel in the UI using the methods below
+ const panelList = instance.UI.getPanels();
+ });
+ *
  */
-
 export class Panel {
   _store;
+  /**
+   * The data element string for the panel.
+   * @name UI.Components.Panel#dataElement
+   * @type {string}
+   */
   _dataElement;
   _render;
   _location;
@@ -57,6 +51,17 @@ export class Panel {
     this._location = panel.location;
   }
 
+  /**
+   * Sets the location of the panel in the UI
+   * @method UI.Components.Panel#setLocation
+   * @param {string} location The location of the panel, setting this will update the panel in the UI. It can be either 'left' or 'right'
+   * @example
+   * WebViewer(...)
+   *  .then(function(instance) {
+   *  const panelList = instance.UI.getPanels();
+   *  panelList[0].setLocation('right');
+   *  });
+   */
   setLocation(location) {
     const { TYPES, checkTypes } = window.Core;
     checkTypes([location], [TYPES.ONE_OF('left', 'right')], 'Panel.setLocation');
@@ -71,6 +76,16 @@ export class Panel {
     this._store.dispatch(actions.setGenericPanels(panelList));
   }
 
+  /**
+   * Deletes the panel from the UI
+   * @method UI.Components.Panel#delete
+   * @example
+   * WebViewer(...)
+   * .then(function(instance) {
+   * const panelList = instance.UI.getPanels();
+   * panelList[0].delete();
+   * });
+   */
   delete() {
     const panelList = selectors.getGenericPanels(this._store.getState());
     const panelIndex = panelList.findIndex((panel) => panel.dataElement === this._dataElement);
@@ -123,6 +138,11 @@ export class Panel {
     this.updatePanelInStore();
   }
 
+  /**
+   * The location of the panel ('left' or 'right').
+   * @name UI.Components.Panel#location
+   * @type {string}
+   */
   get location() {
     return this._location;
   }
@@ -132,5 +152,59 @@ export class Panel {
     checkTypes([location], [TYPES.ONE_OF('left', 'right')], 'set Panel.location');
     this._location = location;
     this.updatePanelInStore();
+  }
+}
+
+class TabPanel extends Panel {
+  _panelsList;
+
+  constructor(store, panel) {
+    super(store, panel);
+    this._render = 'tabPanel';
+    this._panelsList = panel.panelsList;
+  }
+
+  set render(__) {
+    console.error('TabPanel render cannot be changed. You probably meant to change the render of one of the panels in TabPanel.panelsList');
+  }
+
+  get render() {
+    return this._render;
+  }
+
+  /**
+   * The panels to be displayed in the tab panel.
+   * @name UI.Components.TabPanel#panelsList
+   * @type {Array<Panel>}
+   */
+  get panelsList() {
+    return this._panelsList;
+  }
+
+  set panelsList(panelsList) {
+    const { TYPES, checkTypes } = window.Core;
+    checkTypes([panelsList], [TYPES.ARRAY(TYPES.MULTI_TYPE(TYPES.OBJECT(Panel), panelItemType))], 'set TabPanel.panelsList');
+    panelsList = panelsList.map((panel) => {
+      if (panel instanceof Panel) {
+        return panel.toObject();
+      }
+      return panel;
+    });
+    panelsList = panelsList.filter((panel) => {
+      if (UNSUPPORTED_PANELS.includes(panel.render)) {
+        console.error(`TabPanel: ${panel.render} is not supported in the tab panel`);
+        return false;
+      }
+      return true;
+    });
+    this._panelsList = panelsList;
+    this.updatePanelInStore();
+  }
+
+  toObject() {
+    return {
+      ...super.toObject(),
+      panelsList: this._panelsList,
+    };
   }
 }

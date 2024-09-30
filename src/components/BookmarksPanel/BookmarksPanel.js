@@ -14,6 +14,7 @@ import selectors from 'selectors';
 
 import '../../constants/bookmarksOutlinesShared.scss';
 import './BookmarksPanel.scss';
+import classNames from 'classnames';
 
 const BookmarksPanel = ({ panelSelector }) => {
   const [
@@ -21,7 +22,8 @@ const BookmarksPanel = ({ panelSelector }) => {
     bookmarks,
     currentPageIndex,
     pageLabels,
-    isBookmarkIconShortcutVisible
+    isBookmarkIconShortcutVisible,
+    featureFlags,
   ] = useSelector(
     (state) => [
       selectors.isElementDisabled(state, DataElements.BOOKMARK_PANEL),
@@ -29,6 +31,7 @@ const BookmarksPanel = ({ panelSelector }) => {
       selectors.getCurrentPage(state) - 1,
       selectors.getPageLabels(state),
       selectors.isBookmarkIconShortcutVisible(state),
+      selectors.getFeatureFlags(state),
     ],
     shallowEqual,
   );
@@ -36,6 +39,7 @@ const BookmarksPanel = ({ panelSelector }) => {
   const [isAddingNewBookmark, setAddingNewBookmark] = useState(false);
   const [isMultiSelectionMode, setMultiSelectionMode] = useState(false);
   const [selectingBookmarks, setSelectingBookmarks] = useState([]);
+  const customizableUI = featureFlags.customizableUI;
 
   const [t] = useTranslation();
   const dispatch = useDispatch();
@@ -85,7 +89,13 @@ const BookmarksPanel = ({ panelSelector }) => {
 
   return (
     <div
-      className={`Panel BookmarksPanel bookmark-outline-panel ${panelSelector}`}
+      className={classNames({
+        'Panel': true,
+        'BookmarksPanel': true,
+        'bookmark-outline-panel': true,
+        [panelSelector]: true,
+        'modular-ui-panel': customizableUI,
+      })}
       data-element={DataElements.BOOKMARK_PANEL}
     >
       <div className="bookmark-outline-panel-header">
@@ -158,6 +168,8 @@ const BookmarksPanel = ({ panelSelector }) => {
             onSave={(newText) => dispatch(actions.editBookmark(pageIndex, newText))}
             onRemove={(index) => onRemoveBookmarks([index])}
             setSelected={(index, val) => {
+              // need to stringify the index because using 0 instead of '0' makes the val check fail
+              index = index.toString();
               if (selectingBookmarks.find((bm) => bm === index)) {
                 if (!val) {
                   setSelectingBookmarks(selectingBookmarks.filter((bm) => bm !== index));

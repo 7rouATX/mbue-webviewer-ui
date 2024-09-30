@@ -1,3 +1,3 @@
-import BottomHeader from './BottomHeaderContainer';
+import BottomHeaderContainer from './BottomHeaderContainer';
 
-export default BottomHeader;
+export default BottomHeaderContainer;

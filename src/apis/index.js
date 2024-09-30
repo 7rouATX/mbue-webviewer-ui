@@ -115,6 +115,7 @@ import setInlineCommentFilter from './setInlineCommentFilter';
 import setCustomPanel from './setCustomPanel';
 import exportBookmarks from './exportBookmarks';
 import importBookmarks from './importBookmarks';
+import setEmbeddedJSPopupStyle from './setEmbeddedJSPopupStyle';
 import setFitMode from './setFitMode';
 import setHeaderItems from './setHeaderItems';
 import setIconColor from './setIconColor';
@@ -127,6 +128,7 @@ import setNoteDateFormat from './setNoteDateFormat';
 import setPrintedNoteDateFormat from './setPrintedNoteDateFormat';
 import setNotesPanelSort from './setNotesPanelSort';
 import setPageLabels from './setPageLabels';
+import { setFontPath, getFontPath } from './fontPathHandler';
 import setPrintQuality from './setPrintQuality';
 import setDefaultPrintOptions from './setDefaultPrintOptions';
 import setSelectedTab from './setSelectedTab';
@@ -153,6 +155,7 @@ import unregisterTool from './unregisterTool';
 import updateElement from './updateElement';
 import updateTool from './updateTool';
 import useEmbeddedPrint from './useEmbeddedPrint';
+import useClientSidePrint from './useClientSidePrint';
 import setDisplayedSignaturesFilterFunction from './setDisplayedSignaturesFilterFunction';
 import setMeasurementUnits from './setMeasurementUnits';
 import setMaxSignaturesCount from './setMaxSignaturesCount';
@@ -250,6 +253,7 @@ import signSignatureWidget from './signSignatureWidget';
 import addModularHeaders from './addModularHeaders';
 import getModularHeader from './getModularHeader';
 import getModularHeaderList from './getModularHeaderList';
+import exportModularComponents from './exportModularComponents';
 import setGroupedItemsGap from './setGroupedItemsGap';
 import setGroupedItemsJustifyContent from './setGroupedItemsJustifyContent';
 import setGroupedItemsGrow from './setGroupedItemsGrow';
@@ -263,13 +267,12 @@ import ToolButton from './ModularComponents/toolButton';
 import RibbonItem from './ModularComponents/ribbonItem';
 import RibbonGroup from './ModularComponents/ribbonGroup';
 import ToggleElementButton from './ModularComponents/toggleElementButton';
-import ToolGroupButton from './ModularComponents/toolGroupButton';
 import Zoom from './ModularComponents/zoom';
 import Flyout from './ModularComponents/flyout';
-import GroupedTools from './ModularComponents/groupedTools';
 import PresetButton from './ModularComponents/presetButton';
 import StatefulButton from './ModularComponents/statefulButton';
 import ViewControls from './ModularComponents/viewControls';
+import PageControls from './ModularComponents/pageControls';
 import MainMenu from './ModularComponents/menu';
 import TabPanel from './ModularComponents/tabPanel';
 import setMultiViewerSyncScrollingMode from './setMultiViewerSyncScrollingMode';
@@ -301,9 +304,13 @@ import enterMultiViewerMode from './enterMultiViewerMode';
 import exitMultiViewerMode from './exitMultiViewerMode';
 import setPanelWidth from './setPanelWidth';
 import setModularHeaders from './setModularHeaders';
+import importModularComponents from './importModularComponents';
 import setScaleOverlayPosition from './setScaleOverlayPosition';
 import setPanels from './setPanels';
 import getPanels from './getPanels';
+import getActiveRibbonItem from './getActiveRibbonItem';
+import setActiveRibbonItem from './setActiveRibbonItem';
+import closeTooltip from './closeToolTip';
 
 export default (store) => {
   const CORE_NAMESPACE = 'Core';
@@ -374,6 +381,8 @@ export default (store) => {
     searchTextFull: searchTextFull(store),
     overrideSearchExecution,
     setActiveHeaderGroup: setActiveHeaderGroup(store),
+    getActiveRibbonItem: getActiveRibbonItem(store),
+    setActiveRibbonItem: setActiveRibbonItem(store),
     setActiveLeftPanel: setActiveLeftPanel(store),
     setTimezone: setTimezone(store),
     addCustomModal: addCustomModal(store),
@@ -385,6 +394,7 @@ export default (store) => {
     exportBookmarks: exportBookmarks(store),
     extractPagesWithAnnotations,
     importBookmarks: importBookmarks(store),
+    setEmbeddedJSPopupStyle: setEmbeddedJSPopupStyle(store),
     setFitMode,
     setHeaderItems: setHeaderItems(store),
     setIconColor: setIconColor(store),
@@ -397,6 +407,8 @@ export default (store) => {
     setPrintedNoteDateFormat: setPrintedNoteDateFormat(store),
     setMeasurementUnits: setMeasurementUnits(store),
     setPageLabels: setPageLabels(store),
+    setFontPath,
+    getFontPath,
     setPrintQuality: setPrintQuality(store),
     setDefaultPrintOptions: setDefaultPrintOptions(store),
     setNotesPanelSortStrategy: setNotesPanelSortStrategy(store),
@@ -420,6 +432,7 @@ export default (store) => {
     unregisterTool: unregisterTool(store),
     updateTool: updateTool(store),
     updateElement: updateElement(store),
+    useClientSidePrint: useClientSidePrint(store),
     useEmbeddedPrint: useEmbeddedPrint(store),
     willUseEmbeddedPrinting: willUseEmbeddedPrinting(store),
     setMaxSignaturesCount: setMaxSignaturesCount(store),
@@ -467,10 +480,12 @@ export default (store) => {
     OutlinesPanel: {
       setDefaultOptions: setDefaultOptions(store),
     },
+    importModularComponents: importModularComponents(store),
     addModularHeaders: addModularHeaders(store),
     setModularHeaders: setModularHeaders(store),
     getModularHeader: getModularHeader(store),
     getModularHeaderList: getModularHeaderList(store),
+    exportModularComponents: exportModularComponents(store),
     Flyouts: FlyoutsAPI(store),
     setGroupedItemsGap: setGroupedItemsGap(store),
     setGroupedItemsJustifyContent: setGroupedItemsJustifyContent(store),
@@ -490,13 +505,12 @@ export default (store) => {
       ToggleElementButton,
       RibbonItem,
       RibbonGroup: RibbonGroup(store),
-      ToolGroupButton,
       Zoom,
       Flyout: Flyout(store),
-      GroupedTools,
       PresetButton,
       StatefulButton,
       ViewControls,
+      PageControls,
       MainMenu: MainMenu(store),
       TabPanel,
     },
@@ -638,6 +652,7 @@ export default (store) => {
     getDocumentViewer,
     enterMultiViewerMode: enterMultiViewerMode(store),
     exitMultiViewerMode: exitMultiViewerMode(store),
+    closeTooltip,
   };
   const documentViewer = core.getDocumentViewer(1);
 

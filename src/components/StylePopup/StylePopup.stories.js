@@ -2,8 +2,9 @@ import React from 'react';
 import { configureStore } from '@reduxjs/toolkit';
 import initialState from 'src/redux/initialState';
 import { Provider } from 'react-redux';
-import StylePopup from './StylePopup';
+import StylePopup from '.';
 import core from 'core';
+import '../HeaderItems/HeaderItems.scss';
 
 export default {
   title: 'Components/StylePopup',
@@ -35,7 +36,7 @@ const state = {
   }
 };
 
-const noop = () => {};
+const noop = () => { };
 
 const store = configureStore({
   reducer: () => state

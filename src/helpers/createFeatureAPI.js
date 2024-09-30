@@ -31,10 +31,14 @@ export default (enable, store) => (features, priority = PRIORITY_TWO) => {
         DataElements.NOTE_MULTI_SELECT_MODE_BUTTON,
       ],
       fn: () => {
-        if (enable) {
-          store.dispatch(actions.enableRibbons());
-        } else {
-          store.dispatch(actions.setReadOnlyRibbons());
+        const state = store.getState();
+        const isCustomizableUI = state.featureFlags.customizableUI;
+        if (!isCustomizableUI) {
+          if (enable) {
+            store.dispatch(actions.enableRibbons());
+          } else {
+            store.dispatch(actions.setReadOnlyRibbons());
+          }
         }
       },
     },
@@ -62,12 +66,15 @@ export default (enable, store) => (features, priority = PRIORITY_TWO) => {
         'linkButton',
         'toolsHeader',
         'toolsOverlay',
+        'default-ribbon-group',
+        'tools-header',
+        'notesPanelToggle',
+        'rubberStampPanel',
+        'stylePanel',
+        'signatureListPanel',
+        'markReplaceTextToolButton',
       ],
       fn: () => {
-        if (isOfficeEditorMode()) {
-          console.warn('Office Editor doesn\'t support annotations');
-          return;
-        }
         if (enable) {
           core.showAnnotations(core.getAnnotationsList());
           enableTools(store)();
@@ -79,6 +86,13 @@ export default (enable, store) => (features, priority = PRIORITY_TWO) => {
     },
     [Feature.Download]: {
       dataElements: ['downloadButton'],
+      fn: () => {
+        if (enable) {
+          store.dispatch(actions.enableDeleteTabWarning());
+        } else {
+          store.dispatch(actions.disableDeleteTabWarning());
+        }
+      }
     },
     [Feature.FilePicker]: {
       dataElements: ['filePickerHandler', 'filePickerButton'],
@@ -104,6 +118,7 @@ export default (enable, store) => (features, priority = PRIORITY_TWO) => {
         'notesPanelButton',
         'notesPanel',
         'toggleNotesButton',
+        'notesPanelToggle',
       ],
     },
     [Feature.InlineComment]: {
@@ -245,7 +260,10 @@ export default (enable, store) => (features, priority = PRIORITY_TWO) => {
       }
     },
     [Feature.Search]: {
-      dataElements: ['searchButton'],
+      dataElements: [
+        'searchButton',
+        'searchPanelToggle',
+      ],
       fn: () => {
         if (enable) {
           hotkeysManager.enableShortcut(Shortcuts.SEARCH);
@@ -286,15 +304,14 @@ export default (enable, store) => (features, priority = PRIORITY_TWO) => {
         if (enable) {
           if (selectors.isMultiViewerMode(store.getState())) {
             console.error('MultiTab and MultiViewerMode cannot be enabled at the same time, disabling MultiViewerMode');
-            // store.dispatch(actions.setIsMultiViewerMode(false));
+            store.dispatch(actions.setIsMultiViewerMode(false));
           }
           store.dispatch(enableMultiTab());
         } else {
-          // SOME TRUE ANARCHY HERE....
-          // store.dispatch(actions.setMultiTab(false));
-          // store.dispatch(actions.setTabManager(null));
-          // store.dispatch(actions.setTabs([]));
-          // store.dispatch(actions.setActiveTab(0));
+          store.dispatch(actions.setMultiTab(false));
+          store.dispatch(actions.setTabManager(null));
+          store.dispatch(actions.setTabs([]));
+          store.dispatch(actions.setActiveTab(0));
         }
       },
     },
@@ -316,11 +333,10 @@ export default (enable, store) => (features, priority = PRIORITY_TWO) => {
       fn: () => {
         if (enable && selectors.getIsMultiTab(store.getState())) {
           console.error('MultiTab and MultiViewerMode cannot be enabled at the same time, disabling MultiTab');
-          // SOME TRUE ANARCHY HERE....
-          // store.dispatch(actions.setMultiTab(false));
-          // store.dispatch(actions.setTabManager(null));
-          // store.dispatch(actions.setTabs([]));
-          // store.dispatch(actions.setActiveTab(0));
+          store.dispatch(actions.setMultiTab(false));
+          store.dispatch(actions.setTabManager(null));
+          store.dispatch(actions.setTabs([]));
+          store.dispatch(actions.setActiveTab(0));
         }
         console.warn('Feature.MultiViewerMode is deprecated and will be removed in the next major release. Please use UI.enterMultiViewerMode and UI.exitMultiViewerMode instead.');
         store.dispatch(actions.setIsMultiViewerMode(enable));

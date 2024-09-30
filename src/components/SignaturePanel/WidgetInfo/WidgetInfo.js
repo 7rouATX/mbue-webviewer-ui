@@ -11,6 +11,7 @@ import selectors from 'selectors';
 import SignatureIcon from 'components/SignaturePanel/SignatureIcon';
 import Icon from 'components/Icon';
 import WidgetLocator from '../WidgetLocator';
+import useFocusHandler from 'hooks/useFocusHandler';
 
 import './WidgetInfo.scss';
 
@@ -34,12 +35,10 @@ export const renderPermissionStatus = ({
       );
       break;
     case ModificationPermissionsStatus.e_unmodified:
-      content = `${
-        translate('digitalSignatureVerification.permissionStatus.unmodified')
-      } ${
-        isCertification
-          ? translate('digitalSignatureVerification.certified')
-          : translate('digitalSignatureVerification.signed')
+      content = `${translate('digitalSignatureVerification.permissionStatus.unmodified')
+      } ${isCertification
+        ? translate('digitalSignatureVerification.certified')
+        : translate('digitalSignatureVerification.signed')
       }.`;
       break;
     case ModificationPermissionsStatus.e_permissions_verification_disabled:
@@ -134,11 +133,9 @@ const WidgetInfo = ({ name, collapsible, field }) => {
    * Function that invokes the necessary methods when a user interacts with
    * the title of the widget
    *
-   * @param {Event} event The event that is passed from an onClick or onKeyPress
    * interaction
    */
-  const titleInteraction = (event) => {
-    handleArrowClick(event);
+  const titleInteraction = () => {
     jumpToWidget(field);
   };
 
@@ -152,23 +149,24 @@ const WidgetInfo = ({ name, collapsible, field }) => {
     }
     return (
       <div
-        className="title dropdown"
+        className="title collapsible"
         onClick={titleInteraction}
-        onKeyPress={titleInteraction}
-        role="button"
+        onKeyDown={titleInteraction}
         tabIndex={0}
       >
         {collapsible && (
-          <div
+          <button
             className={classNames({
               arrow: true,
               expanded: isExpanded,
             })}
+            onClick={handleArrowClick}
+            tabIndex={0}
           >
             <Icon glyph="ic_chevron_right_black_24px" />
-          </div>
+          </button>
         )}
-        <SignatureIcon badge={badgeIcon} size="small"/>
+        <SignatureIcon badge={badgeIcon} size="small" />
         <p>{content}</p>
       </div>
     );
@@ -206,12 +204,10 @@ const WidgetInfo = ({ name, collapsible, field }) => {
         );
         break;
       case ModificationPermissionsStatus.e_unmodified:
-        content = `${
-          translate('digitalSignatureVerification.permissionStatus.unmodified')
-        } ${
-          isCertification
-            ? translate('digitalSignatureVerification.certified')
-            : translate('digitalSignatureVerification.signed')
+        content = `${translate('digitalSignatureVerification.permissionStatus.unmodified')
+        } ${isCertification
+          ? translate('digitalSignatureVerification.certified')
+          : translate('digitalSignatureVerification.signed')
         }.`;
         break;
       case ModificationPermissionsStatus.e_permissions_verification_disabled:
@@ -311,26 +307,24 @@ const WidgetInfo = ({ name, collapsible, field }) => {
       return null;
     }
     return (
-      <div>
-        <div
-          className="title dropdown"
-          onClick={
-            () => setSignatureDetailsExpanded(!signatureDetailsExpanded)
-          }
-          onKeyPress={
-            () => setSignatureDetailsExpanded(!signatureDetailsExpanded)
-          }
-          role="button"
-          tabIndex={0}
-        >
-          <div
+      <div
+        className='signatureDetails'
+        onClick={() => jumpToWidget(field)}
+        tabIndex={-1}
+      >
+        <div className="title collapsible">
+          <button
             className={classNames({
               arrow: true,
               expanded: signatureDetailsExpanded,
             })}
+            onClick={
+              () => setSignatureDetailsExpanded(!signatureDetailsExpanded)
+            }
+            tabIndex={0}
           >
             <Icon glyph="ic_chevron_right_black_24px" />
-          </div>
+          </button>
           <p>
             {
               translate(
@@ -411,32 +405,35 @@ const WidgetInfo = ({ name, collapsible, field }) => {
     dispatch(actions.openElement('signatureValidationModal'));
   };
 
+  const openSignatureModalWithFocus = useFocusHandler(openSignatureModal);
+
   /**
-   * Renders a link to open the signature modal
+   * Renders a button to open the signature modal
    */
-  const renderSignaturePropertiesLink = () => {
+  const renderSignaturePropertiesButton = () => {
     return (
-      <div
-        onClick={openSignatureModal}
-        onKeyPress={openSignatureModal}
-        role="button"
+      <button
+        onClick={openSignatureModalWithFocus}
         tabIndex={0}
-        className="link"
+        className="signatureProperties link"
       >
         <p className="bold underline">{translate('digitalSignatureVerification.signatureProperties')}</p>
-      </div>
+      </button>
     );
   };
 
   return (
-    <div
-      className="signature-widget-info"
-    >
+    <div className="signature-widget-info" tabIndex='0'>
       {signed ? (
         <React.Fragment>
           {renderTitle()}
           {isExpanded && (
-            <div>
+            <div
+              className='verificationDetails'
+              onClick={() => jumpToWidget(field)}
+              onKeyPress={() => jumpToWidget(field)}
+              tabIndex={-1}
+            >
               <div className="header">
                 {
                   renderVerificationStatus({
@@ -455,7 +452,7 @@ const WidgetInfo = ({ name, collapsible, field }) => {
                   }
                   {renderDisallowedChanges()}
                   {renderTrustVerification()}
-                  {renderSignaturePropertiesLink()}
+                  {renderSignaturePropertiesButton()}
                 </div>
               </div>
               <div className="header header-with-arrow">
@@ -472,7 +469,12 @@ const WidgetInfo = ({ name, collapsible, field }) => {
             onClick={() => jumpToWidget(field)}
             onKeyPress={() => jumpToWidget(field)}
           >
-            <SignatureIcon />
+            <div
+              className={classNames({
+                arrow: true,
+                hidden: true
+              })}
+            ></div>
             <p>{translate('digitalSignatureVerification.unsignedSignatureField', { fieldName: field.name })}</p>
           </div>
         </React.Fragment>

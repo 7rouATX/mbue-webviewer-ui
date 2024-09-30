@@ -1,9 +1,22 @@
 import React from 'react';
 import i18next from 'i18next';
 import { I18nextProvider } from "react-i18next";
-import getAvailableLanguages from '../src/apis/getAvailableLanguages';
+import thunk from 'redux-thunk';
 
-i18next.languages = getAvailableLanguages();
+i18next.languages = [
+  'en',
+  'de',
+  'es',
+  'fr',
+  'it',
+  'ja',
+  'ko',
+  'nl',
+  'pt_br',
+  'ru',
+  'zh_cn',
+  'zh_tw'
+];
 
 const resources = i18next.languages.reduce((accumulator, language, ) => {
   const translation = require(`../i18n/translation-${language}.json`);
@@ -17,6 +30,7 @@ const options = {
   fallbackLng: 'en',
   react: {
     useSuspense: false,
+    wait: true,
   },
   resources
 };

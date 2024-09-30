@@ -6,6 +6,9 @@ import { Provider } from 'react-redux';
 export default {
   title: 'Components/PageReplacementModal',
   component: PageReplacementModal,
+  parameters: {
+    customizableUI: true,
+  }
 };
 
 const initialState = {
@@ -109,7 +112,7 @@ export function ReplaceCustomFile() {
   };
   return (
     <Provider store={storeThree}>
-      <div style={{ 'box-sizing': 'border-box' }}>
+      <div style={{ 'boxSizing': 'border-box' }}>
         <PageReplacementModal {...props} />
       </div>
     </Provider>

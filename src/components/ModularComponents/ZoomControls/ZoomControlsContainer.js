@@ -5,7 +5,7 @@ import actions from 'actions';
 import { useSelector, useDispatch } from 'react-redux';
 import { zoomTo } from 'helpers/zoom';
 import ZoomControls from './ZoomControls';
-import sizeManager, { storeSizeHook } from 'helpers/responsivnessHelper';
+import sizeManager, { useSizeStore } from 'helpers/responsivenessHelper';
 import { getZoomHandlers, getZoomFlyoutItems } from 'components/ModularComponents/ZoomControls/ZoomHelper';
 
 const ZoomControlsContainer = ({ dataElement = 'zoom-container', headerDirection }) => {
@@ -33,7 +33,7 @@ const ZoomControlsContainer = ({ dataElement = 'zoom-container', headerDirection
       size: size,
     };
   }, [size]);
-  storeSizeHook(dataElement, size, elementRef, headerDirection);
+  useSizeStore(dataElement, size, elementRef, headerDirection);
 
   useEffect(() => {
     const onDocumentLoaded = () => setZoomValue(Math.ceil(core.getZoom() * 100).toString());
@@ -50,7 +50,6 @@ const ZoomControlsContainer = ({ dataElement = 'zoom-container', headerDirection
   useEffect(() => {
     const onZoomUpdated = () => {
       setZoomValue(Math.ceil(core.getZoom() * 100).toString());
-      size === 0 && dispatch(actions.closeElements('zoomFlyoutMenu'));
     };
 
     core.addEventListener('zoomUpdated', onZoomUpdated);
@@ -58,7 +57,7 @@ const ZoomControlsContainer = ({ dataElement = 'zoom-container', headerDirection
   }, [size]);
 
   const onClickHandler = () => {
-    dispatch(actions.toggleElement('zoomFlyoutMenu'));
+    dispatch(actions.toggleElement('zoom-containerFlyout'));
   };
 
   // This is necessary because the button triggering the flyout menu is not the element we want to set as the trigger for positioning it

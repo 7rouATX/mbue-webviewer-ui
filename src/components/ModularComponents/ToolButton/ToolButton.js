@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { forwardRef, useEffect, useState } from 'react';
 import '../../Button/Button.scss';
 import './ToolButton.scss';
 import classNames from 'classnames';
@@ -13,13 +13,13 @@ import getColor from 'helpers/getColor';
 import core from 'core';
 import defaultTool from 'constants/defaultTool';
 import { shortcutAria } from 'helpers/hotkeysManager';
-import { useTranslation } from 'react-i18next';
-import Icon from 'components/Icon';
 import DataElements from 'src/constants/dataElement';
+import { getIconDOMElement } from '../Helpers/responsiveness-helper';
+import FlyoutItemContainer from '../FlyoutItemContainer';
 
 const { ToolNames } = window.Core.Tools;
 
-const ToolButton = (props) => {
+const ToolButton = forwardRef((props, ref) => {
   const {
     title,
     dataElement,
@@ -31,7 +31,8 @@ const ToolButton = (props) => {
     headerPlacement,
     toolName,
     isFlyoutItem = false,
-    groupedItem
+    groupedItem,
+    allFlyoutItems = [],
   } = props;
 
   const [
@@ -43,6 +44,7 @@ const ToolButton = (props) => {
     activeToolStyles, // eslint-disable-line no-unused-vars
     activeGroupedItems,
     lastPickedToolForGroupedItems,
+    lastPickedToolAndGroup,
     isSignatureListPanelOpen,
     isRubberStampPanelOpen,
   ] = useSelector(
@@ -54,6 +56,7 @@ const ToolButton = (props) => {
       selectors.getActiveToolStyles(state),
       selectors.getActiveGroupedItems(state),
       selectors.getLastPickedToolForGroupedItems(state, groupedItem),
+      selectors.getLastPickedToolAndGroup(state),
       selectors.isElementOpen(state, DataElements.SIGNATURE_LIST_PANEL),
       selectors.isElementOpen(state, DataElements.RUBBER_STAMP_PANEL),
     ],
@@ -65,34 +68,94 @@ const ToolButton = (props) => {
     activeToolName === toolName;
 
   const dispatch = useDispatch();
-  const { t } = useTranslation();
 
-  const [isToolInActiveGroupedItems, setIsToolInActiveGroupedItems] = useState(activeGroupedItems.includes(groupedItem));
-  const [isButtonActive, setIsButtonActive] = useState(isActive && isToolInActiveGroupedItems);
+  const isToolInActiveGroupedItems = groupedItem && activeGroupedItems.includes(groupedItem);
+  const [isButtonActive, setIsButtonActive] = useState(isActive && (isToolInActiveGroupedItems || !groupedItem));
+
+  const isToolWithPanelAssociatedActive = (toolName, activeTool) => {
+    const isDefaultToolActive = activeTool === defaultTool;
+    const isActiveToolSameOfToolName = activeTool === toolName;
+    if (isDefaultToolActive || isActiveToolSameOfToolName) {
+      if (toolName === ToolNames.SIGNATURE) {
+        return isSignatureListPanelOpen;
+      }
+      if (toolName === ToolNames.RUBBER_STAMP) {
+        return isRubberStampPanelOpen;
+      }
+    }
+    return false;
+  };
+
+  const checkIfNeedsToOpenAPanel = (toolName) => {
+    if (toolName === ToolNames.SIGNATURE) {
+      dispatch(actions.openElement(DataElements.SIGNATURE_LIST_PANEL));
+    } else if (toolName === ToolNames.RUBBER_STAMP) {
+      dispatch(actions.openElement(DataElements.RUBBER_STAMP_PANEL));
+    }
+  };
 
   useEffect(() => {
-    if (toolName === lastPickedToolForGroupedItems && activeGroupedItems.includes(groupedItem)) {
-      core.setToolMode(toolName);
+    const handleToolModeChange = (tool) => {
+      // prevent edit tool from deactivating when text is hovered
+      const isEditToolAndItIsActive = toolName === ToolNames.EDIT && lastPickedToolAndGroup.tool === ToolNames.EDIT;
+      const isSignatureToolActive = isToolWithPanelAssociatedActive(toolName, tool.name);
+      const isRubberStampToolActive = isToolWithPanelAssociatedActive(toolName, tool.name);
+      const shouldActivateButton = tool.name === toolName || (isEditToolAndItIsActive && tool.name === ToolNames.TEXT_SELECT) || isSignatureToolActive || isRubberStampToolActive;
+
+      if (shouldActivateButton) {
+        setIsButtonActive(true);
+      } else {
+        setIsButtonActive(false);
+      }
+    };
+
+    core.addEventListener('toolModeUpdated', handleToolModeChange);
+    return () => {
+      core.removeEventListener('toolModeUpdated', handleToolModeChange);
+    };
+  }, [isSignatureListPanelOpen, isRubberStampPanelOpen]);
+
+  useEffect(() => {
+    const noActiveGroupedItems = !activeGroupedItems?.length;
+    const isLastPickedGroupUndefined = lastPickedToolAndGroup?.group?.every((group) => group === undefined);
+    const toolDoesNotBelongToAGroupAndIsActive = !groupedItem && isLastPickedGroupUndefined && toolName === lastPickedToolAndGroup.tool;
+    const toolBelongsToAGroupAndIsActive = groupedItem && lastPickedToolAndGroup?.group?.includes(groupedItem) &&
+      (toolName === lastPickedToolAndGroup?.tool);
+    const isDefaultToolActive = activeToolName === defaultTool && toolName === defaultTool;
+
+    if ((toolName === ToolNames.EDIT && noActiveGroupedItems) ||
+      toolDoesNotBelongToAGroupAndIsActive ||
+      toolBelongsToAGroupAndIsActive ||
+      isDefaultToolActive
+    ) {
       setIsButtonActive(true);
+      if (lastPickedToolAndGroup?.tool !== activeToolName) {
+        core.setToolMode(toolName);
+        checkIfNeedsToOpenAPanel(toolName);
+      }
     } else {
       setIsButtonActive(false);
     }
-  }, []);
+  }, [activeGroupedItems, lastPickedToolForGroupedItems, lastPickedToolAndGroup]);
 
-  useEffect(() => {
-    if (toolName === lastPickedToolForGroupedItems && activeGroupedItems.includes(groupedItem)) {
-      setIsButtonActive(true);
-    } else {
-      setIsButtonActive(false);
-    }
-
-    setIsToolInActiveGroupedItems(activeGroupedItems.includes(groupedItem));
-  }, [activeGroupedItems, lastPickedToolForGroupedItems]);
+  const setToolMode = (toolName) => {
+    dispatch(actions.setLastPickedToolAndGroup({
+      tool: toolName,
+      group: activeGroupedItems
+    }));
+    core.setToolMode(toolName === ToolNames.SIGNATURE || toolName === ToolNames.RUBBER_STAMP ? defaultTool : toolName);
+  };
 
   const handleClick = () => {
-    if (toolName !== ToolNames.EDIT) {
-      dispatch(actions.setActiveGroupedItems([groupedItem]));
+    if (groupedItem) {
+      // The tool can be in a grouped item and not be related to a ribbon, so we keep both
+      // grouped items active to not close the ribbon items
+      const combinedGroupedItems = new Set([...activeGroupedItems, groupedItem]);
+      const groupedItemsArray = Array.from(combinedGroupedItems);
+      dispatch(actions.setActiveGroupedItems(groupedItemsArray));
+    }
 
+    if (toolName !== ToolNames.EDIT) {
       if (isButtonActive) {
         dispatch(actions.setLastPickedToolForGroupedItems(groupedItem, ''));
         setIsButtonActive(false);
@@ -103,35 +166,29 @@ const ToolButton = (props) => {
           dispatch(actions.closeElement(DataElements.RUBBER_STAMP_PANEL));
         }
 
-        core.setToolMode(defaultTool);
+        setToolMode(defaultTool);
       } else {
-        if (toolName === ToolNames.SIGNATURE) {
-          dispatch(actions.openElement(DataElements.SIGNATURE_LIST_PANEL));
-        } else if (toolName === ToolNames.RUBBER_STAMP) {
-          dispatch(actions.openElement(DataElements.RUBBER_STAMP_PANEL));
-        }
-        dispatch(actions.setLastPickedToolForGroupedItems(groupedItem, toolName));
-        core.setToolMode(toolName === ToolNames.SIGNATURE || toolName === ToolNames.RUBBER_STAMP ? defaultTool : toolName);
+        checkIfNeedsToOpenAPanel(toolName);
+        setToolMode(toolName);
       }
     } else {
-      if (isActive) {
-        setIsButtonActive(false);
-      } else {
+      if (!isButtonActive) {
         activeGroupedItems.forEach((group) => {
-          dispatch(actions.setLastPickedToolForGroupedItems(group, ''));
+          if (group !== groupedItem) {
+            dispatch(actions.setLastPickedToolForGroupedItems(group, ''));
+          }
         });
-        setIsButtonActive(true);
-        core.setToolMode(defaultTool);
+        setToolMode(defaultTool);
       }
     }
   };
 
-  const icon = img || toolButtonObject.img;
-  const toolTipTitle = title || toolButtonObject.title;
+  const icon = img || toolButtonObject?.img;
+  const toolTipTitle = title || toolButtonObject?.title;
   let color = '';
   let fillColor = '';
   let strokeColor = '';
-  const showColor = customOverrides?.showColor || toolButtonObject.showColor;
+  const showColor = customOverrides?.showColor || toolButtonObject?.showColor;
   if (showColor === 'always' || (showColor === 'active' && isButtonActive)) {
     const toolStyles = getToolStyles(toolName);
     color = toolStyles?.[iconColorKey]?.toHexString?.();
@@ -152,15 +209,19 @@ const ToolButton = (props) => {
   if (isFlyoutItem) {
     const shortcutKey = toolTipTitle ? toolTipTitle.slice(toolTipTitle.indexOf('.') + 1) : undefined;
     const ariaKeyshortcuts = shortcutKey ? shortcutAria(shortcutKey) : undefined;
-    const displayTitle = label ? t(label) : toolTipTitle ? t(toolTipTitle) : undefined;
+    const displayTitle = label || toolTipTitle;
+    const icon = getIconDOMElement({ ...toolButtonObject }, allFlyoutItems);
+    const isActive = activeToolName === toolName;
+
     return (
-      <div className="menu-container" onClick={handleClick}>
-        <div className="icon-label-wrapper">
-          <Icon glyph={icon} className="menu-icon" />
-          {displayTitle && <div className="flyout-item-label">{displayTitle}</div>}
-        </div>
-        {ariaKeyshortcuts && <span className="hotkey-wrapper">{`(${ariaKeyshortcuts})`}</span>}
-      </div>
+      <FlyoutItemContainer {...props}
+        ref={ref}
+        onClick={handleClick}
+        label={displayTitle}
+        ariaKeyshortcuts={ariaKeyshortcuts}
+        icon={icon}
+        additionalClass={isActive ? 'active' : ''}
+      />
     );
   }
 
@@ -171,7 +232,8 @@ const ToolButton = (props) => {
         'Button': true,
         [className]: className,
         'confirm-button': preset === 'confirm',
-        'cancel-button': preset === 'cancel'
+        'cancel-button': preset === 'cancel',
+        'button-with-label': label,
       })}
       img={icon}
       label={label}
@@ -186,7 +248,7 @@ const ToolButton = (props) => {
       strokeColor={strokeColor}
     />
   );
-};
+});
 
 ToolButton.propTypes = {
   dataElement: PropTypes.string,
@@ -196,6 +258,8 @@ ToolButton.propTypes = {
   onClick: PropTypes.func,
   disabled: PropTypes.bool,
   groupedItem: PropTypes.string,
+  allFlyoutItems: PropTypes.array,
 };
+ToolButton.displayName = 'ToolButton';
 
 export default ToolButton;

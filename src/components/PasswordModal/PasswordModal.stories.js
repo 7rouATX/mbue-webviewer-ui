@@ -6,6 +6,9 @@ import { Provider } from 'react-redux';
 export default {
   title: 'Components/PasswordModal',
   component: PasswordModal,
+  parameters: {
+    customizableUI: true
+  }
 };
 
 const initialState = {
@@ -21,7 +24,10 @@ const initialState = {
   document: {
     maxPasswordAttempts: 3,
     passwordAttempts: 0,
-  }
+  },
+  featureFlags: {
+    customizableUI: false,
+  },
 };
 
 const store = configureStore({

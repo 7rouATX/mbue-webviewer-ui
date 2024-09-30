@@ -1,15 +1,14 @@
 import React from 'react';
-import NoteHeader from './NoteHeader';
+import { configureStore } from '@reduxjs/toolkit';
+import NoteHeader from 'components/NoteHeader';
 import NoteContext from '../Note/Context';
-
-import { createStore } from 'redux';
-
 import { Provider } from 'react-redux';
+import { initialColors } from 'helpers/initialColorStates';
 
 export default {
   title: 'Components/Note/NoteHeader',
   component: NoteHeader,
-  includeStories: ['Basic', 'BasicWithAnnotationNumbering'],
+  includeStories: ['Basic', 'BasicWithAnnotationNumbering', 'BasicWithTrackedChange'],
   excludeStories: ['testProps'],
 };
 
@@ -18,13 +17,19 @@ const initialState = {
     disabledElements: {},
     customElementOverrides: {},
     activeDocumentViewerKey: 1,
+    openElements: {},
+    flyoutMap: {},
   }
 };
 function rootReducer(state = initialState, action) {
   return state;
 }
 
-const store = createStore(rootReducer);
+const store = configureStore({
+  preloadedState: initialState,
+  reducer: rootReducer,
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware({ serializableCheck: false })
+});
 
 const context = {
   pendingEditTextMap: {},
@@ -44,14 +49,14 @@ const mockAnnotation = {
     'G': 205,
     'B': 69,
     'A': 1,
-    toHexString: () => '#E44234'
+    toHexString: () => initialColors[0]
   },
   FillColor: {
     'R': 255,
     'G': 205,
     'B': 69,
     'A': 1,
-    toHexString: () => '#E44234'
+    toHexString: () => initialColors[0]
   }
 };
 
@@ -88,6 +93,22 @@ export function BasicWithAnnotationNumbering() {
     <Provider store={store}>
       <NoteContext.Provider value={context}>
         <NoteHeader {...testPropsWithAnnotationNumbering} />
+      </NoteContext.Provider>
+    </Provider>
+  );
+}
+
+export const testPropsWithTrackedChange = {
+  ...testProps,
+  isTrackedChange: true,
+  isSelected: true
+};
+
+export function BasicWithTrackedChange() {
+  return (
+    <Provider store={store}>
+      <NoteContext.Provider value={context}>
+        <NoteHeader {...testPropsWithTrackedChange} />
       </NoteContext.Provider>
     </Provider>
   );

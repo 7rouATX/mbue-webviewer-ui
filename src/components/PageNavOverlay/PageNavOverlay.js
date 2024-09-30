@@ -7,7 +7,6 @@ import core from 'core';
 import classNames from 'classnames';
 import selectors from 'selectors';
 import { isIOS } from 'helpers/device';
-import { isOfficeEditorMode } from 'helpers/officeEditor';
 import { isMobileSize } from 'helpers/getDeviceSize';
 
 import DataElementWrapper from 'components/DataElementWrapper';
@@ -157,11 +156,11 @@ class PageNavOverlay extends React.PureComponent {
               style={{ width: inputWidth }}
               aria-label={t('action.pageSet')}
             />
-            {!isOfficeEditorMode() && (
+            {
               this.state.isCustomPageLabels
                 ? ` (${currentPage}/${totalPages})`
                 : ` / ${totalPages}`
-            )}
+            }
           </form>
         </div>
         <Button

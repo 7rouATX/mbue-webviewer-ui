@@ -6,6 +6,9 @@ import ViewControlsOverlay from './ViewControlsOverlay';
 export default {
   title: 'Components/ViewControlsOverlay',
   component: ViewControlsOverlay,
+  parameters: {
+    customizableUI: true,
+  },
 };
 
 const initialState = {
@@ -23,7 +26,10 @@ const initialState = {
     totalPages: {
       1: 1,
     }
-  }
+  },
+  featureFlags: {
+    customizableUI: false,
+  },
 };
 
 const store = configureStore({
@@ -45,7 +51,10 @@ const initialStateWithMultiTab = {
   viewer: {
     ...initialState.viewer,
     isMultiTab: true,
-  }
+  },
+  featureFlags: {
+    customizableUI: false,
+  },
 };
 
 const storeWithMultiTab = configureStore({

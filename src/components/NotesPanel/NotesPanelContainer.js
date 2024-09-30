@@ -3,29 +3,32 @@ import core from 'core';
 import NotesPanel from './NotesPanel';
 import { useSelector, shallowEqual } from 'react-redux';
 import selectors from 'selectors';
+import DataElements from 'constants/dataElement';
+import { mapAnnotationToKey, annotationMapKeys } from 'constants/map';
 
 function NotesPanelContainer(props) {
-  const isCustomPanelOpen = props.isCustomPanelOpen;
+  const { isCustomPanelOpen, parentDataElement = undefined, dataElement } = props;
   const [
     isOpen,
     notesInLeftPanel,
     isNotesPanelMultiSelectEnabled,
     isMultiViewerMode,
     activeDocumentViewerKey,
+    isOfficeEditorMode,
   ] = useSelector(
     (state) => [
-      selectors.isElementOpen(state, 'notesPanel'),
+      selectors.isElementOpen(state, parentDataElement || dataElement || DataElements.NOTES_PANEL),
       selectors.getNotesInLeftPanel(state),
       selectors.getIsNotesPanelMultiSelectEnabled(state),
       selectors.isMultiViewerMode(state),
       selectors.getActiveDocumentViewerKey(state),
+      selectors.getIsOfficeEditorMode(state),
     ],
     shallowEqual,
   );
   const [searchInput, setSearchInput] = useState('');
   const [isMultiSelectMode, setMultiSelectMode] = useState(false);
   const [scrollToSelectedAnnot, setScrollToSelectedAnnot] = useState(false);
-
 
   const [noteMap, setNoteMap] = useState({ 1: [], 2: [] });
   const setNotes = useCallback((notes, documentViewerKey = activeDocumentViewerKey) => {
@@ -50,7 +53,6 @@ function NotesPanelContainer(props) {
   }, [activeDocumentViewerKey, isMultiSelectedViewerMap[1], isMultiSelectedViewerMap[2], setIsMultiSelectedViewerMap]);
   const isMultiSelectedMap = isMultiSelectedViewerMap[activeDocumentViewerKey] || isMultiSelectedViewerMap[1];
 
-
   useEffect(() => {
     const onDocumentUnloaded = (documentViewerKey = activeDocumentViewerKey) => () => {
       setNotes([], documentViewerKey);
@@ -74,7 +76,8 @@ function NotesPanelContainer(props) {
               !annot.Hidden &&
               !annot.isGrouped() &&
               annot.ToolName !== window.Core.Tools.ToolNames.CROP &&
-              !annot.isContentEditPlaceholder(),
+              !annot.isContentEditPlaceholder() &&
+              (!isOfficeEditorMode || mapAnnotationToKey(annot) === annotationMapKeys.TRACKED_CHANGE),
           ),
         documentViewerKey,
       );
@@ -112,7 +115,7 @@ function NotesPanelContainer(props) {
       core.removeEventListener('annotationHidden', setNotes1);
       core.removeEventListener('updateAnnotationPermission', setNotes1);
     };
-  }, [isMultiViewerMode]);
+  }, [isMultiViewerMode, isOfficeEditorMode]);
 
   useEffect(() => {
     const onAnnotationSelected = (documentViewerKey = activeDocumentViewerKey) => (annotations, action) => {
@@ -178,8 +181,6 @@ function NotesPanelContainer(props) {
 
   const passProps = {
     notes,
-    setNotes,
-    getGroupedAnnots,
     selectedNoteIds,
     setSelectedNoteIds,
     searchInput,

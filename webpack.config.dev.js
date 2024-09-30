@@ -129,20 +129,16 @@ module.exports = {
         use: ['svg-inline-loader'],
       },
       {
-        test: /\.(woff(2)?|ttf)$/,
+        test: /\.woff(2)?$/,
         use: [
           {
             loader: 'file-loader',
             options: {
               name: '[name].[ext]',
-              // this is used to overwrite the publicPath that is specified in the output object,
-              // to make the url of the fonts be relative to the minified style.css
-              publicPath: './assets/fonts',
-              outputPath: '/assets/fonts',
             },
           },
         ],
-      }
+      },
     ],
   },
   resolve: {

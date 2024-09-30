@@ -1,18 +1,24 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+
 import NotePopup from 'components/NotePopup';
 import NoteState from 'components/NoteState';
 import Icon from 'components/Icon';
 import NoteUnpostedCommentIndicator from 'components/NoteUnpostedCommentIndicator';
+import Choice from 'components/Choice';
+import Tooltip from 'components/Tooltip';
+
 import getLatestActivityDate from 'helpers/getLatestActivityDate';
 import getColor from 'helpers/getColor';
 import { isDarkColorHex, isLightColorHex } from 'helpers/color';
 import dayjs from 'dayjs';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
+import core from 'core';
 import { NotesPanelSortStrategy } from 'constants/sortStrategies';
 import Theme from 'constants/theme';
-import Choice from 'components/Choice';
+import { OFFICE_EDITOR_TRACKED_CHANGE_KEY } from 'constants/officeEditor';
+import { COMMON_COLORS } from 'constants/commonColors';
 
 import './NoteHeader.scss';
 
@@ -39,6 +45,7 @@ const propTypes = {
   handleMultiSelect: PropTypes.func,
   isGroupMember: PropTypes.bool,
   showAnnotationNumbering: PropTypes.bool,
+  isTrackedChange: PropTypes.bool,
 };
 
 function NoteHeader(props) {
@@ -65,6 +72,7 @@ function NoteHeader(props) {
     isGroupMember,
     showAnnotationNumbering,
     timezone,
+    isTrackedChange,
   } = props;
 
   const [t] = useTranslation();
@@ -82,9 +90,9 @@ function NoteHeader(props) {
   let color = annotation[iconColor]?.toHexString?.();
 
   if (activeTheme === Theme.DARK && color && isDarkColorHex(color)) {
-    color = '#FFFFFF';
+    color = COMMON_COLORS['white'];
   } else if (activeTheme === Theme.LIGHT && color && isLightColorHex(color)) {
-    color = '#000000';
+    color = COMMON_COLORS['black'];
   }
 
   const fillColor = getColor(annotation.FillColor);
@@ -93,6 +101,15 @@ function NoteHeader(props) {
 
   const authorAndDateClass = classNames('author-and-date', { isReply });
   const noteHeaderClass = classNames('NoteHeader', { parent: !isReply && !isGroupMember });
+
+  const acceptTrackedChange = (trackedChangeAnnot) => {
+    const trackedChangeId = trackedChangeAnnot.getCustomData(OFFICE_EDITOR_TRACKED_CHANGE_KEY);
+    core.getOfficeEditor().acceptTrackedChange(trackedChangeId);
+  };
+  const rejectTrackedChange = (trackedChangeAnnot) => {
+    const trackedChangeId = trackedChangeAnnot.getCustomData(OFFICE_EDITOR_TRACKED_CHANGE_KEY);
+    core.getOfficeEditor().rejectTrackedChange(trackedChangeId);
+  };
 
   return (
     <div className={noteHeaderClass}>
@@ -120,7 +137,7 @@ function NoteHeader(props) {
               </div>
               {numberOfReplies > 0 && !isSelected &&
                 <div className="num-replies-container">
-                  <Icon className="num-reply-icon" glyph={'icon-chat-bubble'} />
+                  <Icon className="num-reply-icon" glyph='icon-chat-bubble' />
                   <div className="num-replies">{numberOfReplies}</div>
                 </div>}
             </div>
@@ -129,27 +146,50 @@ function NoteHeader(props) {
             {isMultiSelectMode && !isGroupMember && !isReply &&
               <Choice
                 id={`note-multi-select-toggle_${annotation.Id}`}
+                aria-label={`${renderAuthorName(annotation)} ${t('option.notesPanel.toggleMultiSelect')}`}
                 checked={isMultiSelected}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
                   handleMultiSelect(!isMultiSelected);
                 }}
-              />}
+              />
+            }
             <NoteUnpostedCommentIndicator annotationId={annotation.Id} />
-            {!isNoteStateDisabled && !isReply && !isMultiSelectMode && !isGroupMember &&
+            {!isNoteStateDisabled && !isReply && !isMultiSelectMode && !isGroupMember && !isTrackedChange &&
               <NoteState
                 annotation={annotation}
                 isSelected={isSelected}
               />
             }
-            {!isEditing && isSelected && !isMultiSelectMode && !isGroupMember &&
+            {!isEditing && isSelected && !isMultiSelectMode && !isGroupMember && !isTrackedChange &&
               <NotePopup
                 noteIndex={noteIndex}
                 annotation={annotation}
                 setIsEditing={setIsEditing}
                 isReply={isReply}
-              />}
+              />
+            }
+            {isSelected && isTrackedChange && !isMultiSelectMode &&
+              <>
+                <Tooltip content={t('officeEditor.accept')}>
+                  <div
+                    className="tracked-change-icon-wrapper accept"
+                    onClick={() => acceptTrackedChange(annotation)}
+                  >
+                    <Icon className="tracked-change-icon" glyph="icon-menu-checkmark" />
+                  </div>
+                </Tooltip>
+                <Tooltip content={t('officeEditor.reject')}>
+                  <div
+                    className="tracked-change-icon-wrapper reject"
+                    onClick={() => rejectTrackedChange(annotation)}
+                  >
+                    <Icon className="tracked-change-icon" glyph="icon-close" />
+                  </div>
+                </Tooltip>
+              </>
+            }
           </div>
         </div>
       </div>

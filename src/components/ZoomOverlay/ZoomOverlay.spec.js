@@ -4,6 +4,7 @@ import { Basic } from './ZoomOverlay.stories';
 import ZoomOverlay from './ZoomOverlay';
 import { createStore } from 'redux';
 import { Provider } from 'react-redux';
+import { BASIC_PALETTE } from 'constants/commonColors';
 
 // eslint-disable-next-line no-undef
 const BasicZoomOverlay = withI18n(Basic);
@@ -13,7 +14,7 @@ const initialState = {
   viewer: {
     disabledElements: {},
     openElements: ['zoomOverlay'],
-    colorMap: [{ colorMapKey: '#F1A099' }],
+    colorMap: [{ colorMapKey: BASIC_PALETTE[0] }],
     toolButtonObjects: { MarqueeZoomTool: { dataElement: 'marqueeToolButton', showColor: 'never' } },
     customElementOverrides: [{ marqueeToolButton: { disabled: true } }]
   },

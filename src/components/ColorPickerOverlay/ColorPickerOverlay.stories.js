@@ -7,6 +7,9 @@ import { configureStore } from '@reduxjs/toolkit';
 export default {
   title: 'Components/ColorPickerOverlay',
   component: ColorPickerOverlay,
+  parameters: {
+    customizableUI: true
+  }
 };
 
 const store = configureStore({ reducer: () => initialState });
@@ -24,7 +27,7 @@ export function Basic() {
   store.getState().viewer.openElements.colorPickerOverlay = true;
   return (
     <BasicComponent>
-      <ColorPickerOverlay onStyleChange={() => {}} portalElementId={'root'} />
+      <ColorPickerOverlay onStyleChange={() => { }} portalElementId={'storybook-root'} />
     </BasicComponent>
   );
 }

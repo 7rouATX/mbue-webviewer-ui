@@ -2,7 +2,9 @@ import React from 'react';
 import actions from 'actions';
 import core from 'core';
 import ToggleZoomOverlay from 'components/ToggleZoomOverlay';
+import TrackChangeOverlay from 'components/TrackChangeOverlay';
 import ToolsOverlay from 'components/ToolsOverlay';
+import Ribbons from 'components/Ribbons';
 import ApplyFormFieldButton from 'components/ApplyFormFieldButton';
 import DataElements from 'constants/dataElement';
 import defaultTool from 'constants/defaultTool';
@@ -21,14 +23,15 @@ import defaultDateTimeFormats from 'constants/defaultDateTimeFormats';
 import { redactionTypeMap } from 'constants/redactionTypes';
 import { getMeasurementScalePreset, initialScale } from 'constants/measurementScale';
 import { availableFontFaces, cssFontValues } from 'constants/officeEditorFonts';
+import { OFFICE_EDITOR_EDIT_MODE } from 'constants/officeEditor';
 import SignatureModes from 'constants/signatureModes';
 import { ShortcutKeys } from 'helpers/hotkeysManager';
 import defaultToolsWithInlineComment from 'src/constants/defaultToolsWithInlineCommentOnAnnotationSelected';
 import { SYNC_MODES } from 'constants/multiViewerContants';
 import { getInstanceID } from 'helpers/getRootNode';
 import { initialColors, initialTextColors } from 'helpers/initialColorStates';
-import { defaultModularComponents, defaultModularHeaders } from './modularComponents';
-import MbueToolRow from 'src/components/MbueToolRow';
+import { defaultModularComponents, defaultModularHeaders, defaultFlyoutMap } from './modularComponents';
+import { PANEL_SIZES } from 'constants/panel';
 
 const { ToolNames } = window.Core.Tools;
 const instanceId = getInstanceID();
@@ -104,13 +107,18 @@ export default {
       stylePanel: 330,
       signatureListPanel: 330,
       rubberStampPanel: 330,
-      customLeftPanel: 330
+      tabPanel: 330
     },
+    mobilePanelSize: PANEL_SIZES.SMALL_SIZE,
     documentContainerWidth: null,
     documentContainerHeight: null,
     lastPickedToolForGroup: {},
     lastPickedToolGroup: {},
     lastPickedToolForGroupedItems: {},
+    lastPickedToolAndGroup: {
+      tool: 'AnnotationEdit',
+      group: [],
+    },
     highContrastMode: getHashParameters('highContrastMode', false),
     notesInLeftPanel: getHashParameters('notesInLeftPanel', false),
     autoFocusNoteOnAnnotationSelection: getHashParameters('autoFocusNoteOnAnnotationSelection', true),
@@ -163,42 +171,26 @@ export default {
           element: DataElements.ZOOM_OVERLAY,
           hiddenOnMobileDevice: true,
         },
-        // { type: 'divider', hidden: ['small-mobile', 'mobile', 'tablet'] },
-        // Disabled because tool does not disable without refresh.
-        {
-          type: 'toolButton',
-          img: 'icon-header-zoom-marquee',
-          toolName: 'MarqueeZoomTool',
-        },
-        { type: 'spacer' },
-        {
-          type: 'toolButton',
-          toolName: 'Pan',
-        },
-        {
-          type: 'toolButton',
-          toolName: 'AnnotationEdit',
-        },
-        { type: 'spacer' },
+        { type: 'divider', hidden: ['small-mobile', 'mobile', 'tablet'] },
+        { type: 'toolButton', toolName: 'Pan' },
+        { type: 'toolButton', toolName: 'TextSelect' }, // For mobile
+        { type: 'toolButton', toolName: 'AnnotationEdit', hidden: ['small-mobile', 'mobile'] },
         {
           type: 'customElement',
-          render: () => <MbueToolRow />,
+          render: () => <Ribbons />,
+          className: 'custom-ribbons-container',
         },
-        // {
-        //   type: 'customElement',
-        //   render: () => <HorizontalToolBar />,
-        // },
-        { type: 'spacer' },
-        // { type: 'toolButton', toolName: 'Pan' },
-
-        // // { type: 'toolButton', toolName: 'TextSelect' }, // For mobile
-        // { type: 'toolButton', toolName: 'AnnotationEdit', img: 'icon-pointer', hidden: ['small-mobile', 'mobile'] },
-        // // {
-        // //   type: 'customElement',
-        // //   render: () => <Ribbons />,
-        // //   className: 'custom-ribbons-container',
-        // // },
-        { type: 'spacer' },
+        {
+          type: 'customElement',
+          render: () => <TrackChangeOverlay />,
+          dataElement: DataElements.TRACK_CHANGE_OVERLAY_BUTTON,
+          isOfficeEditorOnly: true,
+        },
+        {
+          type: 'divider',
+          hidden: ['small-mobile'],
+          isOfficeEditorOnly: true,
+        },
         {
           type: 'toggleElementButton',
           dataElement: 'searchButton',
@@ -776,6 +768,7 @@ export default {
       { dataElement: 'annotationDeleteButton' },
       { dataElement: 'shortCutKeysFor3D' },
       { dataElement: 'playSoundButton' },
+      { dataElement: 'openAlignmentButton' }
     ],
     textPopup: [
       { dataElement: 'copyTextButton' },
@@ -1748,12 +1741,16 @@ export default {
       AnnotationEdit: {
         dataElement: 'selectToolButton',
         title: 'tool.select',
-        img: 'icon-pointer',
+        img: 'multi select',
         showColor: 'never',
       },
       TextSelect: { dataElement: 'textSelectButton', img: 'icon-header-select-line', showColor: 'never' },
-      OfficeEditorTextSelect: { dataElement: 'textSelectButton', img: 'icon-header-select-line', showColor: 'never' },
-      MarqueeZoomTool: { dataElement: 'marqueeToolButton', showColor: 'never' },
+      OfficeEditorContentSelect: { dataElement: 'textSelectButton', img: 'icon-header-select-line', showColor: 'never' },
+      MarqueeZoomTool: {
+        dataElement: 'marqueeToolButton',
+        showColor: 'never',
+        img: 'icon-header-zoom-marquee',
+      },
       AnnotationEraserTool: {
         dataElement: 'eraserToolButton',
         title: 'annotation.eraser',
@@ -1971,6 +1968,7 @@ export default {
     customPanels: [],
     genericPanels: [],
     useEmbeddedPrint: false,
+    useClientSidePrint: false,
     pageLabels: [],
     selectedThumbnailPageIndexes: [],
     shiftKeyThumbnailPivotIndex: null,
@@ -2000,6 +1998,7 @@ export default {
     standardStamps: [],
     customStamps: [],
     selectedStampIndex: 0,
+    lastSelectedStampIndex: 0,
     signatureMode: SignatureModes.FULL_SIGNATURE,
     savedSignatures: [],
     savedInitials: [],
@@ -2014,6 +2013,7 @@ export default {
     fonts: [...defaultFonts, ...webFonts],
     shouldResetAudioPlaybackPosition: false,
     activeSoundAnnotation: null,
+    embeddedJSPopupStyle: {},
     shouldShowApplyCropWarning: true,
     shouldShowApplySnippingWarning: true,
     presetCropDimensions,
@@ -2071,6 +2071,7 @@ export default {
     customSettings: [],
     modularHeaders: defaultModularHeaders,
     modularComponents: defaultModularComponents,
+    modularComponentFunctions: {},
     activeGroupedItems: [],
     activeCustomRibbon: '',
     fixedGroupedItems: [],
@@ -2090,7 +2091,7 @@ export default {
     toolDefaultStyleUpdateFromAnnotationPopupEnabled: true,
     annotationToolStyleSyncingEnabled: false,
     shortcutKeyMap: { ...ShortcutKeys },
-    flyoutMap: {},
+    flyoutMap: defaultFlyoutMap,
     flyoutPosition: { x: 0, y: 0 },
     activeFlyout: null,
     flyoutToggleElement: null,
@@ -2103,6 +2104,8 @@ export default {
     toolColorOverrides: {},
     defaultPrintMargins: '0',
     scaleOverlayPosition: 'top-right',
+    focusedElementsStack: [],
+    isKeyboardOpen: false,
   },
   search: {
     value: '',
@@ -2189,12 +2192,14 @@ export default {
   officeEditor: {
     cursorProperties: {
       paragraphProperties: {},
+      locationProperties: {},
     },
     selectionProperties: {
       paragraphProperties: {},
     },
     availableFontFaces,
     cssFontValues,
+    editMode: OFFICE_EDITOR_EDIT_MODE.EDITING
   },
   digitalSignatureValidation: {
     validationModalWidgetName: '',

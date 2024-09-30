@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import RedactionItem from './RedactionItem';
 import { redactionTypeMap, defaultRedactionTypes } from 'constants/redactionTypes';
 import { setMockRefElement } from '../../NoteTextPreview/NoteTextPreview.spec';
+import { initialColors } from 'helpers/initialColorStates';
 
 import {
   TextRedactionItem,
@@ -45,6 +46,13 @@ describe('RedactionItem', () => {
         render(<FullPageRedactionItem />);
       }).not.toThrow();
     });
+
+    it('Text Redaction item delete button should have a valid Aria Label', () => {
+      render(<TextRedactionItem />);
+
+      const element = screen.getByRole('button');
+      expect(element).toHaveAttribute('aria-label');
+    });
   });
 
   describe('component', () => {
@@ -59,7 +67,7 @@ describe('RedactionItem', () => {
       mockRedactionAnnotation.redactionType = redactionTypeMap['TEXT'];
       mockRedactionAnnotation.icon = 'icon-form-field-text';
       const textRedactionItemProps = {
-        iconColor: '#E44234',
+        iconColor: initialColors[0],
         annotation: mockRedactionAnnotation,
         author: mockRedactionAnnotation.Author,
         dateFormat: 'MMM D, LT',
@@ -79,7 +87,7 @@ describe('RedactionItem', () => {
       mockRedactionAnnotation.icon = icon;
       mockRedactionAnnotation.label = label;
       const regionRedactionItemProps = {
-        iconColor: '#E44234',
+        iconColor: initialColors[0],
         annotation: mockRedactionAnnotation,
         author: mockRedactionAnnotation.Author,
         dateFormat: 'MMM D, LT',
@@ -97,7 +105,7 @@ describe('RedactionItem', () => {
       mockRedactionAnnotation.icon = icon;
       mockRedactionAnnotation.label = label;
       const regionRedactionItemProps = {
-        iconColor: '#E44234',
+        iconColor: initialColors[0],
         annotation: mockRedactionAnnotation,
         author: mockRedactionAnnotation.Author,
         dateFormat: 'MMM D, LT',
@@ -118,7 +126,7 @@ describe('RedactionItem', () => {
       mockRedactionAnnotation.icon = 'icon-tool-redaction-area';
       mockRedactionAnnotation.label = 'redactionPanel.redactionItem.regionRedaction';
       const regionRedactionItemProps = {
-        iconColor: '#E44234',
+        iconColor: initialColors[0],
         annotation: mockRedactionAnnotation,
         author: mockRedactionAnnotation.Author,
         dateFormat: 'MMM D, LT',
@@ -140,7 +148,7 @@ describe('RedactionItem', () => {
       mockRedactionAnnotation.label = 'redactionPanel.redactionItem.regionRedaction';
       const mockOnRedactionItemSelection = jest.fn();
       const regionRedactionItemProps = {
-        iconColor: '#E44234',
+        iconColor: initialColors[0],
         annotation: mockRedactionAnnotation,
         author: mockRedactionAnnotation.Author,
         dateFormat: 'MMM D, LT',
@@ -162,7 +170,7 @@ describe('RedactionItem', () => {
       mockRedactionAnnotation.label = 'redactionPanel.redactionItem.regionRedaction';
       const mockOnRedactionItemDelete = jest.fn();
       const regionRedactionItemProps = {
-        iconColor: '#E44234',
+        iconColor: initialColors[0],
         annotation: mockRedactionAnnotation,
         author: mockRedactionAnnotation.Author,
         dateFormat: 'MMM D, LT',

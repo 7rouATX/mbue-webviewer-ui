@@ -53,6 +53,7 @@ describe('Icon component', () => {
   });
 
   it('Should render with the color passed', () => {
+    // eslint-disable-next-line custom/no-hex-colors
     const color = '#FAB386';
     const { container } = render(<Icon glyph={'icon-menu-checkmark'} color={color}/>);
 
@@ -76,6 +77,7 @@ describe('Icon component', () => {
   });
 
   it('Disabled color should override the color prop', () => {
+    // eslint-disable-next-line custom/no-hex-colors
     const color = '#FAB386';
     const { container } = render(<Icon glyph={'icon-menu-checkmark'} color={color} disabled/>);
 

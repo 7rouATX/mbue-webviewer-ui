@@ -1,3 +1,3 @@
-import NotesPanel from './NotesPanelContainer';
+import NotesPanelContainer from './NotesPanelContainer';
 
-export default NotesPanel;
+export default NotesPanelContainer;

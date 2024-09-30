@@ -26,22 +26,40 @@ const ContentEditLinkModal = ({
       onMouseDown={closeModal}
     >
       <div className="container" onMouseDown={(e) => e.stopPropagation()}>
-        <form onSubmit={addURLLink}>
-          <div>{t('link.enterurl')}</div>
-          <div className="linkInput">
-            <input
-              className="urlInput"
-              value={url}
-              autoFocus
-              onChange={(e) => setURL(e.target.value)}
-            />
-            <Button
-              dataElement="linkSubmitButton"
-              label={t('action.link')}
-              onClick={addURLLink}
-            />
+        <div className="header-container">
+          <div className="header">
+            <label>{t('link.insertLink')}</label>
+            <Button img="icon-close" onClick={closeModal} title="action.close" />
           </div>
-        </form>
+        </div>
+        <div className="tab-panel">
+          <div className="panel-body">
+            <div className="add-url-link">
+              <form onSubmit={addURLLink}>
+                <label htmlFor="urlInput" className="inputLabel">{t('link.enterUrlAlt')}</label>
+                <div className="linkInput">
+                  <input
+                    id="urlInput"
+                    className="urlInput"
+                    value={url}
+                    autoFocus
+                    onChange={(e) => setURL(e.target.value)}
+                  />
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div className="divider"></div>
+        <div className="footer">
+          <Button
+            className="ok-button"
+            dataElement="linkSubmitButton"
+            label={t('action.link')}
+            onClick={addURLLink}
+            disabled={!url.length}
+          />
+        </div>
       </div>
     </DataElementWrapper>
   );

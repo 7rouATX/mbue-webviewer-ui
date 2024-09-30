@@ -1,3 +1,3 @@
-import Wv3dPropertiesPanel from './Wv3dPropertiesPanelContainer';
+import Wv3dPropertiesPanelContainer from './Wv3dPropertiesPanelContainer';
 
-export default Wv3dPropertiesPanel;
+export default Wv3dPropertiesPanelContainer;

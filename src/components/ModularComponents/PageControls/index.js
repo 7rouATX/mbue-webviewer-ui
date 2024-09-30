@@ -1,3 +1,3 @@
-import PageControls from './PageControlsContainer';
+import PageControlsContainer from './PageControlsContainer';
 
-export default PageControls;
+export default PageControlsContainer;

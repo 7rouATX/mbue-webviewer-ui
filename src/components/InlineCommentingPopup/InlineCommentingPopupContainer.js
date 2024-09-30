@@ -1,8 +1,6 @@
 import React, { useState, useRef, useCallback, useLayoutEffect } from 'react';
 import { useSelector, useDispatch, shallowEqual } from 'react-redux';
-
 import InlineCommentingPopup from './InlineCommentingPopup';
-
 import core from 'core';
 import { getAnnotationPopupPositionBasedOn as getPopupPosition } from 'helpers/getPopupPosition';
 import { getOpenedWarningModal, getOpenedColorPicker, getDatePicker } from 'helpers/getElements';
@@ -10,8 +8,16 @@ import useOnClickOutside from 'hooks/useOnClickOutside';
 import actions from 'actions';
 import selectors from 'selectors';
 import { isMobile as isPhone, isIE, isMobileDevice } from 'helpers/device';
-import DataElements from 'src/constants/dataElement';
+import DataElements from 'constants/dataElement';
 import getRootNode from 'helpers/getRootNode';
+import debounce from 'lodash/debounce';
+import PropTypes from 'prop-types';
+import { workerTypes } from 'constants/types';
+
+const propTypes = {
+  annotation: PropTypes.object,
+  closeAndReset: PropTypes.func,
+};
 
 const InlineCommentingPopupContainer = ({ annotation, closeAndReset }) => {
   const [
@@ -43,12 +49,13 @@ const InlineCommentingPopupContainer = ({ annotation, closeAndReset }) => {
   const isMobile = isPhone();
   const isUndraggable = isMobile || !!isMobileDevice || isIE;
   const isNotesPanelOpenOrActive = isNotesPanelOpen || (notesInLeftPanel && isLeftPanelOpen && activeLeftPanel === 'notesPanel');
+  const sixtyFramesPerSecondIncrement = 16;
 
   useOnClickOutside(popupRef, (e) => {
     const notesPanel = getRootNode().querySelector('[data-element="notesPanel"]');
     const clickedInNotesPanel = notesPanel?.contains(e.target);
-    const notePopupState = getRootNode().querySelector('[data-element="notePopupState"]');
-    const clickedInNotePopupState = notePopupState?.contains(e.target);
+    const noteStateFlyout = getRootNode().querySelector(`[data-element="noteStateFlyout-${annotation.Id}"]`);
+    const clickedInNoteStateFlyout = noteStateFlyout?.contains(e.target);
     const datePicker = getDatePicker();
     const warningModal = getOpenedWarningModal();
     const colorPicker = getOpenedColorPicker();
@@ -57,18 +64,34 @@ const InlineCommentingPopupContainer = ({ annotation, closeAndReset }) => {
     // we don't want this handler to run when clicked in the notes panel otherwise the opening/closing states may mess up
     // for example: click on a note will call core.selectAnnotation which triggers the annotationSelected event
     // and opens this component. If we don't exclude the notes panel this handler will run and close it after
-    if (!clickedInNotesPanel && !clickedInNotePopupState && !warningModal && !colorPicker && !datePicker) {
+    if (!clickedInNotesPanel && !clickedInNoteStateFlyout && !warningModal && !colorPicker && !datePicker) {
       dispatch(actions.closeElement(DataElements.INLINE_COMMENT_POPUP));
     }
   });
 
   const isNotesPanelClosed = !isNotesPanelOpenOrActive;
 
-  useLayoutEffect(() => {
+  const setPopupPosition = () => {
     if (isNotesPanelClosed && popupRef.current && !isMobile) {
       setPosition(getPopupPosition(annotation, popupRef, activeDocumentViewerKey));
     }
-  }, [activeDocumentViewerKey]);
+  };
+
+  useLayoutEffect(() => {
+    setPopupPosition();
+  }, [activeDocumentViewerKey, annotation]);
+
+  const handleResize = debounce(() => {
+    setPopupPosition();
+  }, sixtyFramesPerSecondIncrement, { 'trailing': true, 'leading': false });
+
+  useLayoutEffect(() => {
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
 
   // TO-DO refactor: Lines 189-239 was copied from NotesPanel 228-275
   const [pendingAttachmentMap, setPendingAttachmentMap] = useState({});
@@ -102,7 +125,6 @@ const InlineCommentingPopupContainer = ({ annotation, closeAndReset }) => {
     },
     [setPendingReplyMap],
   );
-
   const clearAttachments = (annotationID) => {
     setPendingAttachmentMap((map) => ({
       ...map,
@@ -125,7 +147,11 @@ const InlineCommentingPopupContainer = ({ annotation, closeAndReset }) => {
 
   const contextValue = {
     searchInput: '',
-    resize: () => { },
+    resize: () => {
+      if (core.getDocument()?.getType() === workerTypes.OFFICE_EDITOR) {
+        setPosition(getPopupPosition(annotation, popupRef, activeDocumentViewerKey));
+      }
+    },
     isSelected: true,
     isContentEditable: core.canModifyContents(annotation) && !annotation.getContents(),
     pendingEditTextMap,
@@ -160,5 +186,7 @@ const InlineCommentingPopupContainer = ({ annotation, closeAndReset }) => {
     />
   );
 };
+
+InlineCommentingPopupContainer.propTypes = propTypes;
 
 export default InlineCommentingPopupContainer;

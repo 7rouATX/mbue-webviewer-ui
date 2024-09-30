@@ -123,13 +123,17 @@
     "showComparison": "Показати порівняння",
     "back": "Назад",
     "clearSignature": "Чіткий підпис",
+    "clearInitial": "Чистий ініціал",
     "readOnlySignature": "Підпис лише для читання не можна видалити",
     "newDocument": "Новий документ",
     "sideBySideView": "Пліч-о-пліч",
     "pageNumberInput": "Введення номера сторінки",
     "addNewColor": "Додати новий колір",
     "deleteColor": "Видалити вибраний колір",
-    "copySelectedColor": "Копіювати вибраний колір"
+    "copySelectedColor": "Копіювати вибраний колір",
+    "showMoreColors": "Показати більше кольорів",
+    "showLessColors": "Показати менше кольорів",
+    "fromCustomColorPicker": "із спеціальної палітри кольорів"
   },
   "annotation": {
     "areaMeasurement": "Площа",
@@ -185,7 +189,8 @@
     "3D": "3D",
     "sound": "Звук",
     "changeView": "Змінити вигляд",
-    "newImage": "Нове зображення"
+    "newImage": "Нове зображення",
+    "defaultCustomStampTitle": "Спеціальний штамп"
   },
   "rubberStamp": {
     "Approved": "Затверджено",
@@ -283,25 +288,27 @@
     "searching": "Пошук...",
     "searchCommentsPlaceholder": "Шукати коментарі",
     "searchDocumentPlaceholder": "Пошук документа",
+    "searchSuggestionsPlaceholder": "Пошукові пропозиції",
     "signHere": "Підпишіть тут",
     "insertTextHere": "Вставте сюди текст",
     "imageSignatureAcceptedFileTypes": "Приймаються лише {{acceptedFileTypes}}",
+    "signatureRequired": "Для продовження потрібні підпис та ініціал",
     "enterMeasurement": "Введіть вимірювання між двома точками",
     "errorEnterMeasurement": "Введене число недійсне, ви можете ввести такі значення, як 7,5 або 7 1/2",
     "linkURLorPage": "URL-адреса посилання або сторінка",
     "warning": "Увага",
     "svgMalicious": "Сценарій SVG ігнорується з міркувань безпеки",
-    "enterContentEditingMode": "Ви збираєтеся увійти в режим редагування вмісту.",
-    "existingAnnotationWarning": "Існуючі анотації можуть не збігатися з текстом після його редагування.",
-    "changesCannotBeUndone": "Будь-які внесені зміни не можна скасувати.",
     "doNotShowAgain": "Не показуйте мені цього більше",
     "doNotAskAgain": "Не запитуй знову",
     "enterReplacementText": "Введіть текст, який потрібно замінити",
+    "sort": "Сортувати",
     "sortBy": "Сортувати",
     "emptyCustomStampInput": "Текст штампа не може бути порожнім",
     "unpostedComment": "Неопублікований коментар",
     "lockedLayer": "Шар заблокований",
     "layerVisibililtyNoChange": "Видимість шару не можна змінити",
+    "noLayers": "Цей документ не має шарів.",
+    "noSignatureFields": "Цей документ не має полів для підпису.",
     "untitled": "Без назви",
     "selectHowToLoadFile": "Виберіть спосіб завантаження документа",
     "openFileByUrl": "Відкрити файл за URL-адресою:",
@@ -310,11 +317,13 @@
     "selectFile": "Виберіть файл",
     "selectPageToReplace": "Виберіть сторінки в документі, якими потрібно замінити.",
     "embeddedFiles": "Вбудовані файли",
-    "pageNum": "Номер сторінки",
+    "pageNum": "Сторінка",
     "viewBookmark": "Переглянути закладку на сторінці",
     "error": "Помилка",
     "errorPageNumber": "Недійсний номер сторінки. Обмеження є",
-    "errorLoadingDocument": "Під час читання цього документа виникла проблема, тому деякі сторінки можуть не відображатися. Це означає, що документ може бути пошкоджено. Загальна кількість сторінок становить {{totalPageCount}}, а кількість сторінок, які відображаються, — {{displayedPageCount}}."
+    "errorBlankPageNumber": "Будь ласка, вкажіть номер сторінки",
+    "errorLoadingDocument": "Під час читання цього документа виникла проблема, тому деякі сторінки можуть не відображатися. Це означає, що документ може бути пошкоджено. Загальна кількість сторінок становить {{totalPageCount}}, а кількість сторінок, які відображаються, — {{displayedPageCount}}.",
+    "noRevisions": "Цей документ не має змін."
   },
   "option": {
     "type": {
@@ -364,7 +373,10 @@
       "toolbarGroup-EditText": "Редагувати текст",
       "toolbarGroup-FillAndSign": "Заповніть і підпишіть",
       "toolbarGroup-Forms": "Форми",
-      "toolbarGroup-Redact": "Редагувати"
+      "toolbarGroup-Redact": "Редагувати",
+      "toolbarGroup-oe-Home": "додому",
+      "toolbarGroup-oe-Insert": "Вставка",
+      "toolbarGroup-oe-Review": "огляд"
     },
     "annotationColor": {
       "StrokeColor": "Інсульт",
@@ -406,7 +418,8 @@
       "noteContent": {
         "noName": "(без імені)",
         "noDate": "(без дати)"
-      }
+      },
+      "toggleMultiSelect": "Увімкнути Multi Select для анотації"
     },
     "pageTransition": {
       "continuous": "Безперервна сторінка",
@@ -425,7 +438,8 @@
       "includeAnnotations": "Включіть анотації",
       "includeComments": "Включіть коментарі",
       "printSettings": "Налаштування друку",
-      "printGrayscale": "Друк у градаціях сірого"
+      "printGrayscale": "Друк у градаціях сірого",
+      "printCurrentDisabled": "Поточний перегляд доступний лише під час перегляду однієї сторінки."
     },
     "printInfo": {
       "author": "Автор",
@@ -470,6 +484,8 @@
       "typeInitial": "Введіть ініціали*",
       "drawSignature": "Намалювати підпис*",
       "drawInitial": "Намалювати ініціали*",
+      "imageSignature": "Підпис зображення",
+      "imageInitial": "Ініціали зображення",
       "pickInitialsFile": "Виберіть Ініціали",
       "noSignatures": "Наразі немає збережених підписів.",
       "fontStyle": "стиль шрифту"
@@ -519,7 +535,9 @@
       "countMeasurement": "Вимірювання підрахунку",
       "radius": "Радіус",
       "count": "Рахувати",
-      "length": "Довжина"
+      "length": "Довжина",
+      "xAxis": "Вісь X",
+      "yAxis": "Вісь Y"
     },
     "freeTextOption": {
       "autoSizeFont": "Динамічне масштабування розміру шрифту"
@@ -537,7 +555,8 @@
         "paperUnits": "Паперові одиниці",
         "displayUnits": "Блоки відображення",
         "fractionUnitsTooltip": "Одиниці частки застосовуються лише до in та ft-in",
-        "incorrectSyntax": "Неправильний синтаксис"
+        "incorrectSyntax": "Неправильний синтаксис",
+        "units": "одиниці"
       },
       "scaleOverlay": {
         "addNewScale": "Додати новий масштаб",
@@ -556,6 +575,7 @@
         "irreversible": "незворотні",
         "willDeleteMeasurement": "і видалить пов’язані вимірювання.",
         "confirmDelete": "Ви впевнені, що хочете видалити цю шкалу?",
+        "thisCantBeUndone": " Цю дію не можна скасувати.",
         "ifChangeScale": "Якщо ви змінюєте масштаб для вибраного вимірювання або інструменту, масштабуйте",
         "notUsedWillDelete": " більше не використовуватимуться для вимірювань чи інструментів і будуть видалені. Видалення незворотне.",
         "ifToContinue": "Ви впевнені, що бажаєте продовжити?"
@@ -621,7 +641,9 @@
       "rotatePageCounterClockwise": "Повернути сторінку проти годинникової стрілки",
       "moreOptions": "Більше варіантів",
       "moreOptionsMenu": "Меню додаткових параметрів мініатюр",
-      "enterPageNumbers": "Введіть номери сторінок для вибору"
+      "enterPageNumbers": "Введіть номери сторінок для вибору",
+      "multiSelectPages": "Сторінки Multi-Select",
+      "multiSelectPagesExample": "напр. 1, 3, 5-10"
     },
     "thumbnailsControlOverlay": {
       "move": "Переміщення сторінок"
@@ -663,8 +685,7 @@
       "current": "Поточна сторінка",
       "specify": "Вкажіть сторінки",
       "odd": "Тільки непарні сторінки",
-      "even": "Лише парні сторінки",
-      "header": "Позначте Редагування сторінок"
+      "even": "Лише парні сторінки"
     },
     "lineStyleOptions": {
       "title": "Стиль"
@@ -716,6 +737,7 @@
       "redoChange": "Повторити зміну анотації",
       "openFile": "Відкрийте засіб вибору файлів",
       "openSearch": "Відкрийте накладку пошуку",
+      "zoomOptions": "Параметри масштабування",
       "zoomIn": "Приближувати",
       "zoomOut": "Зменшення",
       "fitScreenWidth": "Підігніть документ до ширини екрана на маленькому екрані (< 640 пікселів), інакше підігніть його до оригінального розміру",
@@ -747,13 +769,14 @@
       "editKeyboardShorcut": "Редагувати комбінацію клавіш",
       "setShorcut": "Встановити ярлик",
       "pressKeyToSet": "Натисніть клавішу або клавіші, щоб встановити новий ярлик.",
-      "shortcutAlreadyExists": "Комбінація клавіш вище вже існує."
+      "shortcutAlreadyExists": "Комбінація клавіш вище вже існує.",
+      "close": "Закрити підказку"
     }
   },
   "warning": {
     "deletePage": {
       "deleteTitle": "Видалити сторінку",
-      "deleteMessage": "Ви впевнені, що хочете видалити вибрані сторінки? Це не можна скасувати",
+      "deleteMessage": "Ви впевнені, що бажаєте видалити вибрані сторінки? Цю дію не можна скасувати.",
       "deleteLastPageMessage": "Ви не можете видалити всі сторінки в документі."
     },
     "extractPage": {
@@ -838,6 +861,7 @@
   "tool": {
     "pan": "Пан",
     "select": "Виберіть",
+    "selectAnOption": "Виберіть опцію",
     "Marquee": "Масштаб шатра",
     "Link": "URL-адреса посилання або сторінка",
     "Standard": "Стандартний",
@@ -847,7 +871,10 @@
     "url": "URL",
     "page": "Сторінка",
     "enterurl": "Введіть URL-адресу, на яку ви хочете посилатися",
-    "enterpage": "Виберіть номер сторінки, на яку ви хочете створити посилання",
+    "enterUrlAlt": "Введіть URL",
+    "insertLink": "Вставити посилання",
+    "insertLinkOrPage": "Вставте посилання або сторінку",
+    "enterpage": "Введіть номер сторінки, на яку ви хочете зробити посилання",
     "urlLink": "URL-посилання"
   },
   "Model3D": {
@@ -860,8 +887,9 @@
     "enterUrlOrChooseFile": "Введіть URL-адресу або виберіть файл для завантаження у WebViewer",
     "enterUrl": "Введіть URL-адресу файлу",
     "extension": "Розширення файлу",
-    "existingFile": "Файл уже відкритий",
-    "addTab": "Додати вкладку"
+    "existingFile": "Файл уже відкрито",
+    "addTab": "Додати вкладку",
+    "newTab": "Нова вкладка"
   },
   "datePicker": {
     "previousMonth": "Попередній місяць",
@@ -960,6 +988,18 @@
       "listbox": "Поле зі списком",
       "combobox": "Комбінований ящик"
     }
+  },
+  "alignmentPopup": {
+    "alignment": "Вирівняти",
+    "alignLeft": "Вирівняти по лівому краю",
+    "alignHorizontalCenter": "Вирівняти по центру по горизонталі",
+    "alignVerticalCenter": "Вирівняти вертикально по центру",
+    "alignRight": "Вирівняти праворуч",
+    "alignTop": "Вирівняти зверху",
+    "alignBottom": "Вирівняти нижню частину",
+    "distribute": "Поширювати",
+    "distributeHorizontal": "Розподіліть по горизонталі",
+    "distributeVertical": "Розподіліть вертикально"
   },
   "digitalSignatureModal": {
     "certification": "сертифікація",
@@ -1080,7 +1120,8 @@
     "cropDimensions": "Розміри урожаю",
     "dimensionInput": {
       "unitOfMeasurement": "одиниця",
-      "autoTrim": "Автотримування"
+      "autoTrim": "Автотримування",
+      "autoTrimCustom": "Custom"
     },
     "cropModal": {
       "applyTitle": "Застосовувати культуру?",
@@ -1107,10 +1148,11 @@
   },
   "redactionPanel": {
     "noMarkedRedactions": "Почніть редагувати, позначивши текст, регіони, сторінки або здійснивши пошук.",
-    "redactionSearchPlaceholder": "Додайте за допомогою пошуку за ключовими словами або шаблонів",
+    "redactionSearchPlaceholder": "Редагувати за допомогою клавіатури або шаблонів",
     "redactionCounter": "Позначено для редагування",
     "clearMarked": "Ясно",
     "redactAllMarked": "Редагувати все",
+    "redactionItems": "Елементи редакції",
     "redactionItem": {
       "regionRedaction": "Регіональна редакція",
       "fullPageRedaction": "Повна редакція сторінки",
@@ -1127,7 +1169,7 @@
       "phoneNumbers": "Номери телефонів",
       "images": "Зображення",
       "emails": "Електронні листи",
-      "pattern": "Візерунок",
+      "pattern": "Візерунки",
       "start": "Почніть пошук"
     }
   },
@@ -1153,6 +1195,7 @@
     "createFolder": "Створити папку",
     "portfolioPanelTitle": "PDF-портфоліо",
     "portfolioNewFolder": "Нова папка",
+    "portfolioDocumentTitle": "Назва документа",
     "portfolioFolderPlaceholder": "Назва папки",
     "portfolioFilePlaceholder": "Ім'я файлу",
     "folderNameAlreadyExists": "Назва папки вже існує",
@@ -1190,10 +1233,41 @@
     "deleteRow": "Видалити рядок",
     "deleteColumn": "Видалити стовпець",
     "deleteTable": "Видалити таблицю",
-    "notSupportedOnMobile": "Редагування Office не підтримується на мобільних пристроях."
+    "deleted": "Видалено:",
+    "added": "Додано:",
+    "editing": "Редагування",
+    "editingDescription": "Редагувати документ",
+    "pageBreak": "Розрив сторінки",
+    "reviewing": "Рецензування",
+    "reviewingDescription": "Вносити пропозиції",
+    "viewOnly": "Лише перегляд",
+    "viewOnlyDescription": "Переглянути без пропозицій",
+    "notSupportedOnMobile": "Редагування Office не підтримується на мобільних пристроях.",
+    "previewAllChanges": "Переглянути всі зміни",
+    "accept": "прийняти",
+    "reject": "Відхиляти",
+    "pastingTitle": "Вклеювання недоступне",
+    "pastingMessage": "Вставлення не підтримується у вашому браузері. Замість цього можна використовувати комбінацію клавіш",
+    "pastingWithoutFormatTitle": "Вставлення без форматування недоступне",
+    "pastingWithoutFormatMessage": "Вставлення без форматування не підтримується у вашому браузері. Замість цього можна використовувати комбінацію клавіш",
+    "numberDropdown": {
+      "dropdownLabel": "Попередні налаштування нумерації"
+    },
+    "bulletDropdown": {
+      "dropdownLabel": "Попередні налаштування маркерів"
+    },
+    "fontSize": {
+      "dropdownLabel": "Розмір шрифту"
+    },
+    "fontStyles": {
+      "dropdownLabel": "Стилі шрифтів"
+    },
+    "fontFamily": {
+      "dropdownLabel": "Сімейство шрифтів"
+    }
   },
   "insertPageModal": {
-    "title": "Додати нову сторінку",
+    "title": "Вставити нову сторінку",
     "tabs": {
       "blank": "Пустий",
       "upload": "Завантажити"
@@ -1244,7 +1318,7 @@
     "save": "Зберегти документ",
     "comparePanel": {
       "Find": "Знайти в документі",
-      "changesList": "Список змін",
+      "changesList": "Перелік змін",
       "change": "Зміна",
       "old": "Старий",
       "new": "новий",
@@ -1274,7 +1348,7 @@
     "watermark": "Водяний знак",
     "addWatermark": "Додати водяний знак",
     "save": "Зберегти файл",
-    "pageError": "Недійсна сторінка. Дійсні діапазони сторінок від 1 до",
+    "pageError": "Введіть діапазон від 1 до ",
     "fileNameCannotBeEmpty": "Назва файлу не може бути пустою"
   },
   "filePicker": {
@@ -1298,7 +1372,7 @@
       "contentEdit": "Редагування вмісту"
     },
     "addColorToCustom": "Додати до власних кольорів",
-    "noToolSelected": "Виберіть інструмент, щоб переглянути властивості інструмента",
+    "noToolSelected": "Цей документ не містить шарів.",
     "noToolStyle": "Інструмент не містить властивостей стилізації."
   },
   "signatureListPanel": {
@@ -1313,5 +1387,8 @@
   "rubberStampPanel": {
     "header": "Марки",
     "standard": "Стандартні штампи"
+  },
+  "colorPickerModal": {
+    "modalTitle": "Палітра кольорів"
   }
 }

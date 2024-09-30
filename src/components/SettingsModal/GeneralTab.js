@@ -49,7 +49,7 @@ const GeneralTab = () => {
           className="setting-section"
           dataElement={DataElements.SETTINGS_LANGUAGE_SECTION}
         >
-          <div className="setting-label">{t('option.settings.language')}</div>
+          <div className="setting-label"><label>{t('option.settings.language')}</label></div>
           <Dropdown
             dataElement={DataElements.SETTINGS_LANGUAGE_DROPDOWN}
             items={Languages}
@@ -72,7 +72,7 @@ const GeneralTab = () => {
             className="setting-section"
             dataElement={DataElements.SETTINGS_THEME_SECTION}
           >
-            <div className="setting-label">{t('option.settings.theme')}</div>
+            <div className="setting-label"><label>{t('option.settings.theme')}</label></div>
             <div className="theme-options">
               <div className={`theme-option ${isLightMode ? 'active-theme' : ''}`}>
                 <Icon glyph="icon-light-mode-option" className="light-mode-icon" />

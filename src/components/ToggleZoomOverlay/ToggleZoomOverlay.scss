@@ -6,12 +6,12 @@
   justify-content: center;
   background-color: var(--toggle-zoom-overlay-background);
   border-radius: 4px;
-  height: 48px;
+  height: 28px;
   margin: 0 2px;
 
   .Button {
     margin: 0px 1px;
-    height: 48px;
+    height: 100%;
 
     &:last-child {
       margin-right: 0px;
@@ -33,7 +33,6 @@
   margin-right: 1px;
 
   .textarea{
-    z-index: 2;
     resize: none;
     border: none;
     outline: none;
@@ -77,7 +76,6 @@
     margin-top: -2px;
     font-size: 16px; // hack for down arrow being dependent on font-size
     height: 26px;
-    background: transparent !important;
   }
 }
 
@@ -90,14 +88,4 @@
   height: 100%;
   text-align: center;
   display: flex;
-}
-
-.OverlayButton {
-  z-index: 1;
-  height: 100% !important;
-  background: transparent !important;
-
-  &.active {
-    background: transparent !important; 
-  }
 }

@@ -4,10 +4,11 @@ import core from 'core';
 import DataElements from 'constants/dataElement';
 import DataElementWrapper from '../DataElementWrapper';
 import { getAnnotationPopupPositionBasedOn } from 'helpers/getPopupPosition';
-import { isMobileDevice } from 'helpers/device';
+import { isMobileSize } from 'helpers/getDeviceSize';
 import LinkAnnotationPopup from './LinkAnnotationPopup';
 import PropTypes from 'prop-types';
 import selectors from 'selectors';
+import getLinkDestination from 'helpers/getLinkDestination';
 import useOnClickOutside from 'hooks/useOnClickOutside';
 import React, {
   useState,
@@ -20,11 +21,27 @@ import {
   shallowEqual,
   useDispatch
 } from 'react-redux';
+import getGroupedLinkAnnotations from 'src/helpers/getGroupedLinkAnnotations';
+
+const { Annotations } = window.Core;
 
 const propTypes = {
   annotation: PropTypes.object,
   handleOnMouseEnter: PropTypes.func,
   handleOnMouseLeave: PropTypes.func,
+};
+
+export const deleteLinkAnnotationWithGroup = (annotation, activeDocumentViewerKey = 1) => {
+  const annotationManager = core.getAnnotationManager(activeDocumentViewerKey);
+  const textHighlightAnnotation = annotationManager.getGroupAnnotations(annotation).find((annot, index) => annot instanceof Annotations.TextHighlightAnnotation && annot.Opacity === 0 && index === 0);
+  const linkAnnotations = getGroupedLinkAnnotations(annotation);
+  linkAnnotations.forEach((linkAnnot) => {
+    annotationManager.ungroupAnnotations([linkAnnot]);
+    if (textHighlightAnnotation) {
+      annotationManager.deleteAnnotation(linkAnnot, { 'source': 'unlink' }, true);
+    }
+  });
+  annotationManager.deleteAnnotation(annotation, { 'source': 'unlink' }, true);
 };
 
 const LinkAnnotationPopupContainer = ({
@@ -81,12 +98,10 @@ const LinkAnnotationPopupContainer = ({
     }
   };
 
-  const contents = annotation?.getContents() || '';
+  const contents = getLinkDestination(annotation) || '';
 
   const handleUnLink = () => {
-    const group = core.getAnnotationManager().getGroupAnnotations(annotation);
-    core.getAnnotationManager().ungroupAnnotations([annotation]);
-    core.getAnnotationManager().deleteAnnotations(group, null, true);
+    deleteLinkAnnotationWithGroup(annotation, activeDocumentViewerKey);
     closePopup();
     handleOnMouseLeave();
   };
@@ -111,7 +126,7 @@ const LinkAnnotationPopupContainer = ({
         linkText={contents}
         handleUnLink={handleUnLink}
         isAnnotation={isAnnotation}
-        isMobileDevice={isMobileDevice}
+        isMobileDevice={isMobileSize()}
         handleOnMouseEnter={handleOnMouseEnter}
         handleOnMouseLeave={handleOnMouseLeave}
         handleMouseMove={handleMouseMove}

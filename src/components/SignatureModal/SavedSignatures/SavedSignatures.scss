@@ -38,6 +38,10 @@
         height: 16px;
       }
 
+      input[type="radio"]:checked {
+        accent-color: var(--blue-5);
+      }
+
       .contentContainer {
         padding-bottom: 4px;
         margin-bottom: 4px;
@@ -48,6 +52,17 @@
 
         .icon-button {
           justify-self: end;
+          @include button-reset;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 34px;
+          border-radius: 4px;
+          cursor: pointer;
+
+          &:hover {
+            background: var(--tools-overlay-button-hover);
+          }
         }
 
         .radioButton {

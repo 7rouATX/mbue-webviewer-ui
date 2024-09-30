@@ -1,10 +1,11 @@
 .Divider {
-  background: var(--gray-5);
+  background: var(--divider);
 
   &.row {
     width: 1px;
-    height: auto;
+    height: 20px;
     margin: 4px 0px;
+    align-self: center;
   }
 
   &.column {

@@ -1,3 +1,3 @@
-import FormFieldIndicator from './FormFieldIndicatorContainer';
+import FormFieldIndicatorContainer from './FormFieldIndicatorContainer';
 
-export default FormFieldIndicator;
+export default FormFieldIndicatorContainer;

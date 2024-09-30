@@ -18,12 +18,13 @@ const store = configureStore({ reducer: () => initialState });
 
 const BasicComponent = ({ children }) => {
   core.getOfficeEditor = () => ({
-    isTextSelected: () => false
+    isTextSelected: () => false,
+    isCursorInTable: () => false
   });
   core.getDocument = () => ({
     getType: () => workerTypes.OFFICE_EDITOR,
-    addEventListener: () => {},
-    removeEventListener: () => {},
+    addEventListener: () => { },
+    removeEventListener: () => { },
   });
 
   return (

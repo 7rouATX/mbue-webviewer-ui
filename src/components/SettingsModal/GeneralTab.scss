@@ -1,4 +1,8 @@
 .language-dropdown {
+  &.Dropdown {
+    border: 1px solid var(--gray-6);
+  }
+
   .Dropdown__items {
     left: 0;
     width: 336px;
@@ -50,11 +54,11 @@
 
     &.active-theme {
       .Icon svg {
-        border-color: var(--focus-border);
+        border-color: var(--blue-5);
       }
 
       .theme-choice {
-        border-color: var(--focus-border);
+        border-color: var(--blue-5);
       }
     }
   }

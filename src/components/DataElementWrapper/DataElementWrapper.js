@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 import selectors from 'selectors';
 
 const propTypes = {
+  id: PropTypes.string,
   children: PropTypes.node,
   dataElement: PropTypes.string,
   type: PropTypes.string

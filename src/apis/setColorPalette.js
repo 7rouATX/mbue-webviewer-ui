@@ -38,6 +38,7 @@ export default (store) => (overrides) => {
       currentOverride.global = overrides;
     } else {
       return console.warn(
+        // eslint-disable-next-line custom/no-hex-colors
         'An array is passed to setColorPalette, but some colors are invalid. A color must be   \'transparency\' or a hex color string. For example #F0F0F0'
       );
     }

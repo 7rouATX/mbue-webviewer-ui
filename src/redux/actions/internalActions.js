@@ -190,8 +190,8 @@ export const setActiveToolNameAndStyle = (toolObject) => (dispatch, getState) =>
   } else {
     // on desktop, auto switch between AnnotationEdit and TextSelect is true when you hover on text
     // we do this to prevent this action from spamming the console
-    name =
-      toolObject.name === 'TextSelect' || toolObject.name === 'OfficeEditorTextSelect' ? 'AnnotationEdit' : toolObject.name;
+    const toolsName = window.Core.Tools.ToolNames;
+    name = toolObject.name === toolsName['TEXT_SELECT'] || toolObject.name === toolsName['OFFICE_EDITOR_CONTENT_SELECT'] ? toolsName['EDIT'] : toolObject.name;
   }
 
   if (state.viewer.activeToolName === name) {
@@ -237,13 +237,6 @@ export const setActiveCustomPanel = (tabPanel, wrapperPanel) => (dispath, getSta
   dispath({
     type: 'SET_ACTIVE_CUSTOM_PANEL',
     payload: { wrapperPanel, tabPanel },
-  });
-};
-
-export const setLastPickedToolForGroupedItems = (groupedItem, toolName) => (dispatch) => {
-  dispatch({
-    type: 'SET_LAST_PICKED_TOOL_FOR_GROUPED_ITEMS',
-    payload: { groupedItem, toolName },
   });
 };
 
@@ -450,8 +443,10 @@ export const setFlyoutPosition = (newPosition) => ({
   payload: { newPosition },
 });
 export const addFlyout = (newFlyout) => (dispatch, getState) => {
+  const flyoutsToUpdateInstead = [DataElements.MAIN_MENU];
   const flyoutMap = selectors.getFlyoutMap(getState());
-  while (flyoutMap[newFlyout.dataElement]) {
+  const shouldUpdateInstead = flyoutsToUpdateInstead.includes(newFlyout.dataElement);
+  while (flyoutMap[newFlyout.dataElement] && !shouldUpdateInstead) {
     const oldDataElement = newFlyout.dataElement;
     if (newFlyout.dataElement.match(/[0-9]$/)) {
       const number = parseInt(newFlyout.dataElement.match(/\d+$/)[0], 10);
@@ -480,6 +475,13 @@ export const setActiveFlyout = (dataElement) => (dispatch, getState) => {
     type: 'SET_ACTIVE_FLYOUT',
     payload: { dataElement },
   });
+};
+
+export const setFlyoutItems = (dataElement, items) => {
+  return {
+    type: 'SET_FLYOUT_ITEMS',
+    payload: { dataElement, items },
+  };
 };
 export const updateFlyout = (dataElement, newFlyout) => (dispatch, getState) => {
   const flyoutMap = selectors.getFlyoutMap(getState());
@@ -768,6 +770,11 @@ export const setIsOfficeEditorMode = (isOfficeEditorMode) => ({
   payload: { isOfficeEditorMode }
 });
 
+export const setOfficeEditorEditMode = (editMode) => ({
+  type: 'SET_OFFICE_EDITOR_EDIT_MODE',
+  payload: { editMode }
+});
+
 export const growCustomElement = (dataElement) => (dispatch, getState) => {
   const currentSize = getState().viewer.customElementSizes[dataElement] || 0;
   const newSize = currentSize + 1;
@@ -783,4 +790,37 @@ export const shrinkCustomElement = (dataElement) => (dispatch, getState) => {
 export const setCustomElementSize = (dataElement, size) => ({
   type: 'SET_CUSTOM_ELEMENT_SIZE',
   payload: { dataElement, size },
+});
+
+export const setNotesInLeftPanel = (notesInLeftPanel) => ({
+  type: 'SET_NOTES_IN_LEFT_PANEL',
+  payload: notesInLeftPanel
+});
+
+export const pushFocusedElement = (element) => ({
+  type: 'PUSH_FOCUSED_ELEMENT',
+  payload: element,
+});
+
+export const setFocusedElementsStack = (stack) => ({
+  type: 'SET_FOCUSED_ELEMENTS_STACK',
+  payload: stack,
+});
+
+export const popFocusedElement = () => (dispatch, getState) => {
+  const focusedElementsStack = getState().viewer.focusedElementsStack;
+
+  if (focusedElementsStack.length > 0) {
+    const poppedElement = focusedElementsStack[focusedElementsStack.length - 1];
+    const newStack = focusedElementsStack.slice(0, -1);
+    dispatch(setFocusedElementsStack(newStack));
+    return poppedElement;
+  }
+
+  return null;
+};
+
+export const setKeyboardOpen = (isKeyboardOpen) => ({
+  type: 'SET_KEYBOARD_OPEN',
+  payload: isKeyboardOpen,
 });

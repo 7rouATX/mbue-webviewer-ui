@@ -1,155 +1,165 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import actions from 'actions';
 import selectors from 'selectors';
+import classNames from 'classnames';
 import core from 'core';
-import getPageArrayFromString from 'helpers/getPageArrayFromString';
+import PropTypes from 'prop-types';
 import getClassName from 'helpers/getClassName';
-import { creatingPages, printPages } from 'helpers/print';
 import LayoutMode from 'constants/layoutMode';
 import WatermarkModal from 'components/PrintModal/WatermarkModal';
 import Choice from 'components/Choice/Choice';
 import ModalWrapper from 'components/ModalWrapper';
-import { useSelector, useDispatch, shallowEqual } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import DataElements from 'constants/dataElement';
-import getRootNode from 'helpers/getRootNode';
-
-import './PrintModal.scss';
 import DataElementWrapper from '../DataElementWrapper';
+import Dropdown from '../Dropdown';
+import PageNumberInput from '../PageReplacementModal/PageNumberInput';
+import useFocusHandler from 'hooks/useFocusHandler';
+import './PrintModal.scss';
+import Button from '../Button';
 
-const PrintModal = () => {
-  const [
-    isDisabled,
-    isOpen,
-    isApplyWatermarkDisabled,
-    currentPage,
-    printQuality,
-    defaultPrintOptions,
-    pageLabels,
-    sortStrategy,
-    colorMap,
-    layoutMode,
-    printedNoteDateFormat,
-    language,
-    watermarkModalOptions,
-    timezone
-  ] = useSelector(
-    (state) => [
-      selectors.isElementDisabled(state, DataElements.PRINT_MODAL),
-      selectors.isElementOpen(state, DataElements.PRINT_MODAL),
-      selectors.isElementDisabled(state, 'applyWatermark'),
-      selectors.getCurrentPage(state),
-      selectors.getPrintQuality(state),
-      selectors.getDefaultPrintOptions(state),
-      selectors.getPageLabels(state),
-      selectors.getSortStrategy(state),
-      selectors.getColorMap(state),
-      selectors.getDisplayMode(state),
-      selectors.getPrintedNoteDateFormat(state),
-      selectors.getCurrentLanguage(state),
-      selectors.getWatermarkModalOptions(state),
-      selectors.getTimezone(state)
-    ],
-    shallowEqual
-  );
+const PrintModal = ({
+  isDisabled,
+  isOpen,
+  isApplyWatermarkDisabled,
+  isFullAPIEnabled,
+  currentPage,
+  printQuality,
+  isGrayscale,
+  setIsGrayscale,
+  setIsCurrentView,
+  isCurrentViewDisabled,
+  includeAnnotations,
+  setIncludeAnnotations,
+  includeComments,
+  setIncludeComments,
+  isWatermarkModalVisible,
+  setIsWatermarkModalVisible,
+  watermarkModalOptions,
+  existingWatermarksRef,
+  setAllowWatermarkModal,
+  closePrintModal,
+  createPagesAndPrint,
+  pagesToPrint,
+  setPagesToPrint,
+  count,
+  isPrinting,
+  layoutMode,
+  useEmbeddedPrint,
+  pageLabels
+}) => {
+  PrintModal.propTypes = {
+    isDisabled: PropTypes.bool,
+    isOpen: PropTypes.bool,
+    isApplyWatermarkDisabled: PropTypes.bool,
+    isFullAPIEnabled: PropTypes.bool,
+    currentPage: PropTypes.number,
+    printQuality: PropTypes.number,
+    isGrayscale: PropTypes.bool,
+    setIsGrayscale: PropTypes.func,
+    setIsCurrentView: PropTypes.func,
+    isCurrentViewDisabled: PropTypes.bool,
+    includeAnnotations: PropTypes.bool,
+    setIncludeAnnotations: PropTypes.func,
+    includeComments: PropTypes.bool,
+    setIncludeComments: PropTypes.func,
+    isWatermarkModalVisible: PropTypes.bool,
+    setIsWatermarkModalVisible: PropTypes.func,
+    watermarkModalOptions: PropTypes.object,
+    existingWatermarksRef: PropTypes.object,
+    setAllowWatermarkModal: PropTypes.func,
+    closePrintModal: PropTypes.func,
+    createPagesAndPrint: PropTypes.func,
+    pagesToPrint: PropTypes.array,
+    setPagesToPrint: PropTypes.func,
+    count: PropTypes.number,
+    isPrinting: PropTypes.bool,
+    layoutMode: PropTypes.string,
+    useEmbeddedPrint: PropTypes.bool,
+    pageLabels: PropTypes.array
+  };
+
   const dispatch = useDispatch();
   const [t] = useTranslation();
 
   const allPages = useRef();
   const currentPageRef = useRef();
   const customPages = useRef();
-  const customInputRef = useRef();
   const includeCommentsRef = useRef();
   const currentView = useRef();
-  const existingWatermarksRef = useRef();
+  const [embedPrintValid, setEmbedPrintValid] = useState(false);
+  const [specifiedPages, setSpecifiedPages] = useState([]);
+  const [pageNumberError, setPageNumberError] = useState('');
+  const [isCustomPagesChecked, setIsCustomPagesChecked] = useState(false);
 
-  const [allowWatermarkModal, setAllowWatermarkModal] = useState(false);
-  const [count, setCount] = useState(-1);
-  const [pagesToPrint, setPagesToPrint] = useState([]);
-  const [isWatermarkModalVisible, setIsWatermarkModalVisible] = useState(false);
-  const [includeAnnotations, setIncludeAnnotations] = useState(true);
-  const [includeComments, setIncludeComments] = useState(false);
-  const [maintainPageOrientation, setMaintainPageOrientation] = useState(false);
-  const [isGrayscale, setIsGrayscale] = useState(false);
+  const customizableUI = useSelector((state) => selectors.getFeatureFlags(state)?.customizableUI);
 
-  useEffect(() => {
-    if (defaultPrintOptions) {
-      setIncludeAnnotations(defaultPrintOptions.includeAnnotations ?? includeAnnotations);
-      setIncludeComments(defaultPrintOptions.includeComments ?? includeComments);
-      setMaintainPageOrientation(defaultPrintOptions.maintainPageOrientation ?? maintainPageOrientation);
-    }
-  }, [defaultPrintOptions]);
+  const printQualityOptions = {
+    1: `${t('option.print.qualityNormal')}`,
+    2: `${t('option.print.qualityHigh')}`
+  };
 
-  useEffect(() => {
-    const adjustHeightIfSinglePage = () => {
-      const print = getRootNode().getElementById('print-handler');
+  const setWatermarkModalVisibility = (visible) => {
+    setIsWatermarkModalVisible(visible);
+  };
 
-      if (!print) {
-        return;
-      }
-
-      if (print.children.length === 1) {
-        print.parentElement.setAttribute('style', 'height: 99%;');
-      } else {
-        print.parentElement.setAttribute('style', 'height: 100%;');
-      }
-    };
-
-    window.addEventListener('beforeprint', adjustHeightIfSinglePage);
-
-    return () => {
-      window.removeEventListener('beforeprint', adjustHeightIfSinglePage);
-    };
-  }, []);
-
-  const isPrinting = count >= 0;
   const className = getClassName('Modal PrintModal', { isOpen });
+
+  const handlePageNumberError = (pageNumber) => {
+    if (pageNumber) {
+      setPageNumberError(`${t('message.errorPageNumber')} ${core.getTotalPages()}`);
+    }
+  };
+
+  const handlePageNumberChange = (pageNumbers) => {
+    if (pageNumbers.length > 0) {
+      setPageNumberError('');
+      onChange();
+    }
+  };
+
   const customPagesLabelElement = (
     <>
-      {t('option.print.specifyPages')}
-      <input
-        ref={customInputRef}
-        hidden={!customPages.current || (customPages.current && !customPages.current.checked)}
-        type="text"
-        placeholder={t('message.customPrintPlaceholder')}
-        aria-label={t('message.customPrintPlaceholder')}
-        onChange={onChange}
-        disabled={isPrinting}
-      />
+      <label htmlFor="specifyPagesInput" className="specifyPagesChoiceLabel">
+        <span>{t('option.print.specifyPages')}</span>
+        {isCustomPagesChecked && (
+          <span className="specifyPagesExampleLabel">
+            - {t('option.thumbnailPanel.multiSelectPagesExample')}
+          </span>
+        )}
+      </label>
+      {isCustomPagesChecked && (
+        <div className={classNames('page-number-input-container', { error: !!pageNumberError })}>
+          <PageNumberInput
+            id="specifyPagesInput"
+            selectedPageNumbers={specifiedPages}
+            pageCount={core.getTotalPages()}
+            onSelectedPageNumbersChange={handlePageNumberChange}
+            onBlurHandler={setSpecifiedPages}
+            onError={handlePageNumberError}
+            pageNumberError={pageNumberError}
+            customPageLabels={pageLabels}
+            enablePageLabels={true}
+          />
+        </div>
+      )}
     </>
   );
 
   useEffect(() => {
     onChange();
-    dispatch(actions.closeElements([
-      DataElements.SIGNATURE_MODAL,
-      DataElements.LOADING_MODAL,
-      DataElements.PROGRESS_MODAL,
-      DataElements.ERROR_MODAL,
-    ]));
-    core.getWatermark().then((watermark) => {
-      setAllowWatermarkModal(
-        watermark === undefined ||
-        watermark === null ||
-        Object.keys(watermark).length === 0
-      );
-      existingWatermarksRef.current = watermark;
-    });
-
-    return () => {
-      core.setWatermark(existingWatermarksRef.current);
-      setIsWatermarkModalVisible(false);
-    };
-  }, []);
+  }, [specifiedPages]);
 
   const onChange = () => {
     let pagesToPrint = [];
-
-    if (allPages.current.checked) {
+    setIsCurrentView(currentView.current?.checked);
+    setIsCustomPagesChecked(customPages.current?.checked);
+    if (allPages.current?.checked || (currentView.current?.checked && embedPrintValid)) {
       for (let i = 1; i <= core.getTotalPages(); i++) {
         pagesToPrint.push(i);
       }
-    } else if (currentPageRef.current.checked) {
+    } else if (currentPageRef.current?.checked) {
       const pageCount = core.getTotalPages();
 
       // when displaying 2 pages, "Current" should print both of them
@@ -185,70 +195,46 @@ const PrintModal = () => {
           pagesToPrint.push(currentPage);
           break;
       }
-    } else if (customPages.current.checked) {
-      const customInput = customInputRef.current.value.replace(/\s+/g, '');
-      pagesToPrint = getPageArrayFromString(customInput, pageLabels);
-    } else if (currentView.current.checked) {
+    } else if (customPages.current?.checked) {
+      pagesToPrint = specifiedPages;
+    } else if (currentView.current?.checked) {
       pagesToPrint = [currentPage];
     }
 
     setPagesToPrint(pagesToPrint);
   };
 
-  const createPagesAndPrint = (e) => {
-    e.preventDefault();
+  useEffect(() => {
+    onChange();
 
-    if (pagesToPrint.length < 1) {
-      return;
-    }
-
-    setCount(0);
-
-    if (allowWatermarkModal) {
-      core.setWatermark(watermarkModalOptions);
-    } else {
-      core.setWatermark(existingWatermarksRef.current);
-    }
-
-    const createPages = creatingPages(
-      pagesToPrint,
-      includeComments,
-      includeAnnotations,
-      maintainPageOrientation,
-      printQuality,
-      sortStrategy,
-      colorMap,
-      printedNoteDateFormat,
-      undefined,
-      currentView.current?.checked,
-      language,
-      false,
-      isGrayscale,
-      timezone
-    );
-    createPages.forEach(async (pagePromise) => {
-      await pagePromise;
-      setCount(count < pagesToPrint.length && (count !== -1 ? count + 1 : count));
+    core.getWatermark().then((watermark) => {
+      setAllowWatermarkModal(
+        watermark === undefined ||
+        watermark === null ||
+        Object.keys(watermark).length === 0
+      );
+      existingWatermarksRef.current = watermark;
     });
-    Promise.all(createPages)
-      .then((pages) => {
-        printPages(pages);
-        closePrintModal();
-      })
-      .catch((e) => {
-        console.error(e);
-        setCount(-1);
-      });
+
+    return () => {
+      core.setWatermark(existingWatermarksRef.current);
+      setIsWatermarkModalVisible(false);
+    };
+  }, []);
+
+  useEffect(() => {
+    (core.getDocument().getType() !== 'xod' && useEmbeddedPrint) ? setEmbedPrintValid(true) : setEmbedPrintValid(false);
+  }, [useEmbeddedPrint]);
+
+  const handlePrintQualityChange = (quality) => {
+    dispatch(actions.setPrintQuality(Number(quality)));
   };
 
-  const closePrintModal = () => {
-    setCount(-1);
-    dispatch(actions.closeElement(DataElements.PRINT_MODAL));
-  };
-
-  const setWatermarkModalVisibility = (visible) => {
-    setIsWatermarkModalVisible(visible);
-  };
+  const openWaterMarkModalWithFocusTransfer = useFocusHandler(() => {
+    if (!isPrinting) {
+      setWatermarkModalVisibility(true);
+    }
+  });
 
   return isDisabled ? null : (
     <>
@@ -258,6 +244,8 @@ const PrintModal = () => {
         pageIndexToView={currentPage - 1}
         modalClosed={setWatermarkModalVisibility}
         formSubmitted={(value) => dispatch(actions.setWatermarkModalOptions(value))}
+        watermarkLocations={watermarkModalOptions}
+        isCustomizableUI={customizableUI}
       />
       <div
         className={className}
@@ -307,8 +295,9 @@ const PrintModal = () => {
                   name="pages"
                   radio
                   label={t('option.print.view')}
-                  disabled={isPrinting}
+                  disabled={isCurrentViewDisabled}
                   center
+                  title={t('option.print.printCurrentDisabled')}
                 />
                 <Choice
                   dataElement="customPagesPrintOption"
@@ -322,17 +311,6 @@ const PrintModal = () => {
                   center
                 />
                 <Choice
-                  dataElement="commentsPrintOption"
-                  ref={includeCommentsRef}
-                  id="include-comments"
-                  name="comments"
-                  label={t('option.print.includeComments')}
-                  onChange={() => setIncludeComments((prevState) => !prevState)}
-                  disabled={isPrinting}
-                  checked={includeComments}
-                  center
-                />
-                <Choice
                   dataElement="annotationsPrintOption"
                   id="include-annotations"
                   name="annotations"
@@ -342,38 +320,85 @@ const PrintModal = () => {
                   checked={includeAnnotations}
                   center
                 />
-                <Choice
-                  dataElement="grayscalePrintOption"
-                  id="print-grayscale"
-                  name="grayscale"
-                  label={t('option.print.printGrayscale')}
-                  disabled={isPrinting}
-                  onChange={() => setIsGrayscale((prevState) => !prevState)}
-                  checked={isGrayscale}
-                  center
-                />
+                {embedPrintValid && (
+                  <>
+                    {
+                      isFullAPIEnabled && (
+                        <>
+                          <Choice
+                            dataElement="grayscalePrintOption"
+                            id="print-grayscale"
+                            name="grayscale"
+                            label={t('option.print.printGrayscale')}
+                            disabled={isPrinting}
+                            onChange={() => setIsGrayscale((prevState) => !prevState)}
+                            checked={isGrayscale}
+                            center
+                          />
+                          <Choice
+                            dataElement="commentsPrintOption"
+                            ref={includeCommentsRef}
+                            id="include-comments"
+                            name="comments"
+                            label={t('option.print.includeComments')}
+                            onChange={() => setIncludeComments((prevState) => !prevState)}
+                            disabled={isPrinting}
+                            checked={includeComments}
+                            center
+                          />
+                        </>
+                      )
+                    }
+                  </>
+                )}
+                {!embedPrintValid && (
+                  <>
+                    <Choice
+                      dataElement="grayscalePrintOption"
+                      id="print-grayscale"
+                      name="grayscale"
+                      label={t('option.print.printGrayscale')}
+                      disabled={isPrinting}
+                      onChange={() => setIsGrayscale((prevState) => !prevState)}
+                      checked={isGrayscale}
+                      center
+                    />
+                    <Choice
+                      dataElement="commentsPrintOption"
+                      ref={includeCommentsRef}
+                      id="include-comments"
+                      name="comments"
+                      label={t('option.print.includeComments')}
+                      onChange={() => setIncludeComments((prevState) => !prevState)}
+                      disabled={isPrinting}
+                      checked={includeComments}
+                      center
+                    />
+                  </>
+                )}
               </form>
             </div>
-            <DataElementWrapper className="section" dataElement={DataElements.PRINT_QUALITY}>
-              <div className="section-label">{`${t('option.print.pageQuality')}:`}</div>
-              <label className="printQualitySelectLabel">
-                <select
-                  className="printQualitySelect"
-                  onChange={(e) => dispatch(actions.setPrintQuality(Number(e.target.value)))}
-                  value={printQuality}
-                >
-                  <option value="2">{`${t('option.print.qualityHigh')}`}</option>
-                  <option value="1">{`${t('option.print.qualityNormal')}`}</option>
-                </select>
-              </label>
-              <div className="total">
-                {isPrinting ? (
-                  <div>{`${t('message.processing')} ${count}/${pagesToPrint.length}`}</div>
-                ) : (
-                  <div>{t('message.printTotalPageCount', { count: pagesToPrint.length })}</div>
-                )}
-              </div>
-            </DataElementWrapper>
+            {!embedPrintValid && (
+              <DataElementWrapper className="section" dataElement={DataElements.PRINT_QUALITY}>
+                <label className="section-label print-quality-section-label" htmlFor="printQualityOptions">{`${t('option.print.pageQuality')}:`}</label>
+                <Dropdown
+                  id="printQualityOptions"
+                  dataElement="printQualityOptions"
+                  items={Object.keys(printQualityOptions)}
+                  getDisplayValue={(item) => printQualityOptions[item]}
+                  onClickItem={handlePrintQualityChange}
+                  currentSelectionKey={printQuality?.toString()}
+                  width={274}
+                />
+                <div className="total">
+                  {isPrinting ? (
+                    <div>{`${t('message.processing')} ${count}/${pagesToPrint.length}`}</div>
+                  ) : (
+                    <div>{t('message.printTotalPageCount', { count: pagesToPrint.length })}</div>
+                  )}
+                </div>
+              </DataElementWrapper>
+            )}
             {!isApplyWatermarkDisabled && (
               <DataElementWrapper className="section watermark-section" dataElement={DataElements.PRINT_WATERMARK}>
                 <div className="section-label">{t('option.watermark.title')}</div>
@@ -381,11 +406,7 @@ const PrintModal = () => {
                   data-element="applyWatermark"
                   className="apply-watermark"
                   disabled={isPrinting}
-                  onClick={() => {
-                    if (!isPrinting) {
-                      setWatermarkModalVisibility(true);
-                    }
-                  }}
+                  onClick={openWaterMarkModalWithFocusTransfer}
                 >
                   {t('option.watermark.addNew')}
                 </button>
@@ -394,13 +415,11 @@ const PrintModal = () => {
           </div>
           <div className="divider"></div>
           <div className="buttons">
-            <button
+            <Button
               className="button"
               onClick={createPagesAndPrint}
-              disabled={isPrinting || pagesToPrint.length < 1}
-            >
-              {t('action.print')}
-            </button>
+              label={t('action.print')}
+            />
           </div>
         </ModalWrapper>
       </div>

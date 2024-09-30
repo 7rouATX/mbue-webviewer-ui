@@ -1,9 +1,6 @@
 import React from 'react';
-import { Provider } from 'react-redux';
-import { configureStore } from '@reduxjs/toolkit';
 import App from 'components/App';
 import initialState from 'src/redux/initialState';
-import rootReducer from 'reducers/rootReducer';
 import {
   defaultLeftHeader,
   defaultTopHeader,
@@ -30,25 +27,14 @@ import {
   floatEndTopHeaderNone,
   mockModularComponents,
 } from '../../Helpers/mockHeaders';
+import { MockApp } from 'helpers/storybookHelper';
 
 export default {
   title: 'ModularComponents/FloatingHeader/App',
   component: App,
-};
-
-
-const noop = () => { };
-
-const MockApp = ({ initialState }) => {
-  return (
-    <Provider store={configureStore({
-      reducer: rootReducer,
-      preloadedState: initialState,
-      middleware: (getDefaultMiddleware) => getDefaultMiddleware({ serializableCheck: false })
-    })}>
-      <App removeEventHandlers={noop} />
-    </Provider>
-  );
+  parameters: {
+    customizableUI: true,
+  }
 };
 
 const Template = (args) => {

@@ -27,7 +27,7 @@
   form input {
     height: 100%;
     text-align: center;
-    font-family: Nunito, sans-serif;
+    font-family: Lato, sans-serif;
     font-weight: 700;
     background: var(--gray-0);
     cursor: pointer;
@@ -45,7 +45,7 @@
   form input {
     font-size: 13px !important;
     width: 17px;
-    font-family: Nunito, sans-serif;
+    font-family: Lato, sans-serif;
     cursor: pointer;
     outline: none;
     margin: 0px 6px;
@@ -62,6 +62,14 @@
     border: none;
     border-bottom: 1px solid var(--icon-color);
     border-radius: 0;
+  }
+
+  .page-nav-display {
+    &:hover {
+      form input:not(:focus) {
+        color: var(--gray-0);
+      }
+    }
   }
 
   form input:focus {

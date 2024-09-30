@@ -8,6 +8,7 @@ import ColorPalette from 'components/ColorPalette';
 import Dropdown from 'components/Dropdown';
 import SignatureModes from 'constants/signatureModes';
 import core from 'core';
+import { COMMON_COLORS, BASIC_PALETTE } from 'constants/commonColors';
 
 import './InkSignature.scss';
 
@@ -218,7 +219,12 @@ const InkSignature = ({
                   <div className="signature-prompt">
                     {t('option.signatureModal.drawSignature')}
                   </div>
-                  <button className="footer-signature-clear" onClick={clearFullSignatureCanvas} disabled={!fullSignatureDrawn}>
+                  <button
+                    className="footer-signature-clear"
+                    onClick={clearFullSignatureCanvas}
+                    disabled={!fullSignatureDrawn}
+                    aria-label={t('action.clearSignature')}
+                  >
                     {t('action.clear')}
                   </button>
                 </div>
@@ -235,7 +241,12 @@ const InkSignature = ({
                   <div className="signature-prompt">
                     {t('option.signatureModal.drawInitial')}
                   </div>
-                  <button className="footer-signature-clear" onClick={clearInitialsCanvas} disabled={!initialsDrawn}>
+                  <button
+                    className="footer-signature-clear"
+                    onClick={clearInitialsCanvas}
+                    disabled={!initialsDrawn}
+                    aria-label={t('action.clearInitial')}
+                  >
                     {t('action.clear')}
                   </button>
                 </div>
@@ -253,7 +264,8 @@ const InkSignature = ({
                   color={toolStyles['StrokeColor']}
                   property="StrokeColor"
                   onStyleChange={(property, value) => handleColorInputChange(property, value)}
-                  overridePalette2={['#000000', '#4E7DE9', '#E44234']}
+                  /* eslint-disable-next-line custom/no-hex-colors */
+                  overridePalette2={[COMMON_COLORS['black'], BASIC_PALETTE[12], BASIC_PALETTE[7]]}
                 />
               </div>
             </div>

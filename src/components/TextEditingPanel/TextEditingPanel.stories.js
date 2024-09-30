@@ -2,33 +2,21 @@ import React from 'react';
 import { Provider } from 'react-redux';
 import TextEditingPanel from './TextEditingPanel';
 import RightPanel from 'components/RightPanel';
-import { configureStore } from '@reduxjs/toolkit';
-import rootReducer from 'reducers/rootReducer';
 import initialState from 'src/redux/initialState';
-import App from 'components/App';
+import { mockHeadersNormalized, mockModularComponents } from '../ModularComponents/AppStories/mockAppState';
+import { setItemToFlyoutStore } from 'helpers/itemToFlyoutHelper';
+import { MockApp, createStore } from 'helpers/storybookHelper';
 
 const noop = () => { };
 
 export default {
   title: 'Components/TextEditingPanel',
   component: TextEditingPanel,
-  includeStories: ['Basic', 'TextEditingUndoRedo', 'LeftSide'],
+  includeStories: ['Basic', 'TextEditingUndoRedo', 'LeftSide', 'TextEditingPanelInMobile'],
+  parameters: {
+    customizableUI: true,
+  }
 };
-
-const createStore = (preloadedState) => {
-  return configureStore({
-    reducer: rootReducer,
-    preloadedState: preloadedState,
-    middleware: (getDefaultMiddleware) => getDefaultMiddleware({ serializableCheck: false })
-  });
-};
-
-const MockApp = ({ initialState }) => (
-  <Provider store={createStore(initialState)}>
-    <App removeEventHandlers={() => { }} />
-  </Provider>
-);
-
 
 const textEditingPanelInitialState = {
   ...initialState,
@@ -44,7 +32,11 @@ const textEditingPanelInitialState = {
     lastPickedToolForGroupedItems: {
       'annotateGroupedItems': 'AnnotationCreateFreeText'
     },
-    activeGroupedItems: ['annotateGroupedItems']
+    activeGroupedItems: ['annotateGroupedItems'],
+    lastPickedToolAndGroup: {
+      tool: 'AnnotationCreateFreeText',
+      group: ['annotateGroupedItems'],
+    },
   },
   featureFlags: {
     customizableUI: false,
@@ -65,6 +57,7 @@ const basicProps = {
   handleColorChange: noop,
   rgbColor: {
     toHexString: () => {
+      // eslint-disable-next-line custom/no-hex-colors
       return '#FF0000';
     }
   }
@@ -109,6 +102,7 @@ export const TextEditingUndoRedo = () => {
     },
     rgbColor: {
       toHexString: () => {
+        // eslint-disable-next-line custom/no-hex-colors
         return '#FF0000';
       }
     }
@@ -123,34 +117,49 @@ export const TextEditingUndoRedo = () => {
   );
 };
 
-
-export const LeftSide = () => {
-  const stateTextEditingPanelOnLeft = {
+const TextEditingPanelInApp = (dataElement, location) => {
+  const appMockState = {
     ...initialState,
     viewer: {
       ...initialState.viewer,
-      isInDesktopOnlyMode: true,
+      modularHeaders: mockHeadersNormalized,
+      modularComponents: mockModularComponents,
+      isInDesktopOnlyMode: false,
       genericPanels: [
         {
-          dataElement: 'panel1',
+          dataElement,
           render: 'textEditingPanel',
-          location: 'left',
+          location,
         }
       ],
       openElements: {
         ...initialState.viewer.openElements,
         contextMenuPopup: false,
-        panel1: true,
+        [dataElement]: true,
       },
       lastPickedToolForGroupedItems: {
         'annotateGroupedItems': 'AnnotationCreateFreeText'
       },
       activeGroupedItems: ['annotateGroupedItems'],
       activeCustomRibbon: 'toolbarGroup-Annotate',
+      lastPickedToolAndGroup: {
+        tool: 'AnnotationCreateFreeText',
+        group: ['annotateGroupedItems', 'annotateToolsGroupedItems'],
+      },
+      activeToolName: 'AnnotationCreateFreeText'
     },
     featureFlags: {
       customizableUI: true,
     },
   };
-  return <MockApp initialState={stateTextEditingPanelOnLeft} />;
+  const store = createStore(appMockState);
+  setItemToFlyoutStore(store);
+
+  return <MockApp initialState={appMockState} />;
 };
+
+export const LeftSide = () => (TextEditingPanelInApp('panel1', 'left'));
+
+export const TextEditingPanelInMobile = () => (TextEditingPanelInApp('textEditingPanel', 'right'));
+
+TextEditingPanelInMobile.parameters = window.storybook.MobileParameters;

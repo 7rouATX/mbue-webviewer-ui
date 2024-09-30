@@ -9,24 +9,10 @@
     width: auto;
 
     .Dropdown {
-      &.small-dropdown {
-        width: 80px !important;
-      }
-
-      &.large-dropdown {
-        width: 160px !important;
-      }
-
       margin-left: 8px;
 
       .picked-option {
         text-align: left;
-      }
-    }
-
-    .line-spacing-dropdown {
-      .Dropdown__items {
-        top: 40px;
       }
     }
 

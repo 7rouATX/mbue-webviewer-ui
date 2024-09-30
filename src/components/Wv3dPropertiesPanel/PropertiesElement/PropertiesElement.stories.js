@@ -2,7 +2,8 @@ import React from 'react';
 import { createStore } from 'redux';
 import { Provider } from 'react-redux';
 import RightPanel from 'components/RightPanel';
-
+import '../Wv3dPropertiesPanel.scss';
+import '../../Panel/Panel.scss';
 import PropertiesElement from './PropertiesElement';
 
 export default {

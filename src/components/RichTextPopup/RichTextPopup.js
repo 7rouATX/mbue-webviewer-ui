@@ -11,6 +11,7 @@ import HorizontalDivider from 'components/HorizontalDivider';
 import { isMobile } from 'helpers/device';
 import core from 'core';
 import getRichTextPopupPosition from 'helpers/getRichTextPopupPosition';
+import adjustFreeTextBoundingBox from 'helpers/adjustFreeTextBoundingBox';
 import MathSymbolsPicker from '../MathSymbolsPicker';
 import ColorPalettePicker from 'components/ColorPalettePicker';
 
@@ -70,6 +71,7 @@ const RichTextPopup = ({ annotation, editor }) => {
   useEffect(() => {
     // Have to disable instead of closing because annotation popup will reopen itself
     dispatch(actions.disableElements([DataElements.ANNOTATION_STYLE_POPUP]));
+    dispatch(actions.closeElement(DataElements.ANNOTATION_POPUP));
     return () => {
       dispatch(actions.enableElements([DataElements.ANNOTATION_STYLE_POPUP]));
     };
@@ -120,15 +122,18 @@ const RichTextPopup = ({ annotation, editor }) => {
       console.error(err);
     }
     const richTextStyles = annotation.getRichTextStyle();
+    const stylesTemp = richTextStyles[0];
     propertiesRef.current = {
       Font: annotation.Font,
       FontSize: annotation.FontSize,
       TextAlign: annotation.TextAlign,
       TextVerticalAlign: annotation.TextVerticalAlign,
-      bold: richTextStyles?.[0]?.['font-weight'] === 'bold' ?? false,
-      italic: richTextStyles?.[0]?.['font-style'] === 'italic' ?? false,
-      underline: richTextStyles?.[0]?.['text-decoration']?.includes('underline') || richTextStyles?.[0]?.['text-decoration']?.includes('word'),
-      strikeout: richTextStyles?.[0]?.['text-decoration']?.includes('line-through') ?? false,
+      bold: stylesTemp?.['font-weight'] === 'bold' ?? false,
+      italic: stylesTemp?.['font-style'] === 'italic' ?? false,
+      underline: stylesTemp?.['text-decoration']?.includes('underline') || stylesTemp?.['text-decoration']?.includes('word'),
+      strikeout: stylesTemp?.['text-decoration']?.includes('line-through') ?? false,
+      size: stylesTemp?.['font-size'],
+      font: stylesTemp?.['font-family'],
       StrokeStyle,
       calculatedFontSize: annotation.getCalculatedFontSize()
     };
@@ -211,8 +216,8 @@ const RichTextPopup = ({ annotation, editor }) => {
       index = newSelection.index;
       length = newSelection.length;
     }
-    const currentFormat = editorRef.current.getFormat(index, length);
 
+    const currentFormat = editorRef.current.getFormat(index, length);
     applyFormat(format, !currentFormat[format]);
   };
 
@@ -225,12 +230,23 @@ const RichTextPopup = ({ annotation, editor }) => {
   };
 
   const applyFormat = (formatKey, value) => {
-    editorRef.current?.format(formatKey, value);
+    if (formatKey === 'size') {
+      editorRef.current?.format('applyCustomFontSize', value);
+    } else {
+      editorRef.current?.format(formatKey, value);
+    }
 
     if (formatKey === 'color') {
       value = new window.Core.Annotations.Color(value);
     }
 
+    if (core.isFullPDFEnabled() && formatKey === 'font') {
+      const updated = {
+        ...format,
+        'original-font-family': value
+      };
+      return setFormat(updated);
+    }
     // format the entire editor doesn't trigger the editorTextChanged event, so we set the format state here
     setFormat({
       ...format,
@@ -267,18 +283,6 @@ const RichTextPopup = ({ annotation, editor }) => {
   const openTextStyle = () => toggleMenuItem(DataElements.STYLE_POPUP_TEXT_STYLE_CONTAINER);
   const openColors = () => toggleMenuItem(DataElements.STYLE_POPUP_COLORS_CONTAINER);
 
-  const adjustFreeTextBoundingBox = (annotation) => {
-    const { FreeTextAnnotation } = window.Core.Annotations;
-    if (annotation instanceof FreeTextAnnotation && annotation.getAutoSizeType() !== FreeTextAnnotation.AutoSizeTypes.NONE) {
-      const doc = core.getDocument();
-      const pageNumber = annotation['PageNumber'];
-      const pageInfo = doc.getPageInfo(pageNumber);
-      const pageMatrix = doc.getPageMatrix(pageNumber);
-      const pageRotation = doc.getPageRotation(pageNumber);
-      annotation.fitText(pageInfo, pageMatrix, pageRotation);
-    }
-  };
-
   const onPropertyChange = (property, value) => {
     const { index, length } = editorRef.current.getSelection();
     const annotation = annotationRef.current;
@@ -294,14 +298,25 @@ const RichTextPopup = ({ annotation, editor }) => {
     }, 0);
   };
 
-  const onRichTextStyleChange = (property) => {
+  const onRichTextStyleChange = (property, value) => {
     const propertyTranslation = {
       'font-weight': 'bold',
       'font-style': 'italic',
       'underline': 'underline',
       'line-through': 'strike',
+      'font-family': 'font',
+      'font-size': 'size',
     };
-    handleTextFormatChange(propertyTranslation[property])();
+    if (property === 'font-family' || property === 'font-size') {
+      applyFormat(propertyTranslation[property], value);
+      const annotation = annotationRef.current;
+      if (annotation.isAutoSized()) {
+        const editBoxManager = core.getAnnotationManager().getEditBoxManager();
+        editBoxManager.resizeAnnotation(annotation);
+      }
+    } else {
+      handleTextFormatChange(propertyTranslation[property])();
+    }
   };
 
 
@@ -309,6 +324,8 @@ const RichTextPopup = ({ annotation, editor }) => {
   propertiesRef.current.italic = format.italic;
   propertiesRef.current.underline = format.underline;
   propertiesRef.current.strikeout = format.strike;
+  propertiesRef.current.quillFont = format['original-font-family'] || format.font || propertiesRef.current.Font;
+  propertiesRef.current.quillFontSize = format.originalSize || propertiesRef.current.FontSize;
 
   // TODO for now don't show it in mobile
   return isDisabled || (isMobile() && !isInDesktopOnlyMode) ? null : (
@@ -397,6 +414,7 @@ const RichTextPopup = ({ annotation, editor }) => {
                     isFreeText={true}
                     onFreeTextSizeToggle={() => handleFreeTextAutoSizeToggle(annotation, setAutoSizeFont, isAutoSizeFont)}
                     isFreeTextAutoSize={isAutoSizeFont}
+                    isRichTextEditMode={true}
                   />
                 </div>
               )}

@@ -2,6 +2,7 @@ import React from 'react';
 import { createStore } from 'redux';
 import { Provider } from 'react-redux';
 import ZoomOverlay from './ZoomOverlay';
+import { BASIC_PALETTE } from 'constants/commonColors';
 
 export default {
   title: 'Components/ZoomOverlay',
@@ -12,7 +13,7 @@ const initialState = {
   viewer: {
     disabledElements: {},
     openElements: ['zoomOverlay'],
-    colorMap: [{ colorMapKey: '#F1A099' }],
+    colorMap: [{ colorMapKey: BASIC_PALETTE[0] }],
     toolButtonObjects: { MarqueeZoomTool: { dataElement: 'marqueeToolButton', showColor: 'never' } },
     customElementOverrides: [{ marqueeToolButton: { disabled: true } }]
   }

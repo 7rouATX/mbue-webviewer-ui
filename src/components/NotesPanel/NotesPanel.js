@@ -12,11 +12,12 @@ import ListSeparator from 'components/ListSeparator';
 import MultiSelectControls from 'components/NotesPanel/MultiSelectControls';
 import CustomElement from 'components/CustomElement';
 import NotesPanelHeader from 'components/NotesPanelHeader';
-
-import DataElements from 'constants/dataElement';
+import Choice from 'components/Choice';
 
 import core from 'core';
+import DataElements from 'constants/dataElement';
 import { getSortStrategies } from 'constants/sortStrategies';
+import { OFFICE_EDITOR_EDIT_MODE } from 'constants/officeEditor';
 import actions from 'actions';
 import selectors from 'selectors';
 import { isMobileSize } from 'helpers/getDeviceSize';
@@ -41,64 +42,43 @@ const NotesPanel = ({
   isCustomPanel,
   isCustomPanelOpen,
   isLeftSide,
+  parentDataElement,
 }) => {
-  const [
-    sortStrategy,
-    isOpen,
-    isDisabled,
-    pageLabels,
-    customNoteFilter,
-    currentNotesPanelWidth,
-    notesInLeftPanel,
-    isDocumentReadOnly,
-    showAnnotationNumbering,
-    enableNotesPanelVirtualizedList,
-    isInDesktopOnlyMode,
-    customEmptyPanel,
-    isNotesPanelMultiSelectEnabled,
-    activeDocumentViewerKey,
-  ] = useSelector(
-    (state) => [
-      selectors.getSortStrategy(state),
-      selectors.isElementOpen(state, DataElements.NOTES_PANEL),
-      selectors.isElementDisabled(state, DataElements.NOTES_PANEL),
-      selectors.getPageLabels(state),
-      selectors.getCustomNoteFilter(state),
-      selectors.getNotesPanelWidth(state),
-      selectors.getNotesInLeftPanel(state),
-      selectors.isDocumentReadOnly(state),
-      selectors.isAnnotationNumberingEnabled(state),
-      selectors.getEnableNotesPanelVirtualizedList(state),
-      selectors.isInDesktopOnlyMode(state),
-      selectors.getNotesPanelCustomEmptyPanel(state),
-      selectors.getIsNotesPanelMultiSelectEnabled(state),
-      selectors.getActiveDocumentViewerKey(state),
-    ],
-    shallowEqual,
-  );
-  const currentWidth = currentLeftPanelWidth || currentNotesPanelWidth;
+
+  const sortStrategy = useSelector(selectors.getSortStrategy);
+  const isOpen = useSelector((state) => selectors.isElementOpen(state, DataElements.NOTES_PANEL));
+  const isDisabled = useSelector((state) => selectors.isElementDisabled(state, DataElements.NOTES_PANEL));
+  const pageLabels = useSelector(selectors.getPageLabels, shallowEqual);
+  const customNoteFilter = useSelector(selectors.getCustomNoteFilter, shallowEqual);
+  const currentNotesPanelWidth = useSelector((state) => parentDataElement ? selectors.getPanelWidth(state, parentDataElement) : selectors.getNotesPanelWidth(state), shallowEqual);
+  const notesInLeftPanel = useSelector(selectors.getNotesInLeftPanel);
+  const isDocumentReadOnly = useSelector(selectors.isDocumentReadOnly);
+  const showAnnotationNumbering = useSelector(selectors.isAnnotationNumberingEnabled);
+  const enableNotesPanelVirtualizedList = useSelector(selectors.getEnableNotesPanelVirtualizedList);
+  const isInDesktopOnlyMode = useSelector(selectors.isInDesktopOnlyMode);
+  const customEmptyPanel = useSelector(selectors.getNotesPanelCustomEmptyPanel, shallowEqual);
+  const isNotesPanelMultiSelectEnabled = useSelector(selectors.getIsNotesPanelMultiSelectEnabled);
+  const activeDocumentViewerKey = useSelector(selectors.getActiveDocumentViewerKey);
+  const isOfficeEditorMode = useSelector(selectors.getIsOfficeEditorMode);
 
   const dispatch = useDispatch();
+  const [t] = useTranslation();
 
+  const currentWidth = currentLeftPanelWidth || currentNotesPanelWidth;
   const isMobile = isMobileSize();
-
 
   const [multiSelectedAnnotations, setMultiSelectedAnnotations] = useState([]);
   const [showMultiReply, setShowMultiReply] = useState(false);
   const [showMultiState, setShowMultiState] = useState(false);
   const [showMultiStyle, setShowMultiStyle] = useState(false);
-
   const [curAnnotId, setCurAnnotId] = useState(undefined);
 
-
-  const [t] = useTranslation();
   const listRef = useRef();
   // a ref that is used to keep track of the current scroll position
   // when the number of notesToRender goes over/below the threshold, we will unmount the current list and mount the other one
   // this will result in losing the scroll position and we will use this ref to recover
   const scrollTopRef = useRef(0);
   const VIRTUALIZATION_THRESHOLD = enableNotesPanelVirtualizedList ? (isIE ? 25 : 100) : Infinity;
-
 
   useEffect(() => {
     const onAnnotationNumberingUpdated = (isEnabled) => {
@@ -353,14 +333,16 @@ const NotesPanel = ({
       <div>
         <Icon className="empty-icon" glyph="illustration - empty state - outlines" />
       </div>
-      <div className="msg">{t('message.noResults')}</div>
+      <p aria-live="assertive" className="msg no-margin">{t('message.noResults')}</p>
     </div>
   );
 
-  const NoAnnotationsGlyph =
-    customEmptyPanel && customEmptyPanel.icon ? customEmptyPanel.icon : 'illustration - empty state - outlines';
-  const NoAnnotationsMessage =
-    customEmptyPanel && customEmptyPanel.message ? customEmptyPanel.message : t('message.noAnnotations');
+  const NoAnnotationsGlyph = customEmptyPanel?.icon ?
+    customEmptyPanel.icon :
+    (isOfficeEditorMode ? 'ic-edit-page' : 'illustration - empty state - outlines');
+  const NoAnnotationsMessage = customEmptyPanel?.message ?
+    customEmptyPanel.message :
+    (isOfficeEditorMode ? t('message.noRevisions') : t('message.noAnnotations'));
   const NoAnnotationsReadOnlyMessage =
     customEmptyPanel && customEmptyPanel.readOnlyMessage
       ? customEmptyPanel.readOnlyMessage
@@ -434,7 +416,7 @@ const NotesPanel = ({
             </div>
           </div>
         )}
-        <React.Fragment>
+        <>
           <NotesPanelHeader
             notes={notesToRender}
             disableFilterAnnotation={notes.length === 0}
@@ -474,7 +456,17 @@ const NotesPanel = ({
           be overlayed with position absolute and extend into the right panel while
           still being able to not have any notes cut off */}
           {isMultiSelectMode ? (showMultiReply ? MultiReplyPlaceHolder : MultiSelectPlaceHolder) : null}
-        </React.Fragment>
+          {isOfficeEditorMode && !isMultiSelectMode && (notesToRender.length > 0) && (
+            <div className="preview-all-changes">
+              <div className="divider" />
+              <Choice
+                isSwitch
+                label={t('officeEditor.previewAllChanges')}
+                onChange={(e) => core.getOfficeEditor().setEditMode(e.target.checked ? OFFICE_EDITOR_EDIT_MODE.PREVIEW : OFFICE_EDITOR_EDIT_MODE.REVIEWING)}
+              />
+            </div>
+          )}
+        </>
       </div>
       {isMultiSelectMode && (
         <MultiSelectControls

@@ -16,6 +16,9 @@ import {
 export default {
   title: 'ModularComponents/FloatingHeader/LeftHeader',
   component: LeftHeader,
+  parameters: {
+    customizableUI: true,
+  },
 };
 
 const MockDocumentContainer = () => {

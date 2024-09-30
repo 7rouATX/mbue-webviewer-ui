@@ -6,13 +6,16 @@ import { disableElements, enableElements, setActiveFlyout } from 'actions/intern
 import defaultTool from 'constants/defaultTool';
 import { PRIORITY_TWO } from 'constants/actionPriority';
 import Events from 'constants/events';
-import { getGenericPanels } from 'selectors/exposedSelectors';
+import { getGenericPanels, getGroupedItemsWithSelectedTool, getOpenGenericPanel } from 'selectors/exposedSelectors';
 import DataElements from 'constants/dataElement';
 import { ITEM_TYPE } from 'constants/customizationVariables';
 import pick from 'lodash/pick';
 import { v4 as uuidv4 } from 'uuid';
 import selectors from 'selectors';
 import checkFeaturesToEnable from 'helpers/checkFeaturesToEnable';
+import { getNestedGroupedItems, getBasicItemsFromGroupedItems, getParentGroupedItems } from 'helpers/modularUIHelpers';
+import { isMobile } from 'helpers/device';
+import { isOfficeEditorMode } from 'src/helpers/officeEditor';
 
 export const setScaleOverlayPosition = (position) => ({
   type: 'SET_SCALE_OVERLAY_POSITION',
@@ -180,12 +183,12 @@ export const allButtonsInGroupDisabled = (state, toolGroup) => {
   return dataElements.every((dataElement) => isElementDisabled(state, dataElement));
 };
 
-const getFirstToolForGroupedItems = (state, group) => {
+export const getFirstToolForGroupedItems = (state, group) => {
   const modularComponents = state.viewer.modularComponents;
-  const items = modularComponents[group].items;
+  const allItems = getBasicItemsFromGroupedItems(state, group);
   let firstTool = '';
 
-  items.find((item) => {
+  allItems?.find((item) => {
     const { type, toolName, dataElement } = modularComponents[item];
     if (type === ITEM_TYPE.TOOL_BUTTON && toolName && !isElementDisabled(state, dataElement)) {
       firstTool = toolName;
@@ -196,29 +199,62 @@ const getFirstToolForGroupedItems = (state, group) => {
   return firstTool;
 };
 
-export const setActiveGroupedItems = (groupedItems) => (dispatch, getState) => {
-  const state = getState();
+export const setLastPickedToolAndGroup = (toolAndGroup) => ({
+  type: 'SET_LAST_PICKED_TOOL_AND_GROUP',
+  payload: { tool: toolAndGroup.tool, group: toolAndGroup.group },
+});
 
-  // Check and set the last picked tool for grouped items
-  const isLastPickedToolSet = groupedItems.some((groupedItem) => state.viewer.lastPickedToolForGroupedItems?.[groupedItem]);
-  if (!isLastPickedToolSet) {
+export const getAllAssociatedGroupedItems = (state, groupedItems) => {
+  const arrayOfGroupedItems = Array.isArray(groupedItems) ? groupedItems : [groupedItems];
+  const parentGroupedItems = getParentGroupedItems(state, groupedItems);
+  const nestedGroupedItems = getNestedGroupedItems(state, groupedItems);
+  const allAssociatedGroupedItems = Array.from(new Set([...arrayOfGroupedItems, ...parentGroupedItems, ...nestedGroupedItems]));
+
+  return allAssociatedGroupedItems;
+};
+
+export const setActiveGroupedItems = (groupedItems) => (dispatch, getState) => {
+  if (!groupedItems.length) {
+    dispatch(setGroupedItems([]));
+    return;
+  }
+
+  const state = getState();
+  const allAssociatedGroupedItems = getAllAssociatedGroupedItems(state, groupedItems);
+
+  const groupedItemsHasLastPickedTool = groupedItems.find((groupedItem) => state.viewer.lastPickedToolForGroupedItems?.[groupedItem]);
+  if (!groupedItemsHasLastPickedTool) {
     groupedItems.some((groupedItem) => {
       const firstTool = getFirstToolForGroupedItems(state, groupedItem);
       if (firstTool) {
-        dispatch(setLastPickedToolForGroupedItems(firstTool, groupedItem));
+        dispatch(setLastPickedToolForGroupedItems(groupedItem, firstTool));
+        dispatch(setLastPickedToolAndGroup({
+          tool: firstTool,
+          group: allAssociatedGroupedItems
+        }));
         return true;
       }
       return false;
     });
   }
-
-  dispatch(setGroupedItems(groupedItems));
+  dispatch(setGroupedItems(allAssociatedGroupedItems));
 };
 
-const setLastPickedToolForGroupedItems = (toolName, groupedItem) => ({
-  type: 'SET_LAST_PICKED_TOOL_FOR_GROUPED_ITEMS',
-  payload: { toolName, groupedItem },
-});
+export const setLastPickedToolForGroupedItems = (groupedItem, toolName) => (dispatch, getState) => {
+  const state = getState();
+  const groupedItemsWithTool = getGroupedItemsWithSelectedTool(state, toolName);
+  const activeGroupedItems = selectors.getActiveGroupedItems(state);
+  const activeGroupedItemsContainsTool = activeGroupedItems.filter((item) => groupedItemsWithTool.includes(item));
+
+  const arrayOfGroupedItems = Array.isArray(groupedItem) ? groupedItem : [groupedItem];
+  const groupsToSetLastPickedTool = Array.from(new Set(activeGroupedItemsContainsTool.concat(arrayOfGroupedItems)));
+  for (const group of groupsToSetLastPickedTool) {
+    dispatch({
+      type: 'SET_LAST_PICKED_TOOL_FOR_GROUPED_ITEMS',
+      payload: { toolName, groupedItem: group },
+    });
+  }
+};
 
 const setGroupedItems = (groupedItems) => ({
   type: 'SET_ACTIVE_GROUPED_ITEMS',
@@ -270,13 +306,18 @@ export const setToolbarGroup = (toolbarGroup, pickTool = true, toolGroup = '') =
     });
     core.setToolMode(defaultTool);
   } else {
-    dispatch(openElements(['toolsHeader']));
+    if (!isOfficeEditorMode()) {
+      dispatch(openElements(['toolsHeader']));
+    }
     const state = getState();
     const lastPickedToolGroup =
       toolGroup || state.viewer.lastPickedToolGroup[toolbarGroup] || getFirstToolGroupForToolbarGroup(state, toolbarGroup);
     const lastPickedToolName =
       state.viewer.lastPickedToolForGroup[lastPickedToolGroup] || getFirstToolNameForGroup(state, lastPickedToolGroup);
     if (pickTool) {
+      if (toolbarGroup === DataElements.EDIT_TOOLBAR_GROUP || toolbarGroup === DataElements.EDIT_TEXT_TOOLBAR_GROUP) {
+        dispatch(closeElement(DataElements.STYLE_PANEL));
+      }
       dispatch({
         type: 'SET_ACTIVE_TOOL_GROUP',
         payload: { toolGroup: lastPickedToolGroup, toolbarGroup },
@@ -304,29 +345,46 @@ export const setToolbarGroup = (toolbarGroup, pickTool = true, toolGroup = '') =
   fireEvent(Events.TOOLBAR_GROUP_CHANGED, toolbarGroup);
 };
 
-export const setActiveGroupedItemWithCreateSignatureTool = () => (dispatch, getState) => {
+export const setActiveGroupedItemWithTool = (toolName) => (dispatch, getState) => {
   const state = getState();
-  const groupedItemsWithCreateSignatureTool = selectors.getGroupedItemsWithCreateSignatureTool(state);
+  const groupedItemsWithTool = selectors.getGroupedItemsWithSelectedTool(state, toolName);
   const activeGroupedItems = selectors.getActiveGroupedItems(state);
-  const activeGroupedItemsHasCreateSignatureTool = activeGroupedItems.some((item) => groupedItemsWithCreateSignatureTool.includes(item));
+  const activeGroupedItemsContainsTool = activeGroupedItems.filter((item) => groupedItemsWithTool.includes(item));
 
-  // If no active grouped items have the create signature tool, we set the first one as active
-  if (!activeGroupedItemsHasCreateSignatureTool && groupedItemsWithCreateSignatureTool.length > 0) {
-    const firstGroupedItem = groupedItemsWithCreateSignatureTool[0];
-    dispatch(setLastPickedToolForGroupedItems('AnnotationCreateSignature', firstGroupedItem));
-    dispatch(setActiveGroupedItems([firstGroupedItem]));
+  // If no active grouped items have the selected tool, we set the first one as active
+  if (!activeGroupedItemsContainsTool.length && groupedItemsWithTool.length > 0) {
+    let firstGroupedItem = '';
+    let associatedRibbonItem = '';
+    for (const groupedItems of groupedItemsWithTool) {
+      firstGroupedItem = groupedItems;
+      associatedRibbonItem = selectors.getRibbonItemAssociatedWithGroupedItem(state, groupedItems);
+      if (associatedRibbonItem) {
+        break;
+      }
+    }
+    // We just set the active custom ribbon if there is an associated ribbon item.
+    if (associatedRibbonItem) {
+      dispatch(setActiveCustomRibbon(associatedRibbonItem));
+    }
+    const parentGroupedItems = getParentGroupedItems(state, firstGroupedItem);
+    const nestedGroupedItems = getNestedGroupedItems(state, parentGroupedItems);
+    const allAssociatedGroupedItems = Array.from(new Set([firstGroupedItem, ...parentGroupedItems, ...nestedGroupedItems]));
 
-    const associatedRibbonItem = selectors.getRibbonItemAssociatedWithGroupedItem(state, firstGroupedItem);
-    dispatch(setActiveCustomRibbon(associatedRibbonItem));
-  } else if (activeGroupedItemsHasCreateSignatureTool) {
-    // If the active grouped items have the create signature tool, we set the signature create tool for the first one
-    const firstGroupedItem = activeGroupedItems[0];
-    dispatch(setLastPickedToolForGroupedItems('AnnotationCreateSignature', firstGroupedItem));
+    dispatch(setActiveGroupedItems(allAssociatedGroupedItems));
+  } else if (activeGroupedItemsContainsTool.length) {
+    // For all grouped items that contain the selected tool, we set the last picked tool
+    for (const groupedItem of activeGroupedItemsContainsTool) {
+      dispatch(setLastPickedToolForGroupedItems(groupedItem, toolName));
+    }
   }
 };
 
 export const setSelectedStampIndex = (index) => ({
   type: 'SET_SELECTED_STAMP_INDEX',
+  payload: { index },
+});
+export const setLastSelectedStampIndex = (index) => ({
+  type: 'SET_LAST_SELECTED_STAMP_INDEX',
   payload: { index },
 });
 export const setOutlineControlVisibility = (outlineControlVisibility) => ({
@@ -442,13 +500,12 @@ const updateHeaderProperty = (dataElement, property, value) => ({
 });
 
 // We may want to expose an API to update the props of any modular component
-// That is why the action refers to modular components and not just grouped items
-export const setGroupedItemsProperty = (property, value, groupedItemsDataElement) => ({
-  type: 'SET_MODULAR_COMPONENTS_PROPERTY',
+export const setModularComponentProperty = (property, value, dataElement) => ({
+  type: 'SET_MODULAR_COMPONENT_PROPERTY',
   payload: {
     property,
     value,
-    groupedItemsDataElement,
+    dataElement,
   }
 });
 
@@ -502,6 +559,14 @@ export const openElement = (dataElement) => (dispatch, getState) => {
     const genericPanelsInSameLocation = state.viewer.genericPanels.filter((item) => item.location === genericPanel?.location && item.dataElement !== genericPanel?.dataElement);
     genericPanelsInSameLocation.forEach((item) => keys.push(item.dataElement));
     dispatch(closeElements(keys));
+  }
+
+  // In the mobile UI, we can have only one panel open at a time
+  if (genericPanel && isMobile()) {
+    const openGenericPanel = getOpenGenericPanel(state);
+    if (openGenericPanel) {
+      dispatch(closeElement(openGenericPanel));
+    }
   }
 
   if (isDataElementLeftPanel(dataElement, state) && dataElement !== DataElements.NOTES_PANEL) {
@@ -634,15 +699,15 @@ const itemKeysToStore = [
 
 //* Recursively normalize the items in a header
 const normalizeItems = (items, componentsMap, existingComponentsMap) => {
-  return items.map((item) => {
+  const result = [];
+  for (let i = 0, len = items.length; i < len; i++) {
+    const item = items[i];
     const normalizedItem = pick(item, itemKeysToStore);
+    const dataElementKey = normalizedItem.dataElement;
 
-    // Generate a unique dataElement if there's a collision
-    let dataElementKey = normalizedItem.dataElement;
-    while (existingComponentsMap[dataElementKey]) {
-      const newKey = `${normalizedItem.dataElement}-${uuidv4()}`;
-      console.warn(`Modular component with dataElement ${dataElementKey} already exists. Appending unique ID to prevent collisions: ${newKey} `);
-      dataElementKey = newKey;
+    // if the dataElementKey already exists in the header items, we will just continue
+    if (result.indexOf(dataElementKey) > -1) {
+      continue;
     }
 
     normalizedItem.dataElement = dataElementKey;
@@ -653,16 +718,24 @@ const normalizeItems = (items, componentsMap, existingComponentsMap) => {
       normalizedItem.items = nestedItemsDataElements;
     }
 
-    // Update the componentsMap with the uniquely identified normalized item
-    componentsMap[dataElementKey] = normalizedItem;
-    return dataElementKey;
-  });
+    let newNormalizedItem = normalizedItem;
+    if (existingComponentsMap[dataElementKey]) {
+      console.warn(`Modular component with dataElement ${dataElementKey} already exists. Existing component's properties have been updated.`);
+      const comp = existingComponentsMap[dataElementKey];
+      newNormalizedItem = { ...comp, ...normalizedItem };
+    }
+    componentsMap[dataElementKey] = newNormalizedItem;
+
+    result.push(dataElementKey);
+  }
+  return result;
 };
 
 const prepareModularHeaders = (headersList, existingComponentsMap = {}) => {
   const headersMap = {};
   const componentsMap = {};
 
+  headersList = Array.isArray(headersList) ? headersList : [headersList];
   headersList.forEach((header) => {
     if (headersMap[header.dataElement]) {
       const newKey = `${header.dataElement}-${uuidv4()}`;
@@ -711,6 +784,30 @@ export const setModularHeaderItems = (headerDataElement, items) => (dispatch, ge
   });
 };
 
+export const setModularHeadersAndComponents = (componentsMap, headersMap) => (dispatch) => {
+  dispatch({
+    type: 'SET_MODULAR_HEADERS_AND_COMPONENTS',
+    payload: { headersMap, componentsMap }
+  });
+};
+
+export const setModularComponentFunctions = (functionMap) => (dispatch) => {
+  dispatch({
+    type: 'SET_MODULAR_COMPONENT_FUNCTIONS',
+    payload: { functionMap }
+  });
+};
+
+export const setFlyouts = (flyouts) => (dispatch) => {
+  dispatch({
+    type: 'SET_FLYOUTS',
+    payload: { flyouts }
+  });
+};
+
+export const resetModularUIState = () => ({
+  type: 'RESET_MODULAR_UI_STATE',
+});
 export const setRightHeaderWidth = (width) => ({
   type: 'SET_RIGHT_HEADER_WIDTH',
   payload: width
@@ -797,6 +894,11 @@ export const setGenericPanels = (genericPanels) => ({
   payload: { genericPanels },
 });
 
+export const setMobilePanelSize = (panelSize) => ({
+  type: 'SET_MOBILE_PANEL_SIZE',
+  payload: { panelSize },
+});
+
 export const setPageLabels = (pageLabels) => (dispatch) => {
   if (pageLabels.length !== core.getTotalPages()) {
     console.warn('Number of page labels do not match with the total pages.');
@@ -827,6 +929,10 @@ export const showWarningMessage = (options) => (dispatch) => {
   dispatch({ type: 'SET_WARNING_MESSAGE', payload: options });
   dispatch(openElement('warningModal'));
 };
+export const enableDeleteTabWarning = () => ({
+  type: 'ENABLE_DELETE_TAB_WARNING',
+  payload: { showDeleteTabWarning: true },
+});
 export const disableDeleteTabWarning = () => ({
   type: 'DISABLE_DELETE_TAB_WARNING',
   payload: { showDeleteTabWarning: false },
@@ -863,6 +969,10 @@ export const setZoomList = (zoomList) => (dispatch) => {
 export const useEmbeddedPrint = (useEmbeddedPrint = true) => ({
   type: 'USE_EMBEDDED_PRINT',
   payload: { useEmbeddedPrint },
+});
+export const useClientSidePrint = (useClientSidePrint = true) => ({
+  type: 'USE_CLIENT_SIDE_PRINT',
+  payload: { useClientSidePrint },
 });
 export const setMaxSignaturesCount = (maxSignaturesCount) => ({
   type: 'SET_MAX_SIGNATURES_COUNT',
@@ -972,7 +1082,10 @@ export const setWatermarkModalOptions = (watermarkModalOptions) => ({
   type: 'SET_WATERMARK_MODAL_OPTIONS',
   payload: { watermarkModalOptions },
 });
-
+export const setEmbeddedPopupMenuStyle = (customStyle) => ({
+  type: 'SET_EMBEDDED_JS_POPUP_MENU_STYLE',
+  payload: { embeddedJSPopupStyle: customStyle },
+});
 export const replaceRedactionSearchPattern = (searchPattern, regex) => ({
   type: 'REPLACE_REDACTION_SEARCH_PATTERN',
   payload: { searchPattern, regex },

@@ -12,11 +12,18 @@ import './WatermarkModal.scss';
 import ModalWrapper from '../../ModalWrapper';
 
 import DataElementWrapper from 'src/components/DataElementWrapper';
+import Dropdown from 'src/components/Dropdown';
+
+import { isMobile } from 'helpers/device';
 
 const DESIRED_WIDTH = 300;
 const DESIRED_HEIGHT = 300;
 
 const DEFAULT_FONT_SIZE = 48;
+
+const DROPDOWN_WIDTH = 314;
+const DROPDOWN_MOBILE_WIDTH = 160;
+const DROPDOWN_WIDTH_LONG = 328;
 
 const WATERMARK_LOCATIONS = {
   CENTER: 'center',
@@ -68,9 +75,11 @@ class WatermarkModal extends React.PureComponent {
   static propTypes = {
     isVisible: PropTypes.bool,
     pageIndexToView: PropTypes.number,
+    watermarkLocations: PropTypes.object,
     modalClosed: PropTypes.func,
     formSubmitted: PropTypes.func,
     t: PropTypes.func.isRequired,
+    isCustomizableUI: PropTypes.bool,
   };
 
   constructor(props) {
@@ -127,7 +136,7 @@ class WatermarkModal extends React.PureComponent {
 
   addWatermarks = () => {
     const watermarkOptions = this.createWatermarks();
-
+    const { t } = this.props;
     core.setWatermark(watermarkOptions);
 
     const pageHeight = core.getPageHeight(this.props.pageIndexToView + 1);
@@ -137,17 +146,21 @@ class WatermarkModal extends React.PureComponent {
     const desiredZoomForHeight = DESIRED_HEIGHT / pageHeight;
 
     const desiredZoom = Math.min(desiredZoomForHeight, desiredZoomForWidth);
+    const pageNumber = this.props.pageIndexToView + 1;
 
     core.getDocument().loadCanvas({
-      pageNumber: this.props.pageIndexToView + 1,
+      pageNumber: pageNumber,
       zoom: desiredZoom,
       drawComplete: (canvas) => {
         const nodes = this.canvasContainerRef.current.childNodes;
         if (nodes && nodes.length > 0) {
           this.canvasContainerRef.current.removeChild(nodes[0]);
         }
-        canvas.style.border = '1px solid black';
+        canvas.style.border = this.canvasContainerRef.current.style.border;
         canvas.style.height = this.canvasContainerRef.current.style.height;
+        canvas.style.backgroundColor = this.canvasContainerRef.current.style.backgroundColor;
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', `${t('action.page')} ${pageNumber}`);
         this.canvasContainerRef.current.appendChild(canvas);
       },
     });
@@ -223,7 +236,7 @@ class WatermarkModal extends React.PureComponent {
 
   resetForm = (event) => {
     event.preventDefault();
-    const locationSettings = this.initializeLocationSettings();
+    const locationSettings = this.resetLocationSettings();
     this.setState(
       {
         locationSettings,
@@ -279,7 +292,7 @@ class WatermarkModal extends React.PureComponent {
   };
 
   // eslint-disable-next-line class-methods-use-this
-  initializeLocationSettings = () => {
+  resetLocationSettings = () => {
     const locationSettings = {};
     Object.keys(WATERMARK_LOCATIONS).forEach((key) => {
       // ignore location as it is redundant as we already have location key
@@ -290,6 +303,55 @@ class WatermarkModal extends React.PureComponent {
       };
       locationSettings[key] = temp;
     });
+
+    return locationSettings;
+  };
+
+  // eslint-disable-next-line class-methods-use-this
+  initializeLocationSettings = () => {
+    const locationSettings = this.resetLocationSettings();
+
+    if (this.props.watermarkLocations) {
+      Object.keys(WATERMARK_LOCATIONS).forEach((key) => {
+        const watermarkStrVal = WATERMARK_LOCATIONS[key];
+        const tempWatermarkProps = this.props.watermarkLocations[WATERMARK_API_LOCATIONS[watermarkStrVal]] ?? false;
+        if (!tempWatermarkProps) {
+          return;
+        }
+
+        const temp = this.constructWatermarkOption(
+          tempWatermarkProps
+        );
+
+        locationSettings[key].text = temp.text;
+
+        const colorStr = tempWatermarkProps.color;
+        const colorArray = colorStr.slice(5).replace(')', '').split(',');
+        const color = new window.Core.Annotations.Color(
+          colorArray[0],
+          colorArray[1],
+          colorArray[2],
+          colorArray[3]
+        );
+
+        locationSettings[key].color = color;
+        locationSettings[key].opacity = temp.opacity;
+        locationSettings[key].fontSize = temp.fontSize;
+
+        if (tempWatermarkProps.fontStyles) {
+          locationSettings[key].isBolded = tempWatermarkProps['fontStyles'].includes('BOLD');
+          locationSettings[key].isItalic = tempWatermarkProps['fontStyles'].includes('ITALIC');
+          locationSettings[key].isUnderlined = tempWatermarkProps['fontStyles'].includes('UNDERLINE');
+        }
+
+        const fontFamily = tempWatermarkProps.fontFamily ?? false;
+
+        if (!fontFamily || fontFamily.trim().length === 0) {
+          locationSettings[key] = DEFAULT_VALS.font;
+        }
+      });
+    }
+
     return locationSettings;
   };
 
@@ -341,12 +403,13 @@ class WatermarkModal extends React.PureComponent {
       return null;
     }
 
-    const { t } = this.props;
+    const { t, isCustomizableUI } = this.props;
 
     const currLocation = this.getCurrentSelectedLocation();
     const formInfo = this.state.locationSettings[currLocation];
     const hexColor = formInfo[FORM_FIELD_KEYS.color].toHexString();
-
+    const dropdownHalfWidth = isMobile()? DROPDOWN_MOBILE_WIDTH : DROPDOWN_WIDTH;
+    const dropdownFullWidth = isMobile()? DROPDOWN_WIDTH_LONG : DROPDOWN_WIDTH;
     return (
       <DataElementWrapper
         className={'Modal Watermark'}
@@ -371,17 +434,16 @@ class WatermarkModal extends React.PureComponent {
             <div className="watermark-settings">
               <form id="form" onSubmit={(e) => e.preventDefault()}>
                 <div className="form-field">
-                  <label htmlFor="location">{t('option.watermark.location')}</label>
-                  <select
+                  <label className="section-label print-quality-section-label" htmlFor="location">{t('option.watermark.location')}</label>
+                  <Dropdown
                     id="location"
-                    onChange={(event) => {
-                      this.onLocationChanged(event.target.value);
-                    }}
-                  >
-                    {Object.keys(WATERMARK_LOCATIONS).map((key) => (
-                      <option key={key} value={key}>{t(`option.watermark.locations.${WATERMARK_LOCATIONS[key]}`)}</option>
-                    ))}
-                  </select>
+                    dataElement="watermarkLocation"
+                    items={Object.keys(WATERMARK_LOCATIONS)}
+                    getTranslationLabel={(key) => t(`option.watermark.locations.${WATERMARK_LOCATIONS[key]}`)}
+                    currentSelectionKey={currLocation}
+                    onClickItem={this.onLocationChanged}
+                    width={dropdownFullWidth}
+                  />
                   <div className="separator divider"></div>
                 </div>
 
@@ -399,47 +461,56 @@ class WatermarkModal extends React.PureComponent {
                     type="text"
                   />
                 </div>
-                <div className="form-field">
-                  <label htmlFor="fonts">{t('option.watermark.font')}</label>
-                  <select
-                    id="fonts"
-                    value={formInfo[FORM_FIELD_KEYS.font]}
-                    onChange={(event) => this.handleInputChange(
-                      FORM_FIELD_KEYS.font,
-                      event.target.value,
-                    )
-                    }
-                  >
-                    {FONTS.map((font) => (
-                      <option key={font}>{font}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="form-field">
-                  <label htmlFor="fontSize">{t('option.watermark.size')}</label>
-                  <FontSizeDropdown
-                    fontSize={formInfo[FORM_FIELD_KEYS.fontSize]}
-                    key="fontSize"
-                    fontUnit="pt"
-                    onFontSizeChange={(val) => this.handleInputChange(FORM_FIELD_KEYS.fontSize, Number.parseInt(val))}
-                    maxFontSize={512}
-                  />
+                <div className="font-form-fields">
+                  <div className="form-font-type">
+                    <label htmlFor="fonts">{t('option.watermark.font')}</label>
+                    <Dropdown
+                      id="fonts"
+                      dataElement="watermarkFont"
+                      items={FONTS}
+                      currentSelectionKey={formInfo[FORM_FIELD_KEYS.font]}
+                      onClickItem={(key) => this.handleInputChange(
+                        FORM_FIELD_KEYS.font,
+                        key
+                      )}
+                      width={dropdownHalfWidth}
+                    />
+                  </div>
+                  <div className="form-font-size">
+                    <label htmlFor="fontSize">{t('option.watermark.size')}</label>
+                    <FontSizeDropdown
+                      fontSize={formInfo[FORM_FIELD_KEYS.fontSize]}
+                      key="fontSize"
+                      fontUnit="pt"
+                      onFontSizeChange={(val) => this.handleInputChange(FORM_FIELD_KEYS.fontSize, Number.parseInt(val))}
+                      maxFontSize={1600}
+                      initialFontValue={1}
+                      initialMaxFontValue={512}
+                    />
+                  </div>
                 </div>
                 <div className="form-field opacity-slider" id="opacitySlider">
                   <Slider
-                    property={'opacity'} // arbitrary property name. this property isn't used in this file
-                    displayProperty={'opacity'} // arbitrary property name. this property isn't used in this file
+                    dataElement={'watermarkOpacitySlider'}
+                    property={'Opacity'}
+                    displayProperty={'opacity'}
+                    min={0}
+                    max={100}
+                    step={1}
+                    customCircleRadius={8}
+                    customLineStrokeWidth={4}
                     value={formInfo[FORM_FIELD_KEYS.opacity] / 100}
                     getDisplayValue={(opacity) => `${Math.round(opacity * 100)}%`}
                     getCirclePosition={this.getCirclePosn}
-                    convertRelativeCirclePositionToValue={(circlePosn) => circlePosn
-                    }
+                    convertRelativeCirclePositionToValue={(circlePosn) => circlePosn}
+                    withInputField={isCustomizableUI}
+                    inputFieldType={'number'}
                     onSliderChange={() => { }}
                     onStyleChange={(property, value) => this.handleInputChange(
                       FORM_FIELD_KEYS.opacity,
                       Math.round(value * 100),
-                    )
-                    }
+                    )}
+                    getLocalValue={(opacity) => parseInt(opacity) / 100}
                   />
                 </div>
                 <div className="form-field">
@@ -447,6 +518,7 @@ class WatermarkModal extends React.PureComponent {
                   <div className="style-container">
                     <Button
                       id="currentColorCell"
+                      // eslint-disable-next-line custom/no-hex-colors
                       className={`colorSelect ${hexColor === '#FFFFFF' ? 'white-color' : ''}`}
                       ariaLabel="colorSelectButton"
                       style={{

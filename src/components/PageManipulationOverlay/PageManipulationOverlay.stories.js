@@ -1,5 +1,6 @@
 import React from 'react';
 import PageManipulationOverlay from './PageManipulationOverlay';
+import '../FlyoutMenu/FlyoutMenu.scss';
 
 import { createStore } from 'redux';
 

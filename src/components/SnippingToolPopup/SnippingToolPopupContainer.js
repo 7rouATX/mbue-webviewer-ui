@@ -114,13 +114,12 @@ function SnippingToolPopupContainer() {
   const documentContainerElement = core.getScrollViewElement();
   const popupWidth = snippingPopupRef.current?.getBoundingClientRect().width || DEFAULT_POPUP_WIDTH;
   const popupHeight = snippingPopupRef.current?.getBoundingClientRect().height || DEFAULT_POPUP_HEIGHT;
-  const documentViewer = core.getDocumentViewer(1);
-  // eslint-disable-next-line no-undef
-  const xOffset = documentViewer.getViewerElement()?.getBoundingClientRect().right || 0;
+  const docContainer = getRootNode().querySelector('.DocumentContainer');
+  const xOffset = docContainer?.getBoundingClientRect().width || 0;
 
   const getSnippingPopupOffset = () => {
     const offset = {
-      x: xOffset + 35,
+      x: xOffset - popupWidth - 20,
       y: documentContainerElement?.offsetTop + 10,
     };
     if (snippingAnnotation && snippingPopupRef?.current) {

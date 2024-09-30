@@ -6,19 +6,14 @@ const devMiddleware = require('webpack-dev-middleware');
 const hotMiddleware = require('webpack-hot-middleware');
 const ip = require('ip');
 const open = require('open');
-const config = require('./webpack.config.dev');
+const config = require('./webpack.config-5.dev');
 
 const app = express();
 const compiler = webpack(config);
 
 app.use(
   devMiddleware(compiler, {
-    logLevel: 'warn',
     publicPath: config.output.publicPath,
-    watchOptions: {
-      aggregateTimeout: 300,
-      poll: true,
-    },
   }),
 );
 app.use(hotMiddleware(compiler));

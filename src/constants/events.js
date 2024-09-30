@@ -7,7 +7,7 @@
  * @property {string} FILE_DOWNLOADED {@link UI#event:fileDownloaded UI.Events.fileDownloaded}
  * @property {string} LOAD_ERROR {@link UI#event:loaderror UI.Events.loaderror}
  * @property {string} DRAG_OUTLINE {@link UI#event:dragOutline UI.Events.dragOutline}
- * @property {string} DROP_OUTLINE {@link UI#event:dragOutline UI.Events.dragOutline}
+ * @property {string} DROP_OUTLINE {@link UI#event:dropOutline UI.Events.dropOutline}
  * @property {string} PANEL_RESIZED {@link UI#event:panelResized UI.Events.panelResized}
  * @property {string} THEME_CHANGED {@link UI#event:themeChanged UI.Events.themeChanged}
  * @property {string} TOOLBAR_GROUP_CHANGED {@link UI#event:toolbarGroupChanged UI.Events.toolbarGroupChanged}
@@ -27,6 +27,7 @@
  * @property {string} MULTI_VIEWER_READY {@link UI#event:multiViewerReady  UI.Events.multiViewerReady }
  * @property {string} COMPARE_ANNOTATIONS_LOADED {@link UI#event:compareAnnotationsLoaded  UI.Events.compareAnnotationsLoaded }
  * @property {string} TAB_MANAGER_READY {@link UI#event:onTabManagerReady  UI.Events.onTabManagerReady }
+ * @property {string} TOOLTIP_OPENED {@link UI#event:tooltipOpened  UI.Events.tooltipOpened }
  * @example
   WebViewer(...).then(function(instance) {
     const UIEvents = instance.UI.Events;
@@ -64,6 +65,8 @@ export default {
   'MULTI_VIEWER_READY': 'multiViewerReady',
   'COMPARE_ANNOTATIONS_LOADED': 'compareAnnotationsLoaded',
   'TAB_MANAGER_READY': 'onTabManagerReady',
+  'MODULAR_UI_IMPORTED': 'modularUIImported',
+  'TOOLTIP_OPENED': 'tooltipOpened'
 };
 
 /**
@@ -114,7 +117,7 @@ export default {
 
 /**
 * Triggered when dropping Outline item.
-* @name UI#dragOutline
+* @name UI#dropOutline
 * @event
 */
 
@@ -279,3 +282,14 @@ export default {
 * @name UI#onTabManagerReady
 * @event
 */
+
+/** Triggered when a Modular UI JSON configuration is imported
+ * @name UI#modularUIImported
+ * @event
+ * @property {object} importedComponents The JSON object containing the imported components
+ */
+
+/** Triggered when a tooltip is opened
+ * @name UI#tooltipOpened
+ * @event
+ */

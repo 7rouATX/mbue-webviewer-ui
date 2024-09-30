@@ -63,6 +63,20 @@ const MoreOptionsContextMenuPopup = ({
 
   useOnClickOutside(containerRef, onClickOutside);
 
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onClosePopup();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onClosePopup]);
+
   return (
     <Portal position={position}>
       <DataElementWrapper

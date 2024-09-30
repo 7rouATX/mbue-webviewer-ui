@@ -1,3 +1,3 @@
-import RightHeader from './RightHeaderContainer';
+import RightHeaderContainer from './RightHeaderContainer';
 
-export default RightHeader;
+export default RightHeaderContainer;

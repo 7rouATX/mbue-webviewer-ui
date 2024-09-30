@@ -1,5 +1,7 @@
 const path = require('path');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
+const NodePolyfillPlugin = require('node-polyfill-webpack-plugin');
+
 // const BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 // const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
@@ -32,6 +34,7 @@ module.exports = {
         to: '../build/configorigin.txt',
       },
     ]),
+    new NodePolyfillPlugin(),
     // new MiniCssExtractPlugin({
     //   filename: 'style.css',
     //   chunkFilename: 'chunks/[name].chunk.css'
@@ -152,7 +155,7 @@ module.exports = {
         use: ['svg-inline-loader'],
       },
       {
-        test: /\.(woff(2)?|ttf)$/,
+        test: /\.woff(2)?$/,
         use: [
           {
             loader: 'file-loader',
@@ -165,7 +168,7 @@ module.exports = {
             },
           },
         ],
-      }
+      },
     ],
   },
   resolve: {

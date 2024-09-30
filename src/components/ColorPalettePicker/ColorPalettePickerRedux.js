@@ -4,6 +4,7 @@ import actions from 'actions';
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import ColorPalettePicker from './ColorPalettePicker';
+import { COMMON_COLORS } from 'constants/commonColors';
 
 function ColorPickerModalRedux(props) {
   const { property, onStyleChange, color, enableEdit, ...rest } = props;
@@ -17,7 +18,7 @@ function ColorPickerModalRedux(props) {
   const customColors = useSelector(selectors.getCustomColors);
 
   useEffect(() => {
-    if (activeCustomColor && color && (modifyColorMode || getHexColor(activeCustomColor) === getHexColor(color))) {
+    if (activeCustomColor && color && (modifyColorMode || getHexColor(activeCustomColor) !== getHexColor(color))) {
       handleColorChange(activeCustomColor);
     }
   }, [activeCustomColor, modifyColorMode]);
@@ -33,7 +34,7 @@ function ColorPickerModalRedux(props) {
     if (givenColor && givenColor.A) {
       return givenColor.toHexString().toLowerCase();
     }
-    return '#000000';
+    return COMMON_COLORS['black'];
   };
 
   const openColorPicker = (addNew) => {

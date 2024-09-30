@@ -8,12 +8,15 @@
       ]
     }
   },
+  "root": true,
   "plugins": [
     "babel",
     "react",
     "react-hooks",
     "import",
-    "cypress"
+    "cypress",
+    "no-unsanitized",
+    "custom"
   ],
   "env": {
     "browser": true,
@@ -29,7 +32,9 @@
   },
   "extends": [
     "eslint:recommended",
-    "plugin:react/recommended"
+    "plugin:react/recommended",
+    "plugin:@typescript-eslint/recommended",
+    "plugin:no-unsanitized/DOM"
   ],
   "rules": {
     "radix": "off",
@@ -184,8 +189,10 @@
     "@typescript-eslint/no-use-before-define": "off",
     "@typescript-eslint/class-name-casing": "off",
     "@typescript-eslint/no-unused-vars": "off",
+    "@typescript-eslint/no-var-requires": "off",
     "react/prop-types": "off",
-    "react/no-danger": "error"
+    "react/no-danger": "error",
+    "custom/no-hex-colors": "error"
   },
   "overrides": [
     {
@@ -202,7 +209,8 @@
         "no-alert": "off",
         "no-unused-vars": "off",
         "@typescript-eslint/no-useless-constructor": "off",
-        "no-useless-constructor": "off"
+        "no-useless-constructor": "off",
+        "@typescript-eslint/no-var-requires": "off"
       }
     },
     {
@@ -213,7 +221,8 @@
         "no-unused-vars": "off",
         "no-alert": "off",
         "@typescript-eslint/no-useless-constructor": "off",
-        "no-useless-constructor": "off"
+        "no-useless-constructor": "off",
+        "@typescript-eslint/no-var-requires": "off"
       }
     },
     {
@@ -224,7 +233,14 @@
         "no-unused-vars": "off",
         "no-alert": "off",
         "@typescript-eslint/no-useless-constructor": "off",
-        "no-useless-constructor": "off"
+        "no-useless-constructor": "off",
+        "@typescript-eslint/no-var-requires": "off"
+      }
+    },
+    {
+      "files": ["**/*/languageRules.js", "*.spec.js"],
+      "rules": {
+        "camelcase": "off"
       }
     }
   ],

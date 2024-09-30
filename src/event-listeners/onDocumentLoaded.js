@@ -18,9 +18,18 @@ import { getInstanceNode } from 'helpers/getRootNode';
 import { isOfficeEditorMode } from 'helpers/officeEditor';
 import DataElements from 'constants/dataElement';
 import { getPortfolioFiles } from 'helpers/portfolio';
+import getDefaultPageLabels from 'helpers/getDefaultPageLabels';
+import {
+  OFFICE_EDITOR_SCOPE,
+  OFFICE_EDITOR_EDIT_MODE,
+  ELEMENTS_TO_DISABLE_IN_OFFICE_EDITOR,
+  ELEMENTS_TO_ENABLE_IN_OFFICE_EDITOR
+} from 'constants/officeEditor';
 
 let onFirstLoad = true;
-const officeEditorScope = 'office-editor';
+let notesInLeftPanel;
+
+const getIsCustomUIEnabled = (store) => getHashParameters('ui', 'default') === 'beta' || selectors.getFeatureFlags(store.getState()).customizableUI;
 
 export default (store, documentViewerKey) => async () => {
   const { dispatch, getState } = store;
@@ -101,8 +110,10 @@ export default (store, documentViewerKey) => async () => {
       });
       doc.getLayersArray().then((layers) => {
         if (layers.length === 0) {
-          dispatch(actions.disableElement('layersPanel', PRIORITY_ONE));
-          dispatch(actions.disableElement('layersPanelButton', PRIORITY_ONE));
+          if (!getIsCustomUIEnabled(store)) {
+            dispatch(actions.disableElement('layersPanel', PRIORITY_ONE));
+            dispatch(actions.disableElement('layersPanelButton', PRIORITY_ONE));
+          }
           setNextActivePanelDueToEmptyCurrentPanel('layersPanel');
         } else {
           dispatch(actions.enableElement('layersPanel', PRIORITY_ONE));
@@ -126,36 +137,57 @@ export default (store, documentViewerKey) => async () => {
       dispatch(actions.disableElement('addParagraphToolGroupButton', PRIORITY_ONE));
     }
 
-    const elementsToDisableInOfficeEditor = ['toggleNotesButton', 'toolsHeader', 'viewControlsButton', 'textPopup', 'marqueeToolButton', 'outlinesPanelButton', 'outlinesPanel', 'leftPanel', 'leftPanelButton', 'annotationPopup'];
     if (isOfficeEditorMode()) {
       dispatch(actions.setIsOfficeEditorMode(true));
-      dispatch(actions.enableElement('officeEditorToolsHeader', PRIORITY_ONE));
+      dispatch(actions.enableElements(
+        ELEMENTS_TO_ENABLE_IN_OFFICE_EDITOR,
+        PRIORITY_TWO,
+      ));
       setZoomLevel(1);
       dispatch(actions.disableElements(
-        elementsToDisableInOfficeEditor,
-        PRIORITY_ONE, // To allow customers to still disable these elements
+        ELEMENTS_TO_DISABLE_IN_OFFICE_EDITOR,
+        PRIORITY_TWO, // To allow customers to still enable these elements with PRIORITY_THREE
       ));
-      dispatch(actions.openElement('officeEditorToolsHeader'));
-      core.setToolMode('OfficeEditorTextSelect');
-      hotkeys.unbind('*', officeEditorScope);
-      hotkeys.setScope(officeEditorScope);
+      hotkeys.unbind('*', OFFICE_EDITOR_SCOPE);
+      hotkeys.setScope(OFFICE_EDITOR_SCOPE);
       const searchShortcutKeys = ShortcutKeys[Shortcuts.SEARCH];
       hotkeys(
         searchShortcutKeys,
-        officeEditorScope,
+        OFFICE_EDITOR_SCOPE,
         hotkeysManager.keyHandlerMap[searchShortcutKeys],
       );
+
+      const handleEditModeUpdate = (editMode) => {
+        dispatch(actions.setOfficeEditorEditMode(editMode));
+        if (editMode === OFFICE_EDITOR_EDIT_MODE.VIEW_ONLY || editMode === OFFICE_EDITOR_EDIT_MODE.PREVIEW) {
+          getIsCustomUIEnabled(store) ?
+            dispatch(actions.disableElement(DataElements.OFFICE_EDITOR_TOOLS_HEADER, PRIORITY_TWO)) :
+            dispatch(actions.closeElement(DataElements.OFFICE_EDITOR_TOOLS_HEADER));
+          dispatch(actions.disableElements([DataElements.CONTEXT_MENU_POPUP, DataElements.NOTE_MULTI_SELECT_MODE_BUTTON], PRIORITY_TWO));
+        } else {
+          getIsCustomUIEnabled(store) ?
+            dispatch(actions.enableElement(DataElements.OFFICE_EDITOR_TOOLS_HEADER, PRIORITY_TWO)) :
+            dispatch(actions.openElement(DataElements.OFFICE_EDITOR_TOOLS_HEADER));
+          dispatch(actions.enableElements([DataElements.CONTEXT_MENU_POPUP, DataElements.NOTE_MULTI_SELECT_MODE_BUTTON], PRIORITY_TWO));
+        }
+        if (editMode === OFFICE_EDITOR_EDIT_MODE.REVIEWING || editMode === OFFICE_EDITOR_EDIT_MODE.PREVIEW) {
+          dispatch(actions.openElement(DataElements.LEFT_PANEL));
+        } else {
+          dispatch(actions.closeElement(DataElements.LEFT_PANEL));
+        }
+      };
+      handleEditModeUpdate(OFFICE_EDITOR_EDIT_MODE.EDITING);
+      doc.addEventListener('editModeUpdated', handleEditModeUpdate);
+      dispatch(actions.setOfficeEditorEditMode(OFFICE_EDITOR_EDIT_MODE.EDITING));
+      notesInLeftPanel = selectors.getNotesInLeftPanel(getState());
+      dispatch(actions.setNotesInLeftPanel(true));
     } else {
-      dispatch(actions.enableElements(
-        elementsToDisableInOfficeEditor,
-        PRIORITY_ONE, // To allow customers to still disable these elements
-      ));
       hotkeys.setScope(defaultHotkeysScope);
+      dispatch(actions.setNotesInLeftPanel(notesInLeftPanel));
     }
 
     if (core.isFullPDFEnabled()) {
       const PDFNet = window.Core.PDFNet;
-      const docViewer = core.getDocumentViewer(documentViewerKey);
       let isDocumentClosed = false;
       const documentUnloadedHandler = () => {
         isDocumentClosed = true;
@@ -197,7 +229,11 @@ export default (store, documentViewerKey) => async () => {
             }
 
             checkIfDocumentClosed();
-            store.dispatch(actions.setPageLabels(pageLabels));
+            const defaultPageLabels = getDefaultPageLabels(totalPageCount);
+            const newPageLabels = selectors.getPageLabels(getState());
+            if (newPageLabels.every((newLabel, index) => newLabel === defaultPageLabels[index])) {
+              store.dispatch(actions.setPageLabels(pageLabels));
+            }
           } catch (e) {
             console.warn(e);
           }
@@ -211,16 +247,16 @@ export default (store, documentViewerKey) => async () => {
   getInstanceNode().instance.UI.loadedFromServer = false;
   getInstanceNode().instance.UI.serverFailed = false;
 
-  const documentViewer = core.getDocumentViewer(documentViewerKey);
-  documentViewer
+  docViewer
     .getAnnotationManager()
     .getFieldManager()
     .setPrintHandler(() => {
       print(
-        store.dispatch,
-        selectors.isEmbedPrintSupported(store.getState()),
-        selectors.getSortStrategy(store.getState()),
-        selectors.getColorMap(store.getState()),
+        dispatch,
+        selectors.useClientSidePrint(getState()),
+        selectors.isEmbedPrintSupported(getState()),
+        selectors.getSortStrategy(getState()),
+        selectors.getColorMap(getState()),
       );
     });
 

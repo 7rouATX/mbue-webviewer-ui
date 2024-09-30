@@ -49,7 +49,8 @@ export const getItemsToHide = (items, itemsDom, missingSpace, headerDirection) =
 
 export const getIconDOMElement = (currentItem, allItems) => {
   const areAllitemsWithoutIcons = allItems.every((item) => !item.icon && !item.img && !item.toolName);
-  if (areAllitemsWithoutIcons) {
+  const currentItemIconWithoutIcon = !currentItem.icon && !currentItem.img && !currentItem.toolName;
+  if (currentItemIconWithoutIcon && areAllitemsWithoutIcons) {
     return null;
   }
 
@@ -67,13 +68,4 @@ export const getIconDOMElement = (currentItem, allItems) => {
     return <img className="menu-icon" alt="Flyout item icon" src={iconElement} />;
   }
   return <div className="menu-icon"></div>;
-};
-
-export const getSubMenuDOMElement = (currentItem, allItems) => {
-  const areAllitemsWithoutSubMenus = allItems.every((item) => !item.children);
-  if (areAllitemsWithoutSubMenus) {
-    return null;
-  }
-
-  return currentItem.children ? <Icon className="icon-open-submenu" glyph="icon-chevron-right" /> : <div className="icon-open-submenu"></div>;
 };

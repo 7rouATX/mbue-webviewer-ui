@@ -7,6 +7,7 @@ import DataElementWrapper from 'components/DataElementWrapper';
 import useOnClickOutside from 'hooks/useOnClickOutside';
 import { useTranslation } from 'react-i18next';
 import { restoreSelection, keepTextEditSelectionOnInputFocus } from './pdfEditHelper';
+import getRootNode from 'helpers/getRootNode';
 
 import './FontSizeDropdown.scss';
 import debounce from 'lodash/debounce';
@@ -18,10 +19,13 @@ const propTypes = {
   fontUnit: PropTypes.string, // Ex: 'pt'
   onFontSizeChange: PropTypes.func.isRequired,
   maxFontSize: PropTypes.number,
+  initialFontValue: PropTypes.number,
+  initialMaxFontValue: PropTypes.number,
   incrementMap: PropTypes.object,
   onError: PropTypes.func, // Calls this with current error message string whenever it changes
   applyOnlyOnBlur: PropTypes.bool, // If true, apply the font size change only when the element loses focus
-  disabled: PropTypes.bool
+  disabled: PropTypes.bool,
+  displayEmpty: PropTypes.bool, // Display empty box
 };
 
 const MIN_FONT_SIZE = 1;
@@ -36,13 +40,16 @@ const BREAKS_AND_INCREMENT = {
 
 const FontSizeDropdown = ({
   onFontSizeChange,
-  fontSize = 12.0,
+  fontSize = 12,
   fontUnit = 'pt',
   maxFontSize = RENDER_ROWS_UPPER_LIMIT,
+  initialFontValue = MIN_FONT_SIZE,
+  initialMaxFontValue = maxFontSize,
   incrementMap = BREAKS_AND_INCREMENT,
   onError = undefined,
   applyOnlyOnBlur = false,
-  disabled = false
+  disabled = false,
+  displayEmpty = false,
 }) => {
   const { t } = useTranslation();
   const inputRef = useRef();
@@ -51,6 +58,7 @@ const FontSizeDropdown = ({
   const dropdownContainerRef = useRef();
   const [sizes, setSizes] = useState([]);
   const [error, setError] = useState(false);
+  const [shouldBeEmpty, setShouldBeEmpty] = useState(displayEmpty);
   const [initialFontSize, setInitialFontSize] = useState(null);
 
   const onClickOutside = useCallback(() => {
@@ -59,6 +67,11 @@ const FontSizeDropdown = ({
   useOnClickOutside(dropdownContainerRef, onClickOutside);
 
   const [currSize, setCurrSize] = useState(fontSize <= maxFontSize ? fontSize : 1);
+  const setValue = (val) => {
+    setShouldBeEmpty(false);
+    setCurrSize(val);
+  };
+
   const isValidNum = (num, arr = []) => num && arr.indexOf(num) === -1 && num <= maxFontSize && num >= MIN_FONT_SIZE;
   useEffect(() => {
     // update the font size indicator in Text Editing Panel
@@ -70,10 +83,13 @@ const FontSizeDropdown = ({
   useEffect(() => {
     incrementMap[maxFontSize] = 12;
     const getNewNumbers = (curr) => {
-      const startArr = [MIN_FONT_SIZE];
-      for (let i = 1; i <= maxFontSize; i++) {
+      const startArr = [initialFontValue];
+      for (let i = 1; i <= RENDER_ROWS_UPPER_LIMIT; i++) {
         const higherIncrement = getIncrement(startArr[startArr.length - 1]);
         const higher = (startArr[startArr.length - 1]) + higherIncrement;
+        if (higher > initialMaxFontValue) {
+          break;
+        }
         isValidNum(higher, startArr) && startArr.push(higher);
       }
       if (!startArr.includes(curr)) {
@@ -104,7 +120,8 @@ const FontSizeDropdown = ({
 
   const sizeChange = async (inputElement) => {
     let newSize = inputElement.value;
-    if (typeof newSize === 'string' && document.activeElement === inputElement) {
+    const { activeElement } = getRootNode();
+    if (typeof newSize === 'string' && activeElement === inputElement) {
       // we are flooring to integers here following Adobe's font size behaviour
       newSize = Math.floor(parseFloat(newSize));
       inputElement.value = newSize;
@@ -181,8 +198,11 @@ const FontSizeDropdown = ({
         itemDistance++;
       }
       dropdownDivRef.current.scrollTop = itemHeight * itemDistance - divHeight / 2;
+      if (shouldBeEmpty) {
+        dropdownDivRef.current.scrollTop = 0;
+      }
     }
-  }, [isOpen]);
+  }, [isOpen, shouldBeEmpty]);
   const onClickDropdownItem = useCallback(
     (e, key) => {
       e.stopPropagation();
@@ -195,18 +215,20 @@ const FontSizeDropdown = ({
   );
 
   const dropdownItems = useMemo(
-    () => sizes.map((key) => (
-      <DataElementWrapper
-        key={key}
-        type="button"
-        dataElement={`dropdown-item-${key}`}
-        className={classNames('Dropdown__item', { active: key === Math.floor(currSize) })}
-        onClick={(e) => onClickDropdownItem(e, key)}
-        tabIndex={isOpen ? undefined : -1}
-      >
-        {key + fontUnit}
-      </DataElementWrapper>
-    )),
+    () => sizes.map((key) => {
+      const active = displayEmpty ? false : key === Math.floor(currSize);
+      return (
+        <DataElementWrapper
+          key={key}
+          type="button"
+          dataElement={`dropdown-item-${key}`}
+          className={classNames('Dropdown__item', { active })}
+          onClick={(e) => onClickDropdownItem(e, key)}
+          tabIndex={isOpen ? undefined : -1}
+        >
+          {key + fontUnit}
+        </DataElementWrapper>);
+    }),
     [currSize, isOpen, onClickDropdownItem, fontUnit, sizes]
   );
 
@@ -220,13 +242,17 @@ const FontSizeDropdown = ({
   const isDisabled = disabled === true ? 'disabledText' : null;
   const className = error ? 'error' : isDisabled;
 
+  let value = focused ? currSize : `${currSize}pt`;
+  if (shouldBeEmpty) {
+    value = '';
+  }
   return (
-    <div className="FontSizeDropdown">
+    <div className={classNames('FontSizeDropdown', { disabled })}>
       <input
         min={MIN_FONT_SIZE}
         max={maxFontSize}
-        value = {focused ? currSize : `${currSize}pt`}
-        onChange={(e) => setCurrSize(e.target.value)}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
         type={focused ? 'number' : 'string'}
         onFocus={focus}
         onBlur={blur}
@@ -242,12 +268,18 @@ const FontSizeDropdown = ({
           onTouchEnd={onOpenDropdown}
           ref={iconButtonRef}
         >
-          <Icon className={isDisabled} glyph={`icon-chevron-${isOpen ? 'up' : 'down'}`} />
+          <Icon className={classNames({
+            'arrow': true,
+            [isDisabled]: true
+          })}
+          glyph={`icon-chevron-${isOpen ? 'up' : 'down'}`}
+          />
         </div>
         <div
           className={classNames('Dropdown__items', { 'hidden': !isOpen })}
           role="listbox"
           ref={dropdownDivRef}
+          aria-expanded={isOpen}
         >
           {dropdownItems}
         </div>

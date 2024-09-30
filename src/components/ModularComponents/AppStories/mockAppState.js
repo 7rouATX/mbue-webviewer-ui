@@ -1,3 +1,6 @@
+import { defaultModularHeaders, defaultModularComponents } from 'src/redux/modularComponents';
+import { ITEM_TYPE, PRESET_BUTTON_TYPES } from 'constants/customizationVariables';
+
 export const mockHeadersNormalized = {
   'default-top-header': {
     dataElement: 'default-top-header',
@@ -21,29 +24,7 @@ export const mockHeadersNormalized = {
     ]
   },
   'tools-header': {
-    dataElement: 'tools-header',
-    placement: 'top',
-    justifyContent: 'center',
-    grow: 0,
-    gap: 12,
-    position: 'end',
-    'float': false,
-    stroke: true,
-    dimension: {
-      paddingTop: 8,
-      paddingBottom: 8,
-      borderWidth: 1
-    },
-    style: {},
-    items: [
-      'annotateGroupedItems',
-      'shapesGroupedItems',
-      'insertGroupedItems',
-      'redactionGroupedItems',
-      'measureGroupedItems',
-      'editGroupedItems',
-      'fillAndSignGroupedItems'
-    ]
+    ...defaultModularHeaders['tools-header'],
   },
   'bottomHeader-23ds': {
     dataElement: 'bottomHeader-23ds',
@@ -63,7 +44,7 @@ export const mockHeadersNormalized = {
       padding: '8px',
       borderStyle: 'solid',
       borderWidth: 1,
-      borderColor: 'var(--gray-5)'
+      borderColor: 'var(--gray-6)'
     },
     items: [
       'page-controls-container'
@@ -76,27 +57,35 @@ export const mockModularComponents = {
     dataElement: 'filePickerButton',
     title: 'action.openFile',
     label: 'action.openFile',
-    icon: 'icon-header-file-picker-line'
+    icon: 'icon-header-file-picker-line',
+    type: ITEM_TYPE.PRESET_BUTTON,
+    buttonType: PRESET_BUTTON_TYPES.FILE_PICKER,
   },
   downloadButton: {
     dataElement: 'downloadButton',
     title: 'action.download',
     label: 'action.download',
-    icon: 'icon-download'
+    icon: 'icon-download',
+    type: ITEM_TYPE.PRESET_BUTTON,
+    buttonType: PRESET_BUTTON_TYPES.DOWNLOAD,
   },
   saveAsButton: {
     dataElement: 'saveAsButton',
     title: 'saveModal.saveAs',
     isActive: false,
     label: 'saveModal.saveAs',
-    icon: 'icon-save'
+    icon: 'icon-save',
+    type: ITEM_TYPE.PRESET_BUTTON,
+    buttonType: PRESET_BUTTON_TYPES.SAVE_AS,
   },
   printButton: {
     dataElement: 'printButton',
     title: 'action.print',
     isActive: false,
     label: 'action.print',
-    icon: 'icon-header-print-line'
+    icon: 'icon-header-print-line',
+    type: ITEM_TYPE.PRESET_BUTTON,
+    buttonType: PRESET_BUTTON_TYPES.PRINT,
   },
   undefined: {},
   createPortfolioButton: {
@@ -111,82 +100,54 @@ export const mockModularComponents = {
     title: 'option.settings.settings',
     isActive: false,
     label: 'option.settings.settings',
-    icon: 'icon-header-settings-line'
+    icon: 'icon-header-settings-line',
+    type: ITEM_TYPE.PRESET_BUTTON,
+    buttonType: PRESET_BUTTON_TYPES.SETTINGS,
   },
-  MainMenuFlyout: {
-    dataElement: 'MainMenuFlyout',
-    items: [
-      'filePickerButton',
-      'downloadButton',
-      'saveAsButton',
-      'printButton',
-      null,
-      'createPortfolioButton',
-      null,
-      'settingsButton'
-    ],
-    type: 'menu'
+  'divider-0.1': {
+    dataElement: 'divider-0.1',
+    type: 'divider'
   },
-  'divider-0.204250627209541': {
-    dataElement: 'divider-0.204250627209541',
+  'divider-0.2': {
+    dataElement: 'divider-0.2',
+    type: 'divider'
+  },
+  'divider-0.3': {
+    dataElement: 'divider-0.3',
+    type: 'divider'
+  },
+  'divider-0.4': {
+    dataElement: 'divider-0.4',
+    type: 'divider'
+  },
+  'divider-0.5': {
+    dataElement: 'divider-0.5',
+    type: 'divider'
+  },
+  'divider-0.6': {
+    dataElement: 'divider-0.6',
     type: 'divider'
   },
   'left-panel-toggle': {
-    dataElement: 'left-panel-toggle',
-    title: 'Left Panel',
-    type: 'toggleButton',
-    img: 'icon-header-sidebar-line',
-    toggleElement: 'leftPanel'
+    ...defaultModularComponents['left-panel-toggle']
   },
   'view-controls': {
-    dataElement: 'view-controls',
-    type: 'viewControls'
-  },
-  'divider-0.6224949301886946': {
-    dataElement: 'divider-0.6224949301886946',
-    type: 'divider'
+    ...defaultModularComponents['view-controls']
   },
   'zoom-container': {
-    dataElement: 'zoom-container',
-    type: 'zoom'
+    ...defaultModularComponents['zoom-container'],
   },
-  'divider-0.9438428108367993': {
-    dataElement: 'divider-0.9438428108367993',
-    type: 'divider'
+  'panToolButton': {
+    ...defaultModularComponents['panToolButton']
   },
-  panToolButton: {
-    dataElement: 'panToolButton',
-    type: 'toolButton',
-    toolName: 'Pan'
+  'annotationEditToolButton': {
+    ...defaultModularComponents['annotationEditToolButton']
   },
-  annotationEditToolButton: {
-    dataElement: 'annotationEditToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationEdit'
-  },
-  'divider-0.09340446869658314': {
-    dataElement: 'divider-0.09340446869658314',
-    type: 'divider'
+  'menu-toggle-button': {
+    ...defaultModularComponents['menu-toggle-button'],
   },
   groupedLeftHeaderButtons: {
-    dataElement: 'groupedLeftHeaderButtons',
-    items: [
-      'MainMenuFlyout',
-      'divider-0.204250627209541',
-      'left-panel-toggle',
-      'view-controls',
-      'divider-0.6224949301886946',
-      'zoom-container',
-      'divider-0.9438428108367993',
-      'panToolButton',
-      'annotationEditToolButton',
-      'divider-0.09340446869658314'
-    ],
-    type: 'groupedItems',
-    grow: 1,
-    gap: 12,
-    alwaysVisible: true,
-    style: {}
+    ...defaultModularComponents.groupedLeftHeaderButtons,
   },
   'view-ribbon-item': {
     dataElement: 'view-ribbon-item',
@@ -286,48 +247,28 @@ export const mockModularComponents = {
     style: {}
   },
   searchPanelToggle: {
-    dataElement: 'searchPanelToggle',
-    title: 'component.searchPanel',
-    type: 'toggleButton',
-    img: 'icon-header-search',
-    toggleElement: 'searchPanel'
+    ...defaultModularComponents.searchPanelToggle,
   },
   notesPanelToggle: {
-    dataElement: 'notesPanelToggle',
-    title: 'component.notesPanel',
-    type: 'toggleButton',
-    img: 'icon-header-chat-line',
-    toggleElement: 'notesPanel'
+    ...defaultModularComponents.notesPanelToggle,
   },
   underlineToolButton: {
-    dataElement: 'underlineToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateTextUnderline'
+    ...defaultModularComponents.underlineToolButton,
   },
   highlightToolButton: {
-    dataElement: 'highlightToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateTextHighlight'
+    ...defaultModularComponents.highlightToolButton,
   },
   rectangleToolButton: {
-    dataElement: 'rectangleToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateRectangle'
+    ...defaultModularComponents.rectangleToolButton,
   },
   freeTextToolButton: {
-    dataElement: 'freeTextToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateFreeText'
+    ...defaultModularComponents.freeTextToolButton,
   },
   squigglyToolButton: {
-    dataElement: 'squigglyToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateTextSquiggly'
+    ...defaultModularComponents.squigglyToolButton,
   },
   strikeoutToolButton: {
-    dataElement: 'strikeoutToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateTextStrikeout'
+    ...defaultModularComponents.strikeoutToolButton,
   },
   'divider-0.12046025247094039': {
     dataElement: 'divider-0.12046025247094039',
@@ -345,19 +286,13 @@ export const mockModularComponents = {
     type: 'divider'
   },
   undoButton: {
-    dataElement: 'undoButton',
-    type: 'presetButton',
-    buttonType: 'undoButton'
+    ...defaultModularComponents.undoButton
   },
   redoButton: {
-    dataElement: 'redoButton',
-    type: 'presetButton',
-    buttonType: 'redoButton'
+    ...defaultModularComponents.redoButton
   },
   eraserToolButton: {
-    dataElement: 'eraserToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationEraserTool'
+    ...defaultModularComponents.eraserToolButton
   },
   defaultAnnotationUtilities: {
     dataElement: 'defaultAnnotationUtilities',
@@ -394,49 +329,31 @@ export const mockModularComponents = {
     style: {}
   },
   freeHandToolButton: {
-    dataElement: 'freeHandToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateFreeHand'
+    ...defaultModularComponents.freeHandToolButton
   },
   freeHandHighlightToolButton: {
-    dataElement: 'freeHandHighlightToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateFreeHandHighlight'
+    ...defaultModularComponents.freeHandHighlightToolButton
   },
   lineToolButton: {
-    dataElement: 'lineToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateLine'
+    ...defaultModularComponents.lineToolButton
   },
   polylineToolButton: {
-    dataElement: 'polylineToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreatePolyline'
+    ...defaultModularComponents.polylineToolButton
   },
   arrowToolButton: {
-    dataElement: 'arrowToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateArrow'
+    ...defaultModularComponents.arrowToolButton
   },
   arcToolButton: {
-    dataElement: 'arcToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateArc'
+    ...defaultModularComponents.arcToolButton
   },
   ellipseToolButton: {
-    dataElement: 'ellipseToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateEllipse'
+    ...defaultModularComponents.ellipseToolButton
   },
   polygonToolButton: {
-    dataElement: 'polygonToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreatePolygon'
+    ...defaultModularComponents.polygonToolButton
   },
   cloudToolButton: {
-    dataElement: 'cloudToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreatePolygonCloud'
+    ...defaultModularComponents.cloudToolButton
   },
   shapesGroupedItems: {
     dataElement: 'shapesGroupedItems',
@@ -460,14 +377,10 @@ export const mockModularComponents = {
     style: {}
   },
   rubberStampToolButton: {
-    dataElement: 'rubberStampToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateRubberStamp'
+    ...defaultModularComponents.rubberStampToolButton,
   },
   signatureCreateToolButton: {
-    dataElement: 'signatureCreateToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateSignature'
+    ...defaultModularComponents.signatureCreateToolButton,
   },
   insertGroupedItems: {
     dataElement: 'insertGroupedItems',
@@ -485,9 +398,7 @@ export const mockModularComponents = {
     style: {}
   },
   redactionToolButton: {
-    dataElement: 'redactionToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateRedaction'
+    ...defaultModularComponents.redactionToolButton,
   },
   panel2Button: {
     dataElement: 'panel2Button',
@@ -509,44 +420,30 @@ export const mockModularComponents = {
     style: {}
   },
   distanceMeasurementToolButton: {
-    dataElement: 'distanceMeasurementToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateDistanceMeasurement'
+    ...defaultModularComponents.distanceMeasurementToolButton,
   },
   arcMeasurementToolButton: {
-    dataElement: 'arcMeasurementToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateArcMeasurement'
+    ...defaultModularComponents.arcMeasurementToolButton,
   },
   perimeterMeasurementToolButton: {
-    dataElement: 'perimeterMeasurementToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreatePerimeterMeasurement'
+    ...defaultModularComponents.perimeterMeasurementToolButton,
   },
   areaMeasurementToolButton: {
-    dataElement: 'areaMeasurementToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateAreaMeasurement'
+    ...defaultModularComponents.areaMeasurementToolButton,
   },
   ellipseMeasurementToolButton: {
-    dataElement: 'ellipseMeasurementToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateEllipseMeasurement'
+    ...defaultModularComponents.ellipseMeasurementToolButton,
   },
   rectangularAreaMeasurementToolButton: {
-    dataElement: 'rectangularAreaMeasurementToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateRectangularAreaMeasurement'
+    ...defaultModularComponents.rectangularAreaMeasurementToolButton,
+  },
+  countMeasurementToolButton: {
+    ...defaultModularComponents.countMeasurementToolButton,
   },
   cloudyRectangularAreaMeasurementToolButton: {
     dataElement: 'cloudyRectangularAreaMeasurementToolButton',
     type: 'toolButton',
     toolName: 'AnnotationCreateCloudyRectangularAreaMeasurement'
-  },
-  countMeasurementToolButton: {
-    dataElement: 'countMeasurementToolButton',
-    type: 'toolButton',
-    toolName: 'AnnotationCreateCountMeasurement'
   },
   measureGroupedItems: {
     dataElement: 'measureGroupedItems',
@@ -568,9 +465,7 @@ export const mockModularComponents = {
     style: {}
   },
   cropToolButton: {
-    dataElement: 'cropToolButton',
-    type: 'toolButton',
-    toolName: 'CropPage'
+    ...defaultModularComponents.cropToolButton,
   },
   editGroupedItems: {
     dataElement: 'editGroupedItems',
@@ -601,5 +496,11 @@ export const mockModularComponents = {
   'page-controls-container': {
     dataElement: 'page-controls-container',
     type: 'pageControls'
-  }
+  },
+  'grouped-item': {
+    items: ['button1', 'button2']
+  },
+  'group1': {
+    items: ['button8', 'button9'],
+  },
 };

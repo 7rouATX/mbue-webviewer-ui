@@ -5,6 +5,7 @@ import { Provider } from 'react-redux';
 import getAnnotationStyles from 'src/helpers/getAnnotationStyles';
 import DataElements from 'constants/dataElement';
 import core from 'core';
+import { BASIC_PALETTE } from 'constants/commonColors';
 
 const noop = () => { };
 
@@ -38,7 +39,7 @@ const initialState = {
     ],
     customPanels: [],
     unreadAnnotationIdSet: new Set(),
-    colorMap: [{ colorMapKey: () => '#F1A099' }],
+    colorMap: [{ colorMapKey: () => BASIC_PALETTE[0] }],
     openElements: {
       stylePopupTextStyleContainer: false,
     },

@@ -1,33 +1,42 @@
 import React from 'react';
 import NoteContent from './NoteContent';
 import NoteContext from '../Note/Context';
-
-import { createStore } from 'redux';
+import { initialColors } from 'helpers/initialColorStates';
 
 import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
 
 export default {
   title: 'Components/Note/NoteContent',
   component: NoteContent,
   includeStories: ['Basic', 'BasicWithSkipAutoLink'],
   excludeStories: ['testProps', 'testPropsWithSkipAutoLink'],
+  parameters: {
+    customizableUI: true,
+  }
 };
 
 const initialState = {
   viewer: {
     disabledElements: {},
+    openElements: {},
     customElementOverrides: {},
     activeDocumentViewerKey: 1,
     colorMap: {
-      '1': '#E44234'
-    }
+      '1': initialColors[0]
+    },
+    flyoutMap: {},
   }
 };
 function rootReducer(state = initialState, action) {
   return state;
 }
 
-const store = createStore(rootReducer);
+const store = configureStore({
+  preloadedState: initialState,
+  reducer: rootReducer,
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware({ serializableCheck: false })
+});
 
 const context = {
   pendingEditTextMap: {},
@@ -48,14 +57,14 @@ const mockAnnotation = {
     'G': 205,
     'B': 69,
     'A': 1,
-    toHexString: () => '#E44234'
+    toHexString: () => initialColors[0]
   },
   FillColor: {
     'R': 255,
     'G': 205,
     'B': 69,
     'A': 1,
-    toHexString: () => '#E44234'
+    toHexString: () => initialColors[0]
   },
   getCustomData: (key) => {
     const customData = {

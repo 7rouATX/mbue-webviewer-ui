@@ -17,24 +17,32 @@
 
   @include mobile {
     max-width: 100%;
-  }
-  @include panel-height-fix;
-
-  &.closed {
-    transform: translateX(-100%);
-  }
-
-  @include tablet {
-    border-right: 1px solid var(--side-panel-border);
-  }
-
-  @include mobile {
     position: fixed;
     top: 0;
     left: 0;
     height: 100%;
     width: 100%;
     z-index: 95;
+  }
+
+  @include panel-height-fix;
+
+  @include tablet {
+    border-right: 1px solid var(--side-panel-border);
+  }
+
+  &.closed {
+    transform: translateX(-100%);
+  }
+
+  &.tracked-change-active {
+    .left-panel-container {
+      padding: 0;
+
+      .notes-panel-container {
+        height: 100%;
+      }
+    }
   }
 
   .left-panel-container {
@@ -52,14 +60,13 @@
         align-items: center;
         justify-content: flex-end;
         height: 64px;
-
-
         width: 100%;
         padding-right: 5px;
         top: 0;
 
         .close-icon-container {
           cursor: pointer;
+
           .close-icon {
             width: 24px;
             height: 24px;
@@ -67,15 +74,15 @@
         }
       }
     }
-  }
 
-  .left-panel-header {
-    display: flex;
-    align-items: center;
-    margin-bottom: 16px;
-    margin-left: $left-panel-header-margin-left;
-    margin-top: 0px;
-    margin-right: 8px;
+    .left-panel-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+      margin-left: $left-panel-header-margin-left;
+      margin-top: 0px;
+      margin-right: 8px;
+    }
   }
 
   .Panel {

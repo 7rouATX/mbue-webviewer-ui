@@ -1,4 +1,5 @@
 :root {
+  /* stylelint-disable color-no-hex */
   --blue-1: #E7EDF3;
   --blue-2: #DDE6EE;
   --blue-3: #CFD8E0;
@@ -22,6 +23,8 @@
 
   --yellow-1: #FACE0080;
   --red: red;
+  --green: #006D41;
+  /* stylelint-enable color-no-hex */
 
   --component-background: var(--gray-0);
   --mobile-presets-background: var(--gray-1);
@@ -60,6 +63,11 @@
   --popup-button-hover: var(--blue-1);
   --popup-button-active: var(--blue-2);
 
+  --dropdown-item-hover: var(--popup-button-hover);
+  --dropdown-item-active: var(--popup-button-active);
+  --dropdown-item-active-text: var(--text-color);
+  --dropdown-item-active-icon: var(--icon-color);
+
   --primary-button: var(--blue-5);
   --primary-button-text: var(--gray-1);
   --primary-button-hover: var(--blue-6);
@@ -74,8 +82,10 @@
 
   --divider: var(--gray-5);
   --reply-divider: var(--gray-3);
+
   --side-panel-border: var(--divider);
   --border: var(--gray-5);
+  --lighter-border: var(--gray-4);
   --focus-border: var(--blue-5);
   --color-palette-border: var(--gray-8);
 
@@ -106,6 +116,9 @@
   --tools-overlay-button-hover: var(--blue-1);
   --tools-overlay-button-active: var(--blue-2);
 
+  --fileAttachment-title-padding: 16px;
+  --fileAttachment-list-padding: 40px;
+
   --outline-color: var(--blue-5);
   --outline-hover: var(--gray-2);
   --outline-selected: var(--blue-1);
@@ -113,4 +126,57 @@
   --preset-background: var(--gray-1);
 
   --scale-overlay-item-hover: var(--blue-4);
+
+  --oe-table-dropdown-highlight: var(--blue-4);
+
+  --bookmark-outline-hover-border: transparent;
+
+  --checked-option: var(--blue-5);
+
+  --multi-tab-header-background: var(--view-header-background);
+  --multi-tab-active-tab-background: var(--gray-1);
+  --multi-tab-divider: var(--divider);
+  --multi-tab-hover-border: var(--divider);
+  --multi-tab-border: 1px solid var(--divider);
+  --multi-tab-text-color: var(--gray-7);
+  --multi-tab-active-text-color: var(--gray-8);
+  --multi-tab-add-button-padding: 0px;
+  --multi-tab-border-radius: 3px;
+  --multi-tab-divider-height: 25px;
+  --multi-tab-header-height: auto;
+  --multi-tab-divider-top: 5px;
+  --multi-tab-flyout-hover: var(--blue-1);
+  --multi-tab-flyout-hover-text: var(--text-color);
+  --multi-tab-toggle-button-active: var(--multi-tab-hover-border);
+
+  --file-preview-background: var(--gray-5);
+  --tab-border-color: var(--border);
+  --tab-border-color-hover: var(--border);
+  --tab-background-color-hover: var(--popup-button-hover);
+  --tab-border-color-selected: var(--border);
+  --tab-text-color-selected: var(--text-color);
+  --dropdown-item-hover: var(--popup-button-hover);
+  --dropdown-item-active: var(--popup-button-hover);
+  --dropdown-item-text-hover: var(--text-color);
+
+  --disabled-button-color: rgba(173, 181, 189, 0.5);
+  --tab-footer-button-color: var(--primary-button-text);
+  --x-button-hover-color: var(--view-header-button-hover);
+
+  --slider-filler: none;
+  --style-icon-color: var(--selected-icon-color);
+  --cell-border-size: 28px;
+  --cell-outer-border-size: 26px;
+  --button-icon-color-active: var(--blue-6);
+  --slider-svg-hieght: 18px;
+  --slider-input-focus: var(--focus-border);
+  --colorpicker-tool-shadow: none;
+  --colorpicker-tool-bg: none;
+
+  --input-switch-default-color: var(--gray-3);
+
+  --focus-visible-outline: 2px solid var(--gray-10);
+
+  --change-list-old-bg: #FFF2F2;
+  --change-list-new-bg: #E8FAF3;
 }

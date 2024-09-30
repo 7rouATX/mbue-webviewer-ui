@@ -6,6 +6,8 @@ import Button from 'components/Button';
 import Choice from 'components/Choice';
 import PropTypes from 'prop-types';
 import i18next from 'i18next';
+import parseFontSize from 'helpers/parseFontSize';
+
 
 const TextStylePicker = ({
   onPropertyChange,
@@ -20,13 +22,21 @@ const TextStylePicker = ({
   isFreeText = false,
   onFreeTextSizeToggle,
   isFreeTextAutoSize,
+  isRichTextEditMode,
+  isDisabled = false,
 }) => {
   // List is not complete
   const supportedFonts = fonts?.length ? fonts : ['Helvetica', 'Times New Roman'];
-  const freeTextAutoSizeDataElement = 'freeTextAutoSizeFontButton';
-  const font = properties?.Font || supportedFonts[0];
+  const font = isRichTextEditMode ? properties?.quillFont : properties?.Font;
   const changeFont = (font) => {
-    onPropertyChange('Font', font);
+    if (isContentEditing || isRedaction) {
+      onPropertyChange('Font', font);
+      return;
+    }
+    selectQuillFont(font);
+    if (!isRichTextEditMode) {
+      onPropertyChange('Font', font);
+    }
   };
 
   useEffect(() => {
@@ -34,6 +44,8 @@ const TextStylePicker = ({
     setBold(properties?.bold || false);
     setUnderline(properties?.underline || false);
     setStrikeout(properties?.strikeout || false);
+    setQuillFont(properties?.quillFont || font);
+    setQuillFontSize(properties?.quillFontSize || fontSize);
   }, [properties]);
 
   /**
@@ -44,14 +56,24 @@ const TextStylePicker = ({
    * @returns {string}
    */
   const getFontSize = (properties) => {
-    const defaultFontSize = properties?.FontSize === '0pt' ? properties?.calculatedFontSize : properties?.FontSize;
-    return defaultFontSize || '12pt';
+    const defaultFontSize = isFreeTextAutoSize || properties?.FontSize === '0pt' ? properties?.calculatedFontSize : properties?.FontSize;
+    if (isRichTextEditMode) {
+      return properties.quillFontSize;
+    }
+    return defaultFontSize || undefined;
   };
 
   const fontSize = getFontSize(properties);
 
   const changeFontSize = (fontSize) => {
-    onPropertyChange('FontSize', fontSize);
+    if (isContentEditing || isRedaction) {
+      onPropertyChange('FontSize', fontSize);
+      return;
+    }
+    selectQuillFontSize(fontSize);
+    if (!isRichTextEditMode) {
+      onPropertyChange('FontSize', fontSize);
+    }
   };
 
   const defaultBold = properties?.bold || false;
@@ -60,8 +82,19 @@ const TextStylePicker = ({
     onRichTextStyleChange('font-weight', !bold ? 'bold' : '');
     setBold(!bold);
   };
+  const selectQuillFont = (val) => {
+    onRichTextStyleChange('font-family', val);
+    setQuillFont(val);
+  };
+  const selectQuillFontSize = (val) => {
+    onRichTextStyleChange('font-size', val);
+    setQuillFontSize(val);
+  };
 
   const defaultItalic = properties?.italic || false;
+  const defaultQuillFont = properties?.quillFont || font;
+  const [quillFont, setQuillFont] = useState(defaultQuillFont);
+  const [quillFontSize, setQuillFontSize] = useState(fontSize);
   const [italic, setItalic] = useState(defaultItalic);
   const toggleItalic = () => {
     onRichTextStyleChange('font-style', !italic ? 'italic' : '');
@@ -101,12 +134,21 @@ const TextStylePicker = ({
     onPropertyChange('TextVerticalAlign', yAlign);
   };
 
-  const fontSizeProps = fontSize?.match(/([0-9.]+)|([a-z]+)/gi);
-
   const [error, setError] = useState('');
-  const fontSizePropsToUpdate = (fontSizeProps && parseFloat(fontSizeProps[0])) || 12;
+  const fontSizeResult = parseFontSize(fontSize);
+  const fontSizePropsToUpdate = fontSizeResult[0];
 
   const defaultConfig = {
+    quillFont: {
+      dataElement: 'freeTextQuillFontSelection',
+      onClick: selectQuillFont,
+      isActive: stateless ? defaultQuillFont : quillFont,
+    },
+    quillFontSize: {
+      dataElement: 'freeTextQuillFontSizeSelection',
+      onClick: selectQuillFontSize,
+      isActive: stateless ? fontSize : quillFontSize,
+    },
     bold: {
       dataElement: 'freeTextBoldButton',
       onClick: toggleBold,
@@ -189,21 +231,25 @@ const TextStylePicker = ({
       <div className={`container-fluid ${error && 'error'}`}>
         <div className="container-dropdown">
           <Dropdown
+            className={'border-color'}
             items={supportedFonts}
             onClickItem={changeFont}
-            currentSelectionKey={font}
+            currentSelectionKey={defaultQuillFont}
             getCustomItemStyle={(item) => ({ fontFamily: item })}
             maxHeight={200}
             placeholder={isContentEditing ? 'Font' : undefined}
+            disableFocusing={true}
+            disabled={isDisabled}
           />
           <FontSizeDropdown
             fontSize={fontSizePropsToUpdate}
             key={fontSizePropsToUpdate}
-            fontUnit={(fontSizeProps && fontSizeProps[1]) || 'pt'}
+            fontUnit={fontSizeResult[1]}
             onFontSizeChange={changeFontSize}
             onError={setError}
             applyOnlyOnBlur={isContentEditing}
-            disabled={isFreeTextAutoSize}
+            disabled={isFreeTextAutoSize || isDisabled}
+            displayEmpty={isRichTextEditMode && !properties?.quillFontSize || fontSizePropsToUpdate === undefined}
           />
         </div>
         {error && <div className="error-text">{error}</div>}
@@ -217,6 +263,7 @@ const TextStylePicker = ({
               img="icon-menu-bold"
               title="option.richText.bold"
               isActive={currentConfig.bold.isActive}
+              disabled={isDisabled}
             />
             <Button
               dataElement={currentConfig.italic.dataElement}
@@ -224,6 +271,7 @@ const TextStylePicker = ({
               img="icon-menu-italic"
               title="option.richText.italic"
               isActive={currentConfig.italic.isActive}
+              disabled={isDisabled}
             />
             <Button
               dataElement={currentConfig.underline.dataElement}
@@ -231,6 +279,7 @@ const TextStylePicker = ({
               img="icon-menu-text-underline"
               title="option.richText.underline"
               isActive={currentConfig.underline.isActive}
+              disabled={isDisabled}
             />
             <Button
               dataElement={currentConfig.strikeout.dataElement}
@@ -238,6 +287,7 @@ const TextStylePicker = ({
               img="icon-tool-text-manipulation-strikethrough"
               title="option.richText.strikeout"
               isActive={currentConfig.strikeout.isActive}
+              disabled={isDisabled}
             />
           </div>
         )}
@@ -248,6 +298,7 @@ const TextStylePicker = ({
             img="icon-menu-align-left"
             title="option.richText.alignLeft"
             isActive={currentConfig.leftAlign.isActive}
+            disabled={isDisabled}
           />
           <Button
             dataElement={currentConfig.centerAlign.dataElement}
@@ -255,6 +306,7 @@ const TextStylePicker = ({
             img="icon-menu-align-centre"
             title="option.richText.alignCenter"
             isActive={currentConfig.centerAlign.isActive}
+            disabled={isDisabled}
           />
           <Button
             dataElement={currentConfig.rightAlign.dataElement}
@@ -262,8 +314,8 @@ const TextStylePicker = ({
             img="icon-menu-align-right"
             title="option.richText.alignRight"
             isActive={currentConfig.rightAlign.isActive}
+            disabled={isDisabled}
           />
-          {/* TODO: Implement justify button below */}
           {!isRedaction && !isContentEditing && (
             <Button
               dataElement="freeTextJustifyCenterButton"
@@ -271,6 +323,7 @@ const TextStylePicker = ({
               img="icon-text-justify-center"
               title="option.richText.justifyCenter"
               isActive={textAlign === 'justify'}
+              disabled={isDisabled}
             />
           )}
         </div>
@@ -281,26 +334,30 @@ const TextStylePicker = ({
               img="icon-arrow-to-top"
               title="option.richText.alignTop"
               isActive={textVerticalAlign === 'top'}
+              disabled={isFreeTextAutoSize}
             />
             <Button
               onClick={() => changeYAlign('center')}
               img="icon-arrow-to-middle"
               title="option.richText.alignMiddle"
               isActive={textVerticalAlign === 'center'}
+              disabled={isFreeTextAutoSize}
             />
             <Button
               onClick={() => changeYAlign('bottom')}
               img="icon-arrow-to-bottom"
               title="option.richText.alignBottom"
               isActive={textVerticalAlign === 'bottom'}
+              disabled={isFreeTextAutoSize}
             />
           </div>
         )}{isFreeText && (<div className="row text-vertical-alignment auto-size-checkbox">
           <Choice
+            id="free-text-autosize-font-button"
             label={i18next.t('option.freeTextOption.autoSizeFont')}
+            aria-label={i18next.t('option.freeTextOption.autoSizeFont')}
             checked={isFreeTextAutoSize}
             onChange={onFreeTextSizeToggle}
-            aria-label={freeTextAutoSizeDataElement}
           />
         </div>)}
       </div>
@@ -318,6 +375,8 @@ TextStylePicker.propTypes = {
   isFreeText: PropTypes.bool,
   isFreeTextAutoSize: PropTypes.bool,
   onFreeTextSizeToggle: PropTypes.func,
+  isRichTextEditMode: PropTypes.bool,
+  isDisabled: PropTypes.bool,
 };
 
 export default TextStylePicker;

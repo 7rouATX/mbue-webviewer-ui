@@ -2,6 +2,7 @@ import React from 'react';
 import InlineCommentingPopup from './InlineCommentingPopup';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
+import { BASIC_PALETTE } from 'constants/commonColors';
 
 const noop = () => { };
 
@@ -9,6 +10,9 @@ export default {
   title: 'Components/InlineCommentPopup',
   component: InlineCommentingPopup,
   includeStories: ['Basic', 'Mobile'],
+  parameters: {
+    customizableUI: true
+  }
 };
 
 export const initialState = {
@@ -18,8 +22,14 @@ export const initialState = {
     openElements: { inlineCommentPopup: true },
     customPanels: [],
     unreadAnnotationIdSet: new Set(),
-    colorMap: [{ colorMapKey: () => '#F1A099' }],
+    colorMap: [{ colorMapKey: () => BASIC_PALETTE[0] }],
+    flyoutMap: {},
+    focusedElementsStack: [],
   },
+  officeEditor: {},
+  featureFlags: {
+    customizableUI: true,
+  }
 };
 
 export const context = {
@@ -78,6 +88,6 @@ export const Mobile = () => {
 
 Mobile.parameters = {
   viewport: {
-    defaultViewport: 'mobile1',
+    defaultViewport: 'Mobile',
   },
 };

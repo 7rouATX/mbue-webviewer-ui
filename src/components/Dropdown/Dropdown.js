@@ -20,10 +20,9 @@ const directionMap = {
 };
 
 const propTypes = {
+  id: PropTypes.string,
   items: PropTypes.array,
   images: PropTypes.array,
-  objects: PropTypes.array,
-  objectKey: PropTypes.string,
   width: PropTypes.oneOfType([
     PropTypes.string,
     PropTypes.number
@@ -48,20 +47,24 @@ const propTypes = {
   className: PropTypes.string,
   onOpened: PropTypes.func,
   arrowDirection: PropTypes.string,
+  disableFocusing: PropTypes.bool,
+  renderItem: PropTypes.func,
+  renderSelectedItem: PropTypes.func,
+  ariaLabel: PropTypes.string,
+  showLabelInList: PropTypes.bool,
 };
 
 function Dropdown({
+  id = '',
   items = [],
   images = [],
-  objects = [],
-  objectKey,
   width = width || DEFAULT_WIDTH,
   height,
   columns = 1,
   currentSelectionKey,
   translationPrefix,
   getTranslationLabel,
-  onClickItem,
+  onClickItem = () => {},
   dataElement,
   disabled = false,
   applyCustomStyleToButton = true,
@@ -78,6 +81,11 @@ function Dropdown({
   onOpened = () => {},
   arrowDirection = 'down',
   children,
+  disableFocusing = false,
+  renderItem = (item, getTranslatedDisplayValue) => (<>{getTranslatedDisplayValue(item)}</>),
+  renderSelectedItem = (item, getTranslatedDisplayValue) => (<>{getTranslatedDisplayValue(item)}</>),
+  ariaLabel,
+  showLabelInList = false,
 }) {
   const { t, ready: tReady } = useTranslation();
   const overlayRef = useRef(null);
@@ -85,6 +93,12 @@ function Dropdown({
   const inputRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
   const [inputVal, setInputVal] = useState('');
+
+  const hasImages = images && images.length > 0;
+  if (hasImages) {
+    getKey = (item) => item.key;
+  }
+
   const onClose = useCallback(() => setIsOpen(false), []);
   const onToggle = useCallback((e) => {
     if (hasInput && e.target === inputRef?.current) {
@@ -114,8 +128,8 @@ function Dropdown({
     }
     if (overlayBounds && !isOpen) {
       const horizontalOpening = arrowDirection === 'left' || arrowDirection === 'right';
-      const bottomTop = scrollViewRect.top <= overlayBounds.top;
-      const topBottom = scrollViewRect.bottom >= overlayBounds.bottom;
+      const bottomTop = scrollViewRect.top <= overlayBounds.top && scrollViewRect.top <= buttonBounds.top - overlayBounds.height;
+      const topBottom = scrollViewRect.bottom >= overlayBounds.bottom && scrollViewRect.bottom >= buttonBounds.bottom + overlayBounds.height;
       const offset = horizontalOpening ? buttonBounds.height : 0;
       // Check for containment vertically only.
       if (bottomTop && topBottom) {
@@ -123,7 +137,7 @@ function Dropdown({
         overlayRef.current.style.top = `${buttonBounds.height - offset}px`;
       } else {
         // If the overlay is past the bottom of the viewer, move it to the top instead.
-        if (overlayBounds.bottom > scrollViewRect.bottom) {
+        if (overlayBounds.bottom > scrollViewRect.bottom || buttonBounds.bottom + overlayBounds.height > scrollViewRect.bottom) {
           overlayRef.current.style.top = `-${overlayBounds.height - offset}px`;
         } else {
           // Otherwise the overlay is past the top of the viewer, move it to the bottom instead.
@@ -190,7 +204,10 @@ function Dropdown({
       e.stopPropagation();
       onClickItem(key, i);
       setIsOpen(false);
-      buttonRef.current.focus();
+      if (!disableFocusing) {
+        buttonRef.current.focus();
+      }
+
 
       if (inputRef?.current) {
         inputRef.current.value = displayValue;
@@ -207,6 +224,8 @@ function Dropdown({
     return t(`${prefix}.${key}`, key);
   };
 
+  const getTranslatedDisplayValue = (item) => ((tReady && item) ? getTranslation(translationPrefix, getDisplayValue(item)) : '');
+
   const getDropdownStyles = (item, maxheight) => {
     const dropdownItemStyles = getCustomItemStyle(item);
     if (maxheight) {
@@ -215,43 +234,21 @@ function Dropdown({
     return dropdownItemStyles;
   };
 
-  const renderDropdownImages = () => images.map((image) => (
-    <DataElementWrapper
-      key={image.key}
-      type="button"
-      dataElement={`dropdown-item-${image.key}`}
-      className={classNames('Dropdown__item', { active: image.key === currentSelectionKey })}
-      tabIndex={isOpen ? undefined : -1} // Just to be safe.
-      onClick={(e) => onClickDropdownItem(e, image.key)}
-    >
-      <Icon glyph={image.src} className={image.className} />
-    </DataElementWrapper>
-  ));
-
-  const renderDropdownObjects = () => objects.map((object, index) => {
-    const translatedDisplayValue = getTranslatedDisplayValue(object.label || '');
+  const renderDropdownImages = () => images.map((image) => {
+    const key = getKey(image);
     return (
       <DataElementWrapper
-        key={object.dataElement}
+        key={key}
         type="button"
-        dataElement={`dropdown-item-${index}`}
-        className={classNames('Dropdown__item', { active: object.index === currentSelectionKey })}
+        dataElement={`dropdown-item-${key}`}
+        className={classNames('Dropdown__item', { active: key === currentSelectionKey })}
         tabIndex={isOpen ? undefined : -1} // Just to be safe.
-        onClick={(e) => onClickDropdownItem(e, object[objectKey])}
+        onClick={(e) => onClickDropdownItem(e, key)}
       >
-        <div className={'Dropdown__item-object'}>
-          {object.img &&
-            <Icon glyph={object.img} className={object.className} />
-          }
-          {(translatedDisplayValue) &&
-            <span className={'Dropdown__item-text'}>{translatedDisplayValue}</span>
-          }
-        </div>
+        <Icon glyph={image.src} className={image.className} />
       </DataElementWrapper>
     );
   });
-
-  const getTranslatedDisplayValue = (item) => getTranslation(translationPrefix, getDisplayValue(item));
 
   const renderDropdownItems = () => items
     .filter((item) => !isSearchEnabled || getTranslatedDisplayValue(item).toLowerCase().includes(inputVal.toLowerCase()))
@@ -269,7 +266,7 @@ function Dropdown({
           tabIndex={isOpen ? undefined : -1} // Just to be safe.
           style={getDropdownStyles(item, maxHeight)}
         >
-          {translatedDisplayValue}
+          {renderItem(item, getTranslatedDisplayValue)}
         </DataElementWrapper>
       );
     });
@@ -279,53 +276,20 @@ function Dropdown({
   let selectedItem;
   let selectedItemDisplay;
 
-  const hasImages = images && images.length > 0;
-  const hasObjects = objects && objects.length > 0;
-  if (hasImages) {
-    const imageKeys = images.map((item) => item.key);
-    const selectedImageIndex = getImageIndexFromKey(images, currentSelectionKey);
-    optionIsSelected = imageKeys.some((key) => key === currentSelectionKey);
+  selectedItem = (hasImages ? images : items).find((item) => getKey(item) === currentSelectionKey);
+  optionIsSelected = !!selectedItem;
 
-    let glyph = '';
-    let className = '';
-    if (selectedImageIndex > -1) {
-      glyph = images[selectedImageIndex].src;
-      className = images[selectedImageIndex].className;
-    }
+  if (hasImages) {
+    const glyph = selectedItem?.src || '';
+    const className = selectedItem?.className || '';
 
     selectedItemDisplay = (
       <Icon glyph={glyph} className={className} />
     );
     dropdownItems = useMemo(renderDropdownImages, [images, currentSelectionKey]);
-  } else if (hasObjects) {
-    const objectKeys = objects.map((item) => item[objectKey]);
-    const selectedObjectIndex = objectKeys.indexOf(currentSelectionKey);
-    optionIsSelected = objects.some((object) => object[objectKey] === currentSelectionKey);
-
-    let glyph = '';
-    let text = '';
-    let className = '';
-    if (selectedObjectIndex > -1) {
-      glyph = objects[selectedObjectIndex].img;
-      text = objects[selectedObjectIndex].label;
-      className = objects[selectedObjectIndex].className;
-    }
-    selectedItemDisplay = (
-      <div className={'Dropdown__item-object'}>
-        {glyph &&
-          <Icon glyph={glyph} className={className} />
-        }
-        {text &&
-          <span className={'Dropdown__item-text'}>{text}</span>
-        }
-      </div>
-    );
-    dropdownItems = useMemo(renderDropdownObjects, [objects, currentSelectionKey]);
   } else if (!children) {
-    optionIsSelected = items.some((item) => getKey(item) === currentSelectionKey);
     if (optionIsSelected) {
-      selectedItem = items.find((item) => getKey(item) === currentSelectionKey);
-      selectedItemDisplay = tReady ? getTranslation(translationPrefix, getDisplayValue(selectedItem)) : '';
+      selectedItemDisplay = renderSelectedItem(selectedItem, getTranslatedDisplayValue);
     } else if (hasInput && currentSelectionKey) {
       optionIsSelected = !!currentSelectionKey;
       selectedItemDisplay = currentSelectionKey;
@@ -421,13 +385,15 @@ function Dropdown({
   ]);
 
   return (
-    <DataElementWrapper className={`Dropdown__wrapper ${className} ${isOpen ? 'open' : ''}`} dataElement={dataElement}>
+    <DataElementWrapper id={id} className={`Dropdown__wrapper ${className} ${isOpen ? 'open' : ''}`} dataElement={dataElement}>
       {!displayButton &&
         <button
           className={classNames({
             'Dropdown': true,
             [className]: className,
           })}
+          aria-label={ariaLabel}
+          aria-expanded={isOpen}
           style={buttonStyle}
           onMouseDown={onToggle}
           onTouchEnd={onToggle}
@@ -441,7 +407,7 @@ function Dropdown({
             >
               {createDropdownButton(optionIsSelected ? selectedItemDisplay : (placeholder || ''))}
             </div>
-            <Icon className="arrow" glyph={`icon-chevron-${isOpen ? directionMap[arrowDirection] : arrowDirection}`} />
+            <Icon className="arrow" disabled={disabled} glyph={`icon-chevron-${isOpen ? directionMap[arrowDirection] : arrowDirection}`} />
           </div>
         </button>
       }
@@ -458,6 +424,7 @@ function Dropdown({
         style={maxHeight ? scrollItemsStyle : undefined}
         onKeyDown={onOverlayKeyDown}
       >
+        {showLabelInList && <div className="Dropdown__label">{t(`${translationPrefix}.dropdownLabel`)}</div>}
         {children ? React.cloneElement(children, { onClose }) :
           dropdownItems.length > 0 ?
             (columns > 1 ?
@@ -505,21 +472,6 @@ const displayDropdownAsList = (items, columns) => {
       </tbody>
     </table>
   );
-};
-
-const getImageIndexFromKey = (imageArray, key) => {
-  if (!imageArray || imageArray.length === 0) {
-    return -1;
-  }
-
-  let imageIndex = -1;
-  imageArray.forEach((image, index) => {
-    if (image.key === key) {
-      imageIndex = index;
-    }
-  });
-
-  return imageIndex;
 };
 
 Dropdown.propTypes = propTypes;

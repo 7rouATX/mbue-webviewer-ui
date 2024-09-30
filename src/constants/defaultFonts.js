@@ -2,5 +2,4 @@
 export default [
   'Helvetica',
   'Times New Roman',
-  'Nunito'
 ];

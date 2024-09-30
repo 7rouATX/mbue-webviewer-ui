@@ -7,10 +7,6 @@ import selectors from 'selectors';
 import core from 'core';
 import actions from 'actions';
 
-// mbue components
-// import VerticalToolBar from 'src/components/HorizontalToolBar';
-
-// apryse components
 import LogoBar from 'components/LogoBar';
 import Accessibility from 'components/Accessibility';
 import Header from 'components/Header';
@@ -25,6 +21,7 @@ import Wv3dPropertiesPanel from 'components/Wv3dPropertiesPanel';
 import AudioPlaybackPopup from 'components/AudioPlaybackPopup';
 import DocumentCropPopup from 'components/DocumentCropPopup';
 import SnippingToolPopup from '../SnippingToolPopup';
+import EmbeddedJSPopup from 'components/EmbeddedJSPopup';
 import FormFieldIndicatorContainer from 'components/FormFieldIndicator';
 import MultiTabEmptyPage from 'components/MultiTabEmptyPage';
 import MultiViewer from 'components/MultiViewer';
@@ -38,14 +35,13 @@ import BottomHeader from 'components/ModularComponents/BottomHeader';
 import TopHeader from 'components/ModularComponents/TopHeader';
 import FlyoutContainer from 'components/ModularComponents/FlyoutContainer';
 import RibbonOverflowFlyout from 'components/ModularComponents/RibbonOverflowFlyout';
-import GroupedToolsOverflowFlyout from 'components/ModularComponents/GroupedToolsOverflowFlyout';
 import ViewControlsFlyout from 'components/ModularComponents/ViewControls/ViewControlsFlyout';
-import MainMenu from 'components/ModularComponents/MainMenu/MainMenuFlyout';
 import ProgressModal from 'components/ProgressModal';
 import LazyLoadWrapper, { LazyLoadComponents } from 'components/LazyLoadWrapper';
 import useOnTextSelected from 'hooks/useOnTextSelected';
 import useOnContextMenuOpen from 'hooks/useOnContextMenuOpen';
 import useOnAnnotationPopupOpen from 'hooks/useOnAnnotationPopupOpen';
+import useOnAlignmentPopupOpen from 'hooks/useOnAlignmentPopupOpen';
 import useOnFormFieldAnnotationAddedOrSelected from 'hooks/useOnFormFieldAnnotationAddedOrSelected';
 import useOnFreeTextEdit from 'hooks/useOnFreeTextEdit';
 import useOnMeasurementToolOrAnnotationSelected from 'hooks/useOnMeasurementToolOrAnnotationSelected';
@@ -69,16 +65,22 @@ import Events from 'constants/events';
 import overlays from 'constants/overlays';
 import { panelNames } from 'constants/panel';
 import DataElements from 'constants/dataElement';
-import { defaultPanels } from '../../redux/modularComponents';
+import { defaultModularComponents, defaultModularHeaders, defaultPanels } from '../../redux/modularComponents';
+import {
+  defaultOfficeEditorModularComponents,
+  defaultOfficeEditorModularHeaders,
+  defaultOfficeEditorPanels,
+} from '../../redux/officeEditorModularComponents';
 
 import setLanguage from 'src/apis/setLanguage';
-
+import { loadDefaultFonts } from 'src/helpers/loadFont';
 import './App.scss';
 import LayersPanel from 'components/LayersPanel';
 import MultiViewerWrapper from 'components/MultiViewer/MultiViewerWrapper';
 import FeatureFlags from 'constants/featureFlags';
-
-import { MbueToolProvider } from 'src/context/MbueToolContext';
+import { PRIORITY_ONE } from 'constants/actionPriority';
+import TabsHeader from 'components/TabsHeader';
+import useTabFocus from 'hooks/useTabFocus';
 
 // TODO: Use constants
 const tabletBreakpoint = window.matchMedia('(min-width: 641px) and (max-width: 900px)');
@@ -100,6 +102,7 @@ const App = ({ removeEventHandlers }) => {
     notesInLeftPanel,
     isOfficeEditorMode,
     featureFlags,
+    isAccessibileMode,
   ] = useSelector((state) => [
     selectors.isInDesktopOnlyMode(state),
     selectors.isMultiViewerMode(state),
@@ -108,11 +111,19 @@ const App = ({ removeEventHandlers }) => {
     selectors.getNotesInLeftPanel(state),
     selectors.getIsOfficeEditorMode(state),
     selectors.getFeatureFlags(state),
+    selectors.isAccessibleMode(state),
   ], shallowEqual);
 
   const { customizableUI } = featureFlags;
+  // These hooks control behaviours regarding the opening and closing of panels and in the case
+  // of the redaction hook it creates a reference that tracks the redaction annotations
   useOnAnnotationCreateRubberStampToolMode();
   useOnAnnotationCreateSignatureToolMode();
+  if (isAccessibileMode) {
+    useTabFocus();
+  }
+  const { redactionAnnotationsList } = useOnRedactionAnnotationChanged();
+
   useEffect(() => {
     const isOfficeEditingEnabled = getHashParameters('enableOfficeEditing', false);
     if (isOfficeEditingEnabled && isMobileDevice) {
@@ -123,16 +134,42 @@ const App = ({ removeEventHandlers }) => {
   }, []);
 
   useEffect(() => {
+    loadDefaultFonts();
     const isCustomizableUIEnabled = getHashParameters('ui', 'default') === 'beta';
-    if (isCustomizableUIEnabled) {
-      dispatch(actions.setGenericPanels(defaultPanels));
-      // set panel widths for search and notes panel to 330px for the new UI
-      // we dont want to change this for the legacy panels at this time.
-      dispatch(actions.setPanelWidth(DataElements.SEARCH_PANEL, 330));
-      dispatch(actions.setPanelWidth(DataElements.NOTES_PANEL, 330));
-      dispatch(actions.enableFeatureFlag(FeatureFlags.CUSTOMIZABLE_UI));
+    const isOfficeEditingEnabled = getHashParameters('enableOfficeEditing', false);
+    if (!isCustomizableUIEnabled) {
+      return;
     }
+    if (isOfficeEditingEnabled) {
+      // set default UI for Office Editor
+      dispatch(actions.setModularHeadersAndComponents(defaultOfficeEditorModularComponents, defaultOfficeEditorModularHeaders));
+      dispatch(actions.setGenericPanels(defaultOfficeEditorPanels));
+      // set panel width for tracked changes panel to 330px for the new UI
+      dispatch(actions.setPanelWidth(DataElements.LEFT_PANEL, 330));
+    } else {
+      // set default UI for WebViewer
+      dispatch(actions.setModularHeadersAndComponents(defaultModularComponents, defaultModularHeaders));
+      dispatch(actions.setGenericPanels(defaultPanels));
+      // set panel width for notes panel to 330px for the new UI
+      dispatch(actions.setPanelWidth(DataElements.NOTES_PANEL, 330));
+    }
+    // set panel width for search panel to 330px for the new UI
+    // we dont want to change this for the legacy panels at this time.
+    dispatch(actions.setPanelWidth(DataElements.SEARCH_PANEL, 330));
+    dispatch(actions.enableFeatureFlag(FeatureFlags.CUSTOMIZABLE_UI));
   }, []);
+
+  useEffect(() => {
+    if (customizableUI) {
+      // These elements are disabled in the old UI and need to be enabled in the new UI
+      dispatch(actions.enableElements([
+        'layersPanel',
+        'layersPanelButton',
+        'bookmarksPanel',
+        'bookmarksPanelButton',
+      ], PRIORITY_ONE));
+    }
+  }, [customizableUI]);
 
   useEffect(() => {
     // To avoid race condition with window.dispatchEvent firing before window.addEventListener
@@ -287,10 +324,30 @@ const App = ({ removeEventHandlers }) => {
     return () => window.removeEventListener('loaderror', onError);
   }, []);
 
+  useEffect(() => {
+    // update cursor and selection properties for Office Editor custom UI
+    if (isOfficeEditorMode && customizableUI) {
+      const onCursorPropertiesUpdated = async (cursorProperties) => {
+        dispatch(actions.setOfficeEditorCursorProperties(cursorProperties));
+      };
+      const onSelectionPropertiesUpdated = (selectionProperties) => {
+        dispatch(actions.setOfficeEditorSelectionProperties(selectionProperties));
+      };
+
+      core.getDocument().addEventListener('cursorPropertiesUpdated', onCursorPropertiesUpdated);
+      core.getDocument().addEventListener('selectionPropertiesUpdated', onSelectionPropertiesUpdated);
+
+      return () => {
+        core.getDocument().removeEventListener('selectionPropertiesUpdated', onSelectionPropertiesUpdated);
+        core.getDocument().removeEventListener('cursorPropertiesUpdated', onCursorPropertiesUpdated);
+      };
+    }
+  }, [isOfficeEditorMode, customizableUI]);
+
   const renderPanel = (panelName, dataElement) => {
     switch (panelName) {
       case panelNames.OUTLINE:
-        return <LazyLoadWrapper Component={LazyLoadComponents.GenericOutlinesPanel} dataElement={dataElement} />;
+        return <LazyLoadWrapper Component={LazyLoadComponents.OutlinesPanel} dataElement={dataElement} />;
       case panelNames.SIGNATURE:
         return <LazyLoadWrapper Component={LazyLoadComponents.SignaturePanel} dataElement={dataElement} />;
       case panelNames.BOOKMARKS:
@@ -308,17 +365,19 @@ const App = ({ removeEventHandlers }) => {
       case panelNames.STYLE:
         return <LazyLoadWrapper Component={LazyLoadComponents.StylePanel} dataElement={dataElement} />;
       case panelNames.REDACTION:
-        return <LazyLoadWrapper Component={LazyLoadComponents.RedactionPanel} dataElement={dataElement} onOpenHook={useOnRedactionAnnotationChanged} />;
+        return <LazyLoadWrapper Component={LazyLoadComponents.RedactionPanel} dataElement={dataElement} redactionAnnotationsList={redactionAnnotationsList} isCustomPanel={true} />;
       case panelNames.SEARCH:
         return <LazyLoadWrapper Component={LazyLoadComponents.SearchPanel} dataElement={dataElement} />;
       case panelNames.NOTES:
-        return <LazyLoadWrapper Component={LazyLoadComponents.NotesPanel} dataElement={dataElement} />;
+        return <LazyLoadWrapper Component={LazyLoadComponents.NotesPanel} dataElement={dataElement} isCustomPanel={true} />;
       case panelNames.TABS:
         return <LazyLoadWrapper Component={LazyLoadComponents.TabPanel} dataElement={dataElement} />;
       case panelNames.SIGNATURE_LIST:
         return <LazyLoadWrapper Component={LazyLoadComponents.SignatureListPanel} dataElement={dataElement} />;
       case panelNames.RUBBER_STAMP:
         return <LazyLoadWrapper Component={LazyLoadComponents.RubberStampPanel} dataElement={dataElement} />;
+      case panelNames.PORTFOLIO:
+        return <LazyLoadWrapper Component={LazyLoadComponents.PortfolioPanel} dataElement={dataElement} />;
     }
   };
 
@@ -333,6 +392,7 @@ const App = ({ removeEventHandlers }) => {
               display={panel.dataElement}
               dataElement={panel.dataElement}
               render={panel.render}
+              isCustomPanel={true}
             />
           )}
         </Panel>
@@ -349,238 +409,212 @@ const App = ({ removeEventHandlers }) => {
           'is-web-component': window.isApryseWebViewerWebComponent,
         })}
       >
-        <MbueToolProvider>
-          <FlyoutContainer />
-          <RibbonOverflowFlyout />
-          <GroupedToolsOverflowFlyout />
-          <ViewControlsFlyout />
-          <MainMenu />
-          <Accessibility />
-          <Header />
-          {isOfficeEditorMode && (
+        <FlyoutContainer />
+        <RibbonOverflowFlyout />
+        <ViewControlsFlyout />
+        <Accessibility />
+        <Header />
+        {isOfficeEditorMode && !customizableUI && (
+          <LazyLoadWrapper
+            Component={LazyLoadComponents.OfficeEditorToolsHeader}
+            dataElement={DataElements.OFFICE_EDITOR_TOOLS_HEADER}
+          />
+        )}
+        {customizableUI && <TabsHeader/>}
+        <TopHeader />
+        <div className="content">
+          <LeftHeader />
+          {!customizableUI && <LazyLoadWrapper
+            Component={LazyLoadComponents.LeftPanel}
+            dataElement={DataElements.LEFT_PANEL}
+          />}
+          {panels}
+          {!isMultiViewerMode && <DocumentContainer />}
+          {window?.ResizeObserver && <MultiViewer />}
+          <RightHeader />
+          {!customizableUI && <RightPanel dataElement={DataElements.SEARCH_PANEL} onResize={(width) => dispatch(actions.setSearchPanelWidth(width))}>
             <LazyLoadWrapper
-              Component={LazyLoadComponents.OfficeEditorToolsHeader}
-              dataElement={DataElements.OFFICE_EDITOR_TOOLS_HEADER}
+              Component={LazyLoadComponents.SearchPanel}
+              dataElement={DataElements.SEARCH_PANEL}
             />
-          )}
-          <TopHeader />
-          <div className="content">
-            <LeftHeader />
-            {!customizableUI && <LazyLoadWrapper
-              Component={LazyLoadComponents.LeftPanel}
-              dataElement={DataElements.LEFT_PANEL}
+          </RightPanel>}
+          {!customizableUI && <RightPanel dataElement="notesPanel" onResize={(width) => dispatch(actions.setNotesPanelWidth(width))}>
+            {!notesInLeftPanel && <LazyLoadWrapper
+              Component={LazyLoadComponents.NotesPanel}
+              dataElement={DataElements.NOTES_PANEL}
             />}
-            {panels}
-            {!isMultiViewerMode && <DocumentContainer />}
-            {window?.ResizeObserver && <MultiViewer />}
-            {/* <VerticalToolBar /> */}
-            <RightHeader />
-            {!customizableUI && <RightPanel dataElement={DataElements.SEARCH_PANEL} onResize={(width) => dispatch(actions.setSearchPanelWidth(width))}>
-              <LazyLoadWrapper
-                Component={LazyLoadComponents.SearchPanel}
-                dataElement={DataElements.SEARCH_PANEL}
-              />
-            </RightPanel>}
-            {!customizableUI && <RightPanel dataElement="notesPanel" onResize={(width) => dispatch(actions.setNotesPanelWidth(width))}>
-              {!notesInLeftPanel && <LazyLoadWrapper
-                Component={LazyLoadComponents.NotesPanel}
-                dataElement={DataElements.NOTES_PANEL}
-              />}
-            </RightPanel>}
-            {!customizableUI && <RightPanel dataElement="redactionPanel" onResize={(width) => dispatch(actions.setRedactionPanelWidth(width))}>
-              <LazyLoadWrapper
-                Component={LazyLoadComponents.RedactionPanel}
-                dataElement={DataElements.REDACTION_PANEL}
-                onOpenHook={useOnRedactionAnnotationChanged} />
-            </RightPanel>}
-            <RightPanel dataElement="watermarkPanel" onResize={(width) => dispatch(actions.setWatermarkPanelWidth(width))}>
-              <WatermarkPanel />
-            </RightPanel>
-            <RightPanel
-              dataElement="wv3dPropertiesPanel"
-              onResize={(width) => dispatch(actions.setWv3dPropertiesPanelWidth(width))}
-            >
-              <Wv3dPropertiesPanel />
-            </RightPanel>
-            <MultiTabEmptyPage />
-            {!customizableUI && <RightPanel
-              dataElement="textEditingPanel"
-              onResize={(width) => dispatch(actions.setTextEditingPanelWidth(width))}
-            >
-              <TextEditingPanel />
-            </RightPanel>}
-            <MultiViewerWrapper>
-              <RightPanel dataElement="comparePanel" onResize={(width) => dispatch(actions.setComparePanelWidth(width))}>
-                <ComparePanel />
-              </RightPanel>
-            </MultiViewerWrapper>
-            <BottomHeader />
-          </div>
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.ViewControlsOverlay}
-            dataElement={DataElements.VIEW_CONTROLS_OVERLAY}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.MenuOverlay}
-            dataElement={DataElements.MENU_OVERLAY}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.ZoomOverlay}
-            dataElement={DataElements.ZOOM_OVERLAY}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.MbueToolMenu}
-            dataElement={DataElements.TOOL_COMMENT_MENU}
-            toolGroupName={'comment'}
-            menuElement={DataElements.TOOL_COMMENT_MENU}
-            buttonElement={DataElements.TOOL_COMMENT_OVERLAY_BUTTON}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.MbueToolMenu}
-            dataElement={DataElements.TOOL_DRAW_MENU}
-            toolGroupName={'draw'}
-            menuElement={DataElements.TOOL_DRAW_MENU}
-            buttonElement={DataElements.TOOL_DRAW_OVERLAY_BUTTON}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.MbueToolMenu}
-            dataElement={DataElements.TOOL_MEASURE_MENU}
-            toolGroupName={'measure'}
-            menuElement={DataElements.TOOL_MEASURE_MENU}
-            buttonElement={DataElements.TOOL_MEASURE_OVERLAY_BUTTON}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.MbueToolMenu}
-            dataElement={DataElements.TOOL_MOBILE_MENU}
-            toolGroupName={'mobile'}
-            menuElement={DataElements.TOOL_MOBILE_MENU}
-            buttonElement={DataElements.TOOL_MOBILE_OVERLAY_BUTTON}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.AnnotationContentOverlay}
-            dataElement={DataElements.ANNOTATION_CONTENT_OVERLAY}
-            onOpenHook={useOnAnnotationContentOverlayOpen}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.LinkAnnotationPopup}
-            dataElement={DataElements.LINK_ANNOTATION_POPUP}
-            onOpenHook={useOnLinkAnnotationPopupOpen}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.PageManipulationOverlay}
-            dataElement={DataElements.PAGE_MANIPULATION_OVERLAY}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.ThumbnailMoreOptionsPopup}
-            dataElement={DataElements.THUMBNAILS_CONTROL_MANIPULATE_POPUP}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.ThumbnailMoreOptionsPopupSmall}
-            dataElement={DataElements.THUMBNAILS_CONTROL_MANIPULATE_POPUP_SMALL}
-          />
-          <FormFieldIndicatorContainer />
-          {/* Popups */}
-          {/* AnnotationPopup should be the first so that other popups can lay on top of it */}
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.AnnotationPopup}
-            dataElement={DataElements.ANNOTATION_POPUP}
-            onOpenHook={useOnAnnotationPopupOpen}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.TextPopup}
-            dataElement={DataElements.TEXT_POPUP}
-            onOpenHook={useOnTextSelected}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.ContextMenuPopup}
-            dataElement={DataElements.CONTEXT_MENU_POPUP}
-            onOpenHook={useOnContextMenuOpen}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.FormFieldEditPopup}
-            dataElement={DataElements.FORM_FIELD_EDIT_POPUP}
-            onOpenHook={useOnFormFieldAnnotationAddedOrSelected}
-          />
-          {!customizableUI && (
+          </RightPanel>}
+          {!customizableUI && <RightPanel dataElement="redactionPanel" onResize={(width) => dispatch(actions.setRedactionPanelWidth(width))}>
             <LazyLoadWrapper
-              Component={LazyLoadComponents.RichTextPopup}
-              dataElement={DataElements.RICH_TEXT_POPUP}
-              onOpenHook={useOnFreeTextEdit}
-            />
-          )}
+              Component={LazyLoadComponents.RedactionPanel}
+              dataElement={DataElements.REDACTION_PANEL}
+              redactionAnnotationsList={redactionAnnotationsList} />
+          </RightPanel>}
+          <RightPanel dataElement="watermarkPanel" onResize={(width) => dispatch(actions.setWatermarkPanelWidth(width))}>
+            <WatermarkPanel />
+          </RightPanel>
+          <RightPanel
+            dataElement="wv3dPropertiesPanel"
+            onResize={(width) => dispatch(actions.setWv3dPropertiesPanelWidth(width))}
+          >
+            <Wv3dPropertiesPanel />
+          </RightPanel>
+          <MultiTabEmptyPage />
+          {!customizableUI && <RightPanel
+            dataElement="textEditingPanel"
+            onResize={(width) => dispatch(actions.setTextEditingPanelWidth(width))}
+          >
+            <TextEditingPanel />
+          </RightPanel>}
+          <MultiViewerWrapper>
+            <RightPanel dataElement="comparePanel" onResize={(width) => dispatch(actions.setComparePanelWidth(width))}>
+              <ComparePanel />
+            </RightPanel>
+          </MultiViewerWrapper>
+          <BottomHeader />
+        </div>
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.ViewControlsOverlay}
+          dataElement={DataElements.VIEW_CONTROLS_OVERLAY}
+        />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.MenuOverlay}
+          dataElement={DataElements.MENU_OVERLAY}
+        />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.ZoomOverlay}
+          dataElement={DataElements.ZOOM_OVERLAY}
+        />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.AnnotationContentOverlay}
+          dataElement={DataElements.ANNOTATION_CONTENT_OVERLAY}
+          onOpenHook={useOnAnnotationContentOverlayOpen}
+        />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.LinkAnnotationPopup}
+          dataElement={DataElements.LINK_ANNOTATION_POPUP}
+          onOpenHook={useOnLinkAnnotationPopupOpen}
+        />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.PageManipulationOverlay}
+          dataElement={DataElements.PAGE_MANIPULATION_OVERLAY}
+        />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.ThumbnailMoreOptionsPopup}
+          dataElement={DataElements.THUMBNAILS_CONTROL_MANIPULATE_POPUP}
+        />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.ThumbnailMoreOptionsPopupSmall}
+          dataElement={DataElements.THUMBNAILS_CONTROL_MANIPULATE_POPUP_SMALL}
+        />
+        <FormFieldIndicatorContainer />
+        {/* Popups */}
+        {/* AnnotationPopup should be the first so that other popups can lay on top of it */}
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.AnnotationPopup}
+          dataElement={DataElements.ANNOTATION_POPUP}
+          onOpenHook={useOnAnnotationPopupOpen}
+        />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.AlignmentPopup}
+          dataElement={DataElements.ANNOTATION_ALIGNMENT_POPUP}
+          onOpenHook={useOnAlignmentPopupOpen}
+        />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.TextPopup}
+          dataElement={DataElements.TEXT_POPUP}
+          onOpenHook={useOnTextSelected}
+        />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.ContextMenuPopup}
+          dataElement={DataElements.CONTEXT_MENU_POPUP}
+          onOpenHook={useOnContextMenuOpen}
+        />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.FormFieldEditPopup}
+          dataElement={DataElements.FORM_FIELD_EDIT_POPUP}
+          onOpenHook={useOnFormFieldAnnotationAddedOrSelected}
+        />
+        {!customizableUI && (
           <LazyLoadWrapper
-            Component={LazyLoadComponents.InlineCommentingPopup}
-            dataElement={DataElements.INLINE_COMMENT_POPUP}
-            onOpenHook={useOnInlineCommentPopupOpen}
+            Component={LazyLoadComponents.RichTextPopup}
+            dataElement={DataElements.RICH_TEXT_POPUP}
+            onOpenHook={useOnFreeTextEdit}
           />
-          <AudioPlaybackPopup />
-          <DocumentCropPopup />
-          <SnippingToolPopup />
-          {/* Modals */}
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.ScaleModal}
-            dataElement={DataElements.SCALE_MODAL}
-            onOpenHook={useOnMeasurementToolOrAnnotationSelected}
-          />
-          <LazyLoadWrapper Component={LazyLoadComponents.ContentEditLinkModal} dataElement={DataElements.CONTENT_EDIT_LINK_MODAL} />
-          <LazyLoadWrapper Component={LazyLoadComponents.SignatureModal} dataElement={DataElements.SIGNATURE_MODAL} />
-          <LazyLoadWrapper Component={LazyLoadComponents.PrintModal} dataElement={DataElements.PRINT_MODAL} />
-          <LazyLoadWrapper Component={LazyLoadComponents.ErrorModal} dataElement={DataElements.ERROR_MODAL} />
-          <LazyLoadWrapper Component={LazyLoadComponents.PasswordModal} dataElement={DataElements.PASSWORD_MODAL} />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.CreateStampModal}
-            dataElement={DataElements.CUSTOM_STAMP_MODAL}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.PageReplacementModal}
-            dataElement={DataElements.PAGE_REPLACEMENT_MODAL}
-          />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.LinkModal}
-            dataElement={DataElements.LINK_MODAL}
-            onOpenHook={useOnRightClickAnnotation}
-          />
-          <LazyLoadWrapper Component={LazyLoadComponents.FilterAnnotModal} dataElement={DataElements.FILTER_MODAL} />
-          <LazyLoadWrapper
-            Component={LazyLoadComponents.PageRedactionModal}
-            dataElement={DataElements.PAGE_REDACT_MODAL}
-          />
-          <LazyLoadWrapper Component={LazyLoadComponents.CalibrationModal} dataElement={DataElements.CALIBRATION_MODAL} />
-          <LazyLoadWrapper Component={LazyLoadComponents.SettingsModal} dataElement={DataElements.SETTINGS_MODAL} />
-          <LazyLoadWrapper Component={LazyLoadComponents.SaveModal} dataElement={DataElements.SAVE_MODAL} />
-          <LazyLoadWrapper Component={LazyLoadComponents.InsertPageModal} dataElement={DataElements.INSERT_PAGE_MODAL} />
-          <LazyLoadWrapper Component={LazyLoadComponents.LoadingModal} dataElement={DataElements.LOADING_MODAL} />
+        )}
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.InlineCommentingPopup}
+          dataElement={DataElements.INLINE_COMMENT_POPUP}
+          onOpenHook={useOnInlineCommentPopupOpen}
+        />
+        <AudioPlaybackPopup />
+        <DocumentCropPopup />
+        <SnippingToolPopup />
+        {/* Modals */}
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.ScaleModal}
+          dataElement={DataElements.SCALE_MODAL}
+          onOpenHook={useOnMeasurementToolOrAnnotationSelected}
+        />
+        <LazyLoadWrapper Component={LazyLoadComponents.ContentEditLinkModal} dataElement={DataElements.CONTENT_EDIT_LINK_MODAL} />
+        <LazyLoadWrapper Component={LazyLoadComponents.SignatureModal} dataElement={DataElements.SIGNATURE_MODAL} />
+        <LazyLoadWrapper Component={LazyLoadComponents.PrintModal} dataElement={DataElements.PRINT_MODAL} />
+        <LazyLoadWrapper Component={LazyLoadComponents.ErrorModal} dataElement={DataElements.ERROR_MODAL} />
+        <LazyLoadWrapper Component={LazyLoadComponents.PasswordModal} dataElement={DataElements.PASSWORD_MODAL} />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.CreateStampModal}
+          dataElement={DataElements.CUSTOM_STAMP_MODAL}
+        />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.PageReplacementModal}
+          dataElement={DataElements.PAGE_REPLACEMENT_MODAL}
+        />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.LinkModal}
+          dataElement={DataElements.LINK_MODAL}
+          onOpenHook={useOnRightClickAnnotation}
+        />
+        <LazyLoadWrapper Component={LazyLoadComponents.FilterAnnotModal} dataElement={DataElements.FILTER_MODAL} />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.PageRedactionModal}
+          dataElement={DataElements.PAGE_REDACT_MODAL}
+        />
+        <LazyLoadWrapper Component={LazyLoadComponents.CalibrationModal} dataElement={DataElements.CALIBRATION_MODAL} />
+        <LazyLoadWrapper Component={LazyLoadComponents.SettingsModal} dataElement={DataElements.SETTINGS_MODAL} />
+        <LazyLoadWrapper Component={LazyLoadComponents.SaveModal} dataElement={DataElements.SAVE_MODAL} />
+        <LazyLoadWrapper Component={LazyLoadComponents.InsertPageModal} dataElement={DataElements.INSERT_PAGE_MODAL} />
+        <LazyLoadWrapper Component={LazyLoadComponents.LoadingModal} dataElement={DataElements.LOADING_MODAL} />
 
-          {
-            /*
-              There were issues appearing in WebViewer BIM add-on with lazy loading ProgressModal.
-              The BIM add-on relies on ProgressModal styling which wouldn't not get loaded explicitly.
-              This caused styling issues when loading a 3D model and would impact the UI of the BIM add-on.
+        {
+          /*
+            There were issues appearing in WebViewer BIM add-on with lazy loading ProgressModal.
+            The BIM add-on relies on ProgressModal styling which wouldn't not get loaded explicitly.
+            This caused styling issues when loading a 3D model and would impact the UI of the BIM add-on.
 
-              See https://apryse.atlassian.net/browse/WVR-3094
-            */
-          }
-          <ProgressModal />
+            See https://apryse.atlassian.net/browse/WVR-3094
+          */
+        }
+        <ProgressModal />
 
-          <LazyLoadWrapper Component={LazyLoadComponents.WarningModal} dataElement={DataElements.WARNING_MODAL} />
-          <LazyLoadWrapper Component={LazyLoadComponents.Model3DModal} dataElement={DataElements.MODEL3D_MODAL} />
+        <LazyLoadWrapper Component={LazyLoadComponents.WarningModal} dataElement={DataElements.WARNING_MODAL} />
+        <LazyLoadWrapper Component={LazyLoadComponents.Model3DModal} dataElement={DataElements.MODEL3D_MODAL} />
+        <LazyLoadWrapper
+          Component={LazyLoadComponents.ColorPickerModal}
+          dataElement={DataElements.COLOR_PICKER_MODAL}
+        />
+        <LazyLoadWrapper Component={LazyLoadComponents.OpenFileModal} dataElement={DataElements.OPEN_FILE_MODAL} />
+        {customModals.length > 0 && (
+          <LazyLoadWrapper Component={LazyLoadComponents.CustomModal} dataElement={DataElements.CUSTOM_MODAL} />
+        )}
+        {core.isFullPDFEnabled() && (
           <LazyLoadWrapper
-            Component={LazyLoadComponents.ColorPickerModal}
-            dataElement={DataElements.COLOR_PICKER_MODAL}
+            Component={LazyLoadComponents.SignatureValidationModal}
+            dataElement={DataElements.SIGNATURE_VALIDATION_MODAL}
           />
-          <LazyLoadWrapper Component={LazyLoadComponents.OpenFileModal} dataElement={DataElements.OPEN_FILE_MODAL} />
-          {customModals.length > 0 && (
-            <LazyLoadWrapper Component={LazyLoadComponents.CustomModal} dataElement={DataElements.CUSTOM_MODAL} />
-          )}
-          {core.isFullPDFEnabled() && (
-            <LazyLoadWrapper
-              Component={LazyLoadComponents.SignatureValidationModal}
-              dataElement={DataElements.SIGNATURE_VALIDATION_MODAL}
-            />
-          )}
-          <LogoBar />
-          <LazyLoadWrapper Component={LazyLoadComponents.CreatePortfolioModal} dataElement={DataElements.CREATE_PORTFOLIO_MODAL} />
-        </MbueToolProvider>
+        )}
+        <LogoBar />
+        <LazyLoadWrapper Component={LazyLoadComponents.CreatePortfolioModal} dataElement={DataElements.CREATE_PORTFOLIO_MODAL} />
+        <EmbeddedJSPopup />
       </div>
 
       <PrintHandler />

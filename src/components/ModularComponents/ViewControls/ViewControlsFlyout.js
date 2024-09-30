@@ -26,36 +26,18 @@ const ViewControlsFlyout = () => {
   ] = useSelector((state) => [
     selectors.getTotalPages(state),
     selectors.getDisplayMode(state),
-    selectors.isElementDisabled(state, 'viewControlsFlyout'),
+    selectors.isElementDisabled(state, DataElements.VIEWER_CONTROLS_FLYOUT),
     selectors.isReaderMode(state),
     selectors.isMultiViewerMode(state),
     selectors.isFullScreen(state),
     selectors.getActiveDocumentViewerKey(state),
     selectors.getIsMultiTab(state),
     selectors.getIsMultiViewerModeAvailable(state),
-    selectors.getFlyout(state, 'viewControlsFlyout')
+    selectors.getFlyout(state, DataElements.VIEWER_CONTROLS_FLYOUT)
   ]);
 
   const totalPageThreshold = 1000;
   let isPageTransitionEnabled = totalPages < totalPageThreshold;
-
-  useLayoutEffect(() => {
-    const viewControlsFlyout = {
-      dataElement: 'viewControlsFlyout',
-      className: 'ViewControlsFlyout',
-      items: getViewControlsFlyoutItems()
-    };
-
-    if (!currentFlyout) {
-      dispatch(actions.addFlyout(viewControlsFlyout));
-    } else {
-      dispatch(actions.updateFlyout(viewControlsFlyout.dataElement, viewControlsFlyout));
-    }
-  }, [isFullScreen, isMultiViewerModeAvailable, isMultiViewerMode, displayMode]);
-
-  if (isDisabled) {
-    return;
-  }
 
   const documentViewer = core.getDocumentViewer();
   const displayModeManager = documentViewer?.getDisplayModeManager();
@@ -92,6 +74,7 @@ const ViewControlsFlyout = () => {
       return;
     }
     enterReaderMode(store);
+    dispatch(actions.closeElement(DataElements.VIEWER_CONTROLS_FLYOUT));
   };
 
   let pageTransition;
@@ -220,6 +203,24 @@ const ViewControlsFlyout = () => {
 
     return viewControlsFlyoutItems;
   };
+
+  useLayoutEffect(() => {
+    const viewControlsFlyout = {
+      dataElement: DataElements.VIEWER_CONTROLS_FLYOUT,
+      className: 'ViewControlsFlyout',
+      items: getViewControlsFlyoutItems()
+    };
+
+    if (!currentFlyout) {
+      dispatch(actions.addFlyout(viewControlsFlyout));
+    } else {
+      dispatch(actions.updateFlyout(viewControlsFlyout.dataElement, viewControlsFlyout));
+    }
+  }, [isFullScreen, isMultiViewerModeAvailable, isMultiViewerMode, displayMode, isReaderMode]);
+
+  if (isDisabled) {
+    return;
+  }
 
   return null;
 };

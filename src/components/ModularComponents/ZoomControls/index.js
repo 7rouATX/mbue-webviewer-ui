@@ -1,3 +1,3 @@
-import ZoomControls from './ZoomControlsContainer';
+import ZoomControlsContainer from './ZoomControlsContainer';
 
-export default ZoomControls;
+export default ZoomControlsContainer;

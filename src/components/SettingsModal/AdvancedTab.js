@@ -146,7 +146,7 @@ const AdvancedTab = () => {
           keywords={getSectionKeywords(sectionTitle, sectionItems)}
         >
           <div className="setting-section">
-            <div className="setting-label">{sectionTitle}</div>
+            <div className="setting-label"><label>{sectionTitle}</label></div>
             {sectionItems.map((item) => (
               <SearchWrapper
                 key={item.label}

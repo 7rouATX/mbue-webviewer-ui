@@ -3,6 +3,7 @@ import selectors from 'selectors';
 
 import { parse } from 'helpers/cssVariablesParser';
 
+import modularUILightModeString from '!!raw-loader!../constants/lightWCAG.scss';
 import lightModeString from '!!raw-loader!../constants/light.scss';
 import highContastLightModeString from '!!raw-loader!../constants/highContrastLight.scss';
 import darkModeString from '!!raw-loader!../constants/dark.scss';
@@ -25,15 +26,19 @@ WebViewer(...)
 export default (store) => {
   let previousActiveTheme = Theme.LIGHT; // default
   let previousIsHighContrastMode = false; // default
+  let previousIsCustomizableUI = false; // default
 
   store.subscribe(() => {
-    const activeTheme = selectors.getActiveTheme(store.getState());
-    const isHighContrastMode = selectors.getIsHighContrastMode(store.getState());
+    const state = store.getState();
+    const activeTheme = selectors.getActiveTheme(state);
+    const isHighContrastMode = selectors.getIsHighContrastMode(state);
+    const isCustomizableUI = state.featureFlags.customizableUI;
 
-    if (previousActiveTheme !== activeTheme || previousIsHighContrastMode !== isHighContrastMode || window.isApryseWebViewerWebComponent) {
+    if (previousActiveTheme !== activeTheme || previousIsHighContrastMode !== isHighContrastMode || window.isApryseWebViewerWebComponent || previousIsCustomizableUI !== isCustomizableUI) {
       previousActiveTheme = activeTheme;
       previousIsHighContrastMode = isHighContrastMode;
-      updateColors(activeTheme, isHighContrastMode);
+      previousIsCustomizableUI = isCustomizableUI;
+      updateColors(activeTheme, isHighContrastMode, isCustomizableUI);
     }
   });
   return (theme) => {
@@ -54,8 +59,10 @@ const setVariables = (themeVarString = '') => {
   });
 };
 
-const updateColors = (activeTheme, isHighContrastMode) => {
-  if (activeTheme === Theme.LIGHT) {
+const updateColors = (activeTheme, isHighContrastMode, isCustomizableUI) => {
+  if (isCustomizableUI) {
+    setVariables(modularUILightModeString);
+  } else if (activeTheme === Theme.LIGHT) {
     setVariables(isHighContrastMode ? highContastLightModeString : lightModeString);
   } else if (activeTheme === Theme.DARK) {
     setVariables(isHighContrastMode ? highContrastDarkModeString : darkModeString);

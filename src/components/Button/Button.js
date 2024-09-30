@@ -32,18 +32,18 @@ const propTypes = {
   isSubmitType: PropTypes.bool,
   /** Will override translated title if both given. */
   ariaLabel: PropTypes.string,
+  ariaControls: PropTypes.string,
   role: PropTypes.string,
   hideTooltipShortcut: PropTypes.bool,
   useI18String: PropTypes.bool,
   shouldPassActiveDocumentViewerKeyToOnClickHandler: PropTypes.bool,
-  forceTooltipPosition: PropTypes.string,
-  children: PropTypes.element
 };
 
 const Button = (props) => {
-  const [removeElement, customOverrides = {}, activeDocumentViewerKey = 1] = useSelector(
+  const [removeElement, isCustomUI, customOverrides = {}, activeDocumentViewerKey = 1] = useSelector(
     (state) => [
       selectors.isElementDisabled(state, props.dataElement),
+      selectors.getFeatureFlags(state)?.customizableUI,
       selectors.getCustomElementOverrides(state, props.dataElement),
       selectors.getActiveDocumentViewerKey(state),
     ],
@@ -70,6 +70,7 @@ const Button = (props) => {
     title,
     style,
     ariaLabel,
+    ariaControls,
     role,
     strokeColor,
     fillColor,
@@ -80,7 +81,6 @@ const Button = (props) => {
     hideOnClick,
     shouldPassActiveDocumentViewerKeyToOnClickHandler,
     onClickAnnouncement,
-    children
   } = { ...props, ...customOverrides };
   const [t] = useTranslation();
 
@@ -92,6 +92,7 @@ const Button = (props) => {
   }
 
   const aLabel = ariaLabel || (title ? t(title) : undefined);
+  const aControls = ariaControls || '';
 
   const shortcutKey = title ? title.slice(title.indexOf('.') + 1) : undefined;
   const ariaKeyshortcuts = shortcutKey ? shortcutAria(shortcutKey) : undefined;
@@ -125,7 +126,7 @@ const Button = (props) => {
   const isGlyph =
     img && !isBase64 && (!img.includes('.') || img.startsWith('<svg'));
   const shouldRenderTooltip = !!title;
-  const buttonChildren = (
+  const children = (
     <button
       className={classNames({
         Button: true,
@@ -134,6 +135,8 @@ const Button = (props) => {
         [mediaQueryClassName]: mediaQueryClassName,
         [className]: className,
         ...customOverrideClasses,
+        'modular-ui': isCustomUI,
+        'icon-only': isGlyph && !label,
       })}
       style={style}
       data-element={dataElement}
@@ -144,9 +147,11 @@ const Button = (props) => {
       onDoubleClick={actuallyDisabled ? NOOP : onDoubleClick}
       onMouseUp={actuallyDisabled ? NOOP : onMouseUp}
       aria-label={aLabel}
+      aria-controls={aControls}
       role={role}
       tabIndex={tabIndex}
       aria-keyshortcuts={ariaKeyshortcuts}
+      aria-expanded={isActive}
       type={isSubmitType ? 'submit' : 'button'}
       disabled={actuallyDisabled}
     >
@@ -166,9 +171,6 @@ const Button = (props) => {
           <span>{t(label)}</span> :
           <span>{label}</span>)
       }
-      {
-        children
-      }
     </button>
   );
 
@@ -179,10 +181,10 @@ const Button = (props) => {
       forcePosition={forceTooltipPosition}
       hideOnClick={hideOnClick}
     >
-      {buttonChildren}
+      {children}
     </Tooltip>
   ) : (
-    buttonChildren
+    children
   );
 };
 

@@ -35,6 +35,13 @@
       }
     }
   }
+  
+  &.modular-ui {
+    .Button:hover {
+      border: 1px solid var(--focus-border);
+      background: var(--tools-button-hover);
+    }
+  }
 
   .rotate-button {
     grid-area: rotate;

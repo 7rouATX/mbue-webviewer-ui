@@ -4,6 +4,7 @@ import actions from 'actions';
 import selectors from 'selectors';
 import core from 'core';
 import DataElements from 'constants/dataElement';
+import debounce from 'lodash/debounce';
 
 export default function useOnInlineCommentPopupOpen() {
   const [
@@ -13,6 +14,7 @@ export default function useOnInlineCommentPopupOpen() {
     activeLeftPanel,
     inlineCommentFilter,
     activeDocumentViewerKey,
+    isOfficeEditorMode,
   ] = useSelector(
     (state) => [
       selectors.isElementOpen(state, DataElements.NOTES_PANEL),
@@ -21,6 +23,7 @@ export default function useOnInlineCommentPopupOpen() {
       selectors.getActiveLeftPanel(state),
       selectors.getInlineCommentFilter(state),
       selectors.getActiveDocumentViewerKey(state),
+      selectors.getIsOfficeEditorMode(state),
     ],
     shallowEqual,
   );
@@ -28,9 +31,10 @@ export default function useOnInlineCommentPopupOpen() {
 
   const [annotation, setAnnotation] = useState(null);
   const [isFreeTextAnnotationAdded, setFreeTextAnnotationAdded] = useState(false);
+  const [reopenFlag, setReopenFlag] = useState(false);
   const { ToolNames } = window.Core.Tools;
 
-  const isNotesPanelOpenOrActive = isNotesPanelOpen || (notesInLeftPanel && leftPanelOpen && activeLeftPanel === 'notesPanel');
+  const isNotesPanelOpenOrActive = isNotesPanelOpen || (notesInLeftPanel && leftPanelOpen && (activeLeftPanel === 'notesPanel' || isOfficeEditorMode));
 
   const closeAndReset = () => {
     dispatch(actions.closeElement(DataElements.INLINE_COMMENT_POPUP));
@@ -50,17 +54,17 @@ export default function useOnInlineCommentPopupOpen() {
     };
 
     core.addEventListener('annotationDoubleClicked', onAnnotationDoubleClicked, null, activeDocumentViewerKey);
-    return () => core.removeEventListener('annotationDoubleClicked', onAnnotationDoubleClicked, null, activeDocumentViewerKey);
+    return () => core.removeEventListener('annotationDoubleClicked', onAnnotationDoubleClicked, activeDocumentViewerKey);
   }, [activeDocumentViewerKey]);
 
   useEffect(() => {
     const onAnnotationSelected = (annotations, action) => {
       const selectedAnnotationTool = annotations[0].ToolName;
       const shouldSetCommentingAnnotation =
-        action === 'selected'
+        (action === 'selected')
         && annotations.length
         && !isFreeTextAnnotationAdded
-        && selectedAnnotationTool !== ToolNames.CROP;
+        && (selectedAnnotationTool !== ToolNames.CROP);
       if (shouldSetCommentingAnnotation) {
         setAnnotation(annotations[0]);
       }
@@ -75,7 +79,7 @@ export default function useOnInlineCommentPopupOpen() {
 
     core.addEventListener('annotationSelected', onAnnotationSelected, null, activeDocumentViewerKey);
     return () => {
-      core.removeEventListener('annotationSelected', onAnnotationSelected, null, activeDocumentViewerKey);
+      core.removeEventListener('annotationSelected', onAnnotationSelected, activeDocumentViewerKey);
     };
   }, [annotation, isFreeTextAnnotationAdded, activeDocumentViewerKey]);
 
@@ -87,10 +91,10 @@ export default function useOnInlineCommentPopupOpen() {
       // so this component will close due to useOnClickOutside
       // this handler is used to make sure that if we click on the selected annotation, this component will show up again
       const annotUnderMouse = core.getAnnotationByMouseEvent(e, activeDocumentViewerKey);
-
       if (annotation) {
         if (!annotUnderMouse) {
           closeAndReset();
+          return;
         }
 
         if (core.isAnnotationSelected(annotUnderMouse) && annotUnderMouse !== annotation) {
@@ -110,8 +114,8 @@ export default function useOnInlineCommentPopupOpen() {
     core.addEventListener('mouseLeftUp', onMouseLeftUp, null, activeDocumentViewerKey);
     core.addEventListener('annotationChanged', onAnnotationChanged, null, activeDocumentViewerKey);
     return () => {
-      core.removeEventListener('mouseLeftUp', onMouseLeftUp, null, activeDocumentViewerKey);
-      core.removeEventListener('annotationChanged', onAnnotationChanged, null, activeDocumentViewerKey);
+      core.removeEventListener('mouseLeftUp', onMouseLeftUp, activeDocumentViewerKey);
+      core.removeEventListener('annotationChanged', onAnnotationChanged, activeDocumentViewerKey);
     };
   }, [annotation, activeDocumentViewerKey]);
 
@@ -119,7 +123,18 @@ export default function useOnInlineCommentPopupOpen() {
     if (!isNotesPanelOpenOrActive && annotation && inlineCommentFilter(annotation)) {
       dispatch(actions.openElement(DataElements.INLINE_COMMENT_POPUP));
     }
-  }, [annotation, inlineCommentFilter]);
+    // reopenFlag is needed here in order to re-open the popup on scroll
+  }, [annotation, inlineCommentFilter, reopenFlag]);
+
+  useEffect(() => {
+    const scrollViewElement = core.getScrollViewElement(activeDocumentViewerKey);
+    const onScroll = debounce(() => {
+      setReopenFlag((flag) => !flag);
+    }, 100);
+
+    scrollViewElement?.addEventListener('scroll', onScroll);
+    return () => scrollViewElement?.removeEventListener('scroll', onScroll);
+  }, [activeDocumentViewerKey]);
 
   return { annotation, closeAndReset };
 }

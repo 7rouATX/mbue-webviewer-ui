@@ -9,23 +9,34 @@ import PropTypes from 'prop-types';
 import './TabPanel.scss';
 import Button from 'components/Button';
 import Element from 'components/Element';
-import ThumbnailsPanel from 'components/ThumbnailsPanel';
-import GenericOutlinesPanel from '../GenericOutlinesPanel';
-import BookmarksPanel from 'components/BookmarksPanel';
-import LayersPanel from 'components/LayersPanel';
 import CustomElement from 'components/CustomElement';
 import ToggleElementButton from 'components/ModularComponents/ToggleElementButton';
 import { panelNames, panelData } from 'constants/panel';
-import StylePanel from 'components/StylePanel/StylePanel';
-import FileAttachmentPanel from 'components/FileAttachmentPanel';
-import SignaturePanel from 'components/SignaturePanel';
-import TextEditingPanel from 'components/TextEditingPanel';
+import PortfolioPanel from 'components/PortfolioPanel';
 import DataElements from 'constants/dataElement';
 import core from 'core';
+import useOnRedactionAnnotationChanged from 'hooks/useOnRedactionAnnotationChanged';
+import LayersPanel from 'components/LayersPanel';
+import TextEditingPanel from 'components/TextEditingPanel';
+import MultiViewerWrapper from 'components/MultiViewer/MultiViewerWrapper';
+import ComparePanel from 'components/MultiViewer/ComparePanel';
+import OutlinesPanel from 'components/OutlinesPanel';
+import SignaturePanel from 'components/SignaturePanel';
+import BookmarksPanel from 'components/BookmarksPanel';
+import FileAttachmentPanel from 'components/FileAttachmentPanel';
+import ThumbnailsPanel from 'components/ThumbnailsPanel';
+import StylePanel from 'components/StylePanel';
+import RedactionPanel from 'components/RedactionPanel';
+import SearchPanel from 'components/SearchPanel';
+import NotesPanel from 'components/NotesPanel';
+import SignatureListPanel from 'components/SignatureListPanel';
+import RubberStampPanel from 'components/RubberStampPanel';
+import { isMobileSize } from 'helpers/getDeviceSize';
 
 const TabPanel = ({ dataElement: tabPanelDataElement }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation();
+  const isMobile = isMobileSize();
   const tabPanelHeaderRef = useRef();
   const moreButtonRef = useRef();
   const FLYOUT_NAME = `${tabPanelDataElement}-flyout`;
@@ -46,6 +57,7 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
     bookmarks,
     isBookmarkPanelEnabled,
     isBookmarkIconShortcutVisible,
+    isPortfolioPanelDisabled,
   ] = useSelector(
     (state) => [
       selectors.getGenericPanels(state),
@@ -54,29 +66,47 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
       selectors.getBookmarks(state),
       !selectors.isElementDisabled(state, DataElements.BOOKMARKS_PANEL),
       selectors.isBookmarkIconShortcutVisible(state),
+      selectors.isElementDisabled(state, DataElements.PORTFOLIO_PANEL),
     ],
   );
 
+  const { redactionAnnotationsList } = useOnRedactionAnnotationChanged();
+
   const panelsList = genericPanels.find((panel) => panel.dataElement === tabPanelDataElement).panelsList;
 
-  const renderPanel = (panel) => {
-    switch (panel) {
-      case panelNames.THUMBNAIL:
-        return <ThumbnailsPanel panelSelector={`${activeCustomPanel}-tab-panel`} />;
+  const renderPanel = (panelName, dataElement) => {
+    switch (panelName) {
       case panelNames.OUTLINE:
-        return <GenericOutlinesPanel />;
-      case panelNames.BOOKMARKS:
-        return <BookmarksPanel />;
-      case panelNames.LAYERS:
-        return <LayersPanel />;
-      case panelNames.STYLE:
-        return <StylePanel />;
+        return <OutlinesPanel dataElement={dataElement}/>;
       case panelNames.SIGNATURE:
-        return <SignaturePanel />;
+        return <SignaturePanel dataElement={dataElement}/>;
+      case panelNames.BOOKMARKS:
+        return <BookmarksPanel dataElement={dataElement}/>;
       case panelNames.FILE_ATTACHMENT:
-        return <FileAttachmentPanel />;
+        return <FileAttachmentPanel dataElement={dataElement}/>;
+      case panelNames.THUMBNAIL:
+        return <ThumbnailsPanel panelSelector={dataElement} parentDataElement={tabPanelDataElement}/>;
+      case panelNames.LAYERS:
+        return <LayersPanel/>;
       case panelNames.TEXT_EDITING:
-        return <TextEditingPanel />;
+        return <TextEditingPanel dataElement={dataElement}/>;
+      case panelNames.PORTFOLIO:
+        return <PortfolioPanel />;
+      case panelNames.CHANGE_LIST:
+        return <MultiViewerWrapper><ComparePanel dataElement={dataElement}/></MultiViewerWrapper>;
+      case panelNames.STYLE:
+        return <StylePanel dataElement={dataElement}/>;
+      case panelNames.REDACTION:
+        return <RedactionPanel dataElement={dataElement} redactionAnnotationsList={redactionAnnotationsList} isCustomPanel={true}/>;
+      case panelNames.SEARCH:
+        return <SearchPanel dataElement={dataElement} parentDataElement={tabPanelDataElement}/>;
+      case panelNames.NOTES:
+        return <NotesPanel dataElement={dataElement} parentDataElement={tabPanelDataElement} isCustomPanel={true}
+          isCustomPanelOpen={true}/>;
+      case panelNames.SIGNATURE_LIST:
+        return <SignatureListPanel dataElement={dataElement}/>;
+      case panelNames.RUBBER_STAMP:
+        return <RubberStampPanel dataElement={dataElement}/>;
       default:
         return <div></div>;
     }
@@ -95,6 +125,9 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
   const getPanelsObjectToRender = () => {
     const panelsToRender = {};
     panelsList?.forEach((panel, index) => {
+      if (panel.render === panelNames.PORTFOLIO && isPortfolioPanelDisabled) {
+        return;
+      }
       if (panel.icon) {
         setIconFlag(true);
       }
@@ -105,7 +138,7 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
       const presetPanels = Object.values(panelNames);
       // Case it is a preset panel
       if (typeof panelRenderer === 'string') {
-        const customPanel = genericPanels.find((customPanel) => customPanel.dataElement === panelRenderer);
+        const customPanel = genericPanels.find((customPanel) => [customPanel.render, customPanel.dataElement].includes(panelRenderer));
 
         if (!customPanel) {
           console.warn(`Panel ${panelRenderer} is not a valid custom panel`);
@@ -120,7 +153,7 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
             icon: panel.icon ?? panelInfo.icon,
             sortIndex: index,
             tabPanel: tabPanelDataElement,
-            render: renderPanel(customPanel.render)
+            render: renderPanel(customPanel.render, `${customPanel.dataElement}-tab-panel`)
           };
           // preset panels may not have these explicitly set by the user
           // since they have their own defaults
@@ -154,6 +187,8 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
         };
       }
     });
+
+    setVisiblePanelTabs(Object.keys(panelsToRender));
     return panelsToRender;
   };
 
@@ -166,6 +201,7 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
   };
 
   const setOverflowFlyout = () => {
+
     const flyout = {
       dataElement: FLYOUT_NAME,
       className: 'tabPanelOverflowFlyout',
@@ -222,34 +258,34 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
     return itemsToHide;
   };
 
-  const getAvailableSpace = (itemsShown, headerRect) => {
+  const calculateAvailableSpace = (itemsShown, headerRect) => {
     const lastItemRect = itemsShown[itemsShown.length - 1]?.getBoundingClientRect();
-    const lastItemEnd = lastItemRect?.right;
-    const parentRectEnd = headerRect?.right;
+    const lastItemEnd = lastItemRect?.right || 0;
+    const parentRectEnd = headerRect?.right || 0;
 
     return parentRectEnd - lastItemEnd;
   };
 
   const handleTabPanelElements = () => {
     dispatch(actions.closeElements([FLYOUT_NAME]));
-    const itemsShown = tabPanelHeaderRef?.current?.querySelectorAll('.tabPanelButton');
-    const headerRect = tabPanelHeaderRef.current.getBoundingClientRect();
-    const availableSpace = getAvailableSpace(itemsShown, headerRect);
-    const moreButtonRect = moreButtonRef.current.getBoundingClientRect();
-    const sizeNeededForButton = moreButtonRect.width;
 
-    if (availableSpace < sizeNeededForButton && visiblePanelTabs.length > 1) {
-      const minAvailableSpaceRequired = availableSpace - sizeNeededForButton;
+    const itemsShown = Array.from(tabPanelHeaderRef?.current?.querySelectorAll('.tabPanelButton'));
+    const headerRect = tabPanelHeaderRef.current.getBoundingClientRect();
+    const availableSpace = calculateAvailableSpace(itemsShown, headerRect);
+    const moreButtonRect = moreButtonRef.current.getBoundingClientRect();
+    const sizeNeededForMoreButton = moreButtonRect.width;
+
+    if (availableSpace < sizeNeededForMoreButton && visiblePanelTabs.length > 1) {
+      const minAvailableSpaceRequired = availableSpace - sizeNeededForMoreButton;
       const itemsToHide = getItemsToHide(visiblePanelTabs, itemsShown, minAvailableSpaceRequired);
       moveItemsToOverflow(itemsToHide);
     } else if (overflowItems.length > 0) {
-      const shownItems = [].slice.call(itemsShown);
-      const largestItem = shownItems.reduce((largestItem, item) => {
+      const largestItem = itemsShown.reduce((largestItem, item) => {
         return largestItem.getBoundingClientRect().width > item.getBoundingClientRect().width ? largestItem : item;
       });
 
       const spaceForLargestItem = largestItem.getBoundingClientRect().width;
-      if (availableSpace > spaceForLargestItem + sizeNeededForButton) {
+      if (availableSpace > spaceForLargestItem + sizeNeededForMoreButton) {
         moveItemsToContainer([overflowItems[0]]);
       }
     }
@@ -258,7 +294,9 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
 
   useEffect(() => {
     setPanelsObject(getPanelsObjectToRender());
-  }, []);
+    // We set the overflow items to an empty array so we can re-calculate the overflow items when the tabs change
+    setOverflowItems([]);
+  }, [isPortfolioPanelDisabled]);
 
   useEffect(() => {
     handleActiveTabPanel();
@@ -269,7 +307,6 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
       const firstPanel = Object.keys(panelsObject)[0];
       dispatch(actions.setActiveCustomPanel(firstPanel, tabPanelDataElement));
     }
-
     setVisiblePanelTabs(Object.keys(panelsObject));
   }, [panelsObject]);
 
@@ -316,7 +353,7 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
 
   const renderTabs = () => {
     if (visiblePanelTabs?.length) {
-      return visiblePanelTabs.map((tab) => {
+      return visiblePanelTabs.map((tab, index) => {
         const panelInfo = panelsObject[tab];
         return (
           <Button
@@ -324,6 +361,7 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
               tabPanelButton: true,
               hasIcon: iconFlag,
               hasLabel: labelFlag,
+              lastButton: overflowItems.length === 0 && index === visiblePanelTabs.length - 1,
             })}
             key={`${tab}-${tabPanelDataElement}`}
             isActive={tab === activeCustomPanel}
@@ -343,15 +381,22 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
     return activePanel?.render;
   };
 
-  return (
-    <>
-      <Measure
-        bounds
-        innerRef={tabPanelHeaderRef}
-        onResize={({ bounds }) => {
-          setHeaderContainerWidth(bounds.width);
-        }}>
-        {({ measureRef }) => (
+  const closePanel = () => {
+    dispatch(actions.closeElement('tabPanel'));
+  };
+
+  const childElements = <>
+    <Measure
+      bounds
+      innerRef={tabPanelHeaderRef}
+      onResize={({ bounds }) => {
+        setHeaderContainerWidth(bounds.width);
+      }}>
+      {({ measureRef }) => (
+        <>
+          <div className='tabPanelTitleContainer'>
+            {isMobile ? <Button className='tabPanelCloseButton' ariaLabel={t('action.close')} img='ic_close_black_24px' dataElement="tabPanelCloseButton" title={t('action.close')} onClick={closePanel} /> : undefined}
+          </div>
           <div ref={measureRef} className='TabPanelHeader'>
             <Element className='TabPanelHeaderElements' dataElement='TabPanelHeaderElements'>
               {renderTabs()}
@@ -359,7 +404,6 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
                 ref={moreButtonRef}
                 className={classNames({
                   'moreButton': true,
-                  'Button': true,
                   'hidden': overflowItems.length === 0,
                   'active': moreButtonIcon === 'icon-tools-more-active',
                 })}
@@ -373,11 +417,13 @@ const TabPanel = ({ dataElement: tabPanelDataElement }) => {
               </div>
             </Element>
           </div>
-        )}
-      </Measure>
-      {getActivePanelRender()}
-    </>
-  );
+        </>
+      )}
+    </Measure>
+    {getActivePanelRender()}
+  </>;
+
+  return isMobile ? (<div className='tabPanelContainer'>{childElements}</div>) : childElements;
 };
 
 TabPanel.propTypes = {

@@ -1,38 +1,25 @@
 import React from 'react';
-import { Provider } from 'react-redux';
-import { configureStore } from '@reduxjs/toolkit';
 import initialState from 'src/redux/initialState';
-import rootReducer from 'reducers/rootReducer';
-import App from 'components/App';
 import { mockHeadersNormalized, mockModularComponents } from '../ModularComponents/AppStories/mockAppState';
 import SignatureListPanel from './SignatureListPanel';
 import { mockSavedSignatures, mockSavedInitials } from '../SignatureStylePopup/mockedSignatures';
+import { setItemToFlyoutStore } from 'helpers/itemToFlyoutHelper';
+import { MockApp, createStore } from 'helpers/storybookHelper';
 
 export default {
   title: 'ModularComponents/SignatureListPanel',
   component: SignatureListPanel,
+  parameters: {
+    customizableUI: true,
+  },
 };
-
-const createStore = (preloadedState) => {
-  return configureStore({
-    reducer: rootReducer,
-    preloadedState: preloadedState,
-    middleware: (getDefaultMiddleware) => getDefaultMiddleware({ serializableCheck: false })
-  });
-};
-
-const MockApp = ({ initialState }) => (
-  <Provider store={createStore(initialState)}>
-    <App removeEventHandlers={() => { }} />
-  </Provider>
-);
 
 const SignatureListPanelInApp = (location, signatures = [], initials = []) => {
   const mockState = {
     ...initialState,
     viewer: {
       ...initialState.viewer,
-      activeCustomRibbon: 'toolbarGroup-Insert',
+      activeCustomRibbon: 'insert-ribbon-item',
       modularHeaders: mockHeadersNormalized,
       modularComponents: mockModularComponents,
       isInDesktopOnlyMode: false,
@@ -51,22 +38,38 @@ const SignatureListPanelInApp = (location, signatures = [], initials = []) => {
       isInitialsModeEnabled: initials.length > 0,
       lastPickedToolForGroupedItems: {
         'insertGroupedItems': 'AnnotationCreateSignature',
+        'insertToolsGroupedItems': 'AnnotationCreateSignature',
       },
-      activeGroupedItems: ['insertGroupedItems']
+      activeGroupedItems: [
+        'insertGroupedItems',
+        'insertToolsGroupedItems',
+        'defaultAnnotationUtilities'
+      ],
+      lastPickedToolAndGroup: {
+        tool: 'AnnotationCreateSignature',
+        group: ['insertGroupedItems', 'insertToolsGroupedItems'],
+      },
+      activeToolName: 'AnnotationCreateSignature',
     },
     featureFlags: {
       customizableUI: true,
     },
   };
+
+  const store = createStore(mockState);
+  setItemToFlyoutStore(store);
+
   return <MockApp initialState={mockState} />;
 };
 
 export const EmptySignatureListPanelInAppLeft = () => SignatureListPanelInApp('left');
 export const EmptySignatureListPanelInAppRight = () => SignatureListPanelInApp('right');
+export const EmptySignatureListPanelInMobile = () => SignatureListPanelInApp('right');
 export const SignatureListPanelWithSignaturesInAppLeft = () => SignatureListPanelInApp('left', mockSavedSignatures);
 export const SignatureListPanelWithSignaturesInAppRight = () => SignatureListPanelInApp('right', mockSavedSignatures);
 export const SignatureListPanelWithSignaturesAndInitials = () => SignatureListPanelInApp('left', mockSavedSignatures, mockSavedInitials);
 export const SignatureListPanelWithSignaturesAndInitialsInAppRight = () => SignatureListPanelInApp('right', mockSavedSignatures, mockSavedInitials);
+export const SignatureListPanelInMobile = () => SignatureListPanelInApp('right', mockSavedSignatures, mockSavedInitials);
 
 
 EmptySignatureListPanelInAppLeft.parameters = {
@@ -87,3 +90,6 @@ SignatureListPanelWithSignaturesAndInitials.parameters = {
 SignatureListPanelWithSignaturesAndInitialsInAppRight.parameters = {
   layout: 'fullscreen',
 };
+SignatureListPanelInMobile.parameters = window.storybook.MobileParameters;
+
+EmptySignatureListPanelInMobile.parameters = window.storybook.MobileParameters;

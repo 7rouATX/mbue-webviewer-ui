@@ -8,7 +8,6 @@ import mentionsManager from 'helpers/MentionsManager';
 import setAnnotationRichTextStyle from 'helpers/setAnnotationRichTextStyle';
 import selectors from 'selectors';
 import Button from 'src/components/Button';
-import Icon from 'components/Icon';
 
 import './ReplyAreaMultiSelect.scss';
 
@@ -17,10 +16,12 @@ const ReplyArea = ({ annotations, onSubmit, onClose }) => {
   const [
     isMentionEnabled,
     activeDocumentViewerKey,
+    customizableUI,
   ] = useSelector(
     (state) => [
       selectors.getIsMentionEnabled(state),
       selectors.getActiveDocumentViewerKey(state),
+      selectors.getFeatureFlags(state)?.customizableUI,
     ],
     shallowEqual
   );
@@ -68,22 +69,21 @@ const ReplyArea = ({ annotations, onSubmit, onClose }) => {
   };
 
   return (
-    <div className='reply-area-multi-container'>
+    <div className={classNames({
+      'reply-area-multi-container': true,
+      'modular-ui': customizableUI,
+    })}>
       <div
         className="reply-area-multi-header"
       >
         <div className="title">
           {t('action.multiReplyAnnotations', { count: annotations.length })}
         </div>
-        <div
-          className="close-icon-container"
+        <Button
+          className="close-icon"
           onClick={onClose}
-        >
-          <Icon
-            glyph="ic_close_black_24px"
-            className="close-icon"
-          />
-        </div>
+          img='ic_close_black_24px'
+        />
       </div>
       <form onSubmit={postReply} >
         <div

@@ -1,4 +1,4 @@
-import { setGrayscaleDarknessFactor } from 'helpers/print';
+import { setGrayscaleDarknessFactor } from 'helpers/printGrayscaleDarknessFactor';
 
 /**
  * Set Grayscale Darkness Factor for printing in Grayscale

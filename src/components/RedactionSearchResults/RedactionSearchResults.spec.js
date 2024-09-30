@@ -4,10 +4,29 @@ import userEvent from '@testing-library/user-event';
 import { mockSearchResults } from '../RedactionSearchPanel/RedactionSearchPanel.stories';
 import RedactionSearchResults from './RedactionSearchResults';
 import { RedactionPanelContext } from '../RedactionPanel/RedactionPanelContext';
+import { createRedactionAnnotations, defaultRedactionStyles } from './RedactionSearchResultsContainer';
 
 const RedactionSearchResultsWithRedux = withProviders(RedactionSearchResults);
 
-function noop() { }
+
+const noop = () => {
+};
+
+jest.mock('core', () => ({
+  addEventListener: noop,
+  removeEventListener: noop,
+  jumpToAnnotation: noop,
+  getDocumentViewer: () => ({
+    getAnnotationManager: () => ({
+      deselectAllAnnotations: noop,
+      selectAnnotation: noop,
+    })
+  }),
+  isFullPDFEnabled: () => true,
+  setCurrentPage: () => { },
+  selectAnnotation: () => { },
+  getCurrentUser: () => 'foo',
+}));
 
 const customRenderWithContext = (component, providerProps = {}) => {
   return render(
@@ -37,12 +56,14 @@ describe('RedactionSearchResults component', () => {
 
     customRenderWithContext(<RedactionSearchResultsWithRedux {...props} />, providerProps);
 
-    const markForRedactionButton = screen.getByText(/Add Mark/);
-    const redactButton = screen.getByText(/Redact/);
+    const markForRedactionButton = screen.getByRole('button', { name: 'Add Mark' });
+    const redactButton = screen.getByRole('button', { name: 'Redact' });
 
     // Both buttons should be disabled if no results are selected
     expect(markForRedactionButton).toBeDisabled();
     expect(redactButton).toBeDisabled();
+    const p = document.querySelector('.no-margin');
+    expect(p.getAttribute('aria-live')).toEqual('assertive');
 
     // Select all the results from the first page
     // In total there should be 8 checkboxes, one for each result (5) and
@@ -58,5 +79,55 @@ describe('RedactionSearchResults component', () => {
 
     userEvent.click(redactButton);
     expect(props.redactSelectedResults).toHaveBeenCalledWith([mockSearchResults[0], mockSearchResults[1]]);
+  });
+
+  it('should be able to create redact annotations from search result using createRedactionAnnotations function', () => {
+    const searchResults = [
+      {
+        page_num: 1,
+        quads: [
+          { getPoints: () => 44, }
+        ],
+        result_str: 'foobar',
+        type: '',
+      }
+    ];
+
+    const activeToolStyles = {
+      StrokeColor: new window.Core.Annotations.Color(255, 0, 0, 1),
+      OverlayText: 'barfoo',
+      FillColor: new window.Core.Annotations.Color(0, 0, 0, 1),
+      Font: 'Helvetica',
+      TextColor: new window.Core.Annotations.Color(77, 77, 0, 1),
+    };
+
+    const annots = createRedactionAnnotations(searchResults, activeToolStyles);
+    const annot = annots[0];
+
+    expect(annot.getContents()).toEqual(searchResults[0].result_str);
+    expect(annot['FillColor']).toEqual(activeToolStyles.FillColor);
+    expect(annot['Font']).toEqual(activeToolStyles.Font);
+    expect(annot['TextColor']).toEqual(activeToolStyles.TextColor);
+  });
+
+  it('should be able to create redact annotations from search result using createRedactionAnnotations function with defaults', () => {
+    const searchResults = [
+      {
+        page_num: 1,
+        quads: [
+          { getPoints: () => 44, }
+        ],
+        result_str: 'foobar',
+        type: '',
+      }
+    ];
+
+    const annots = createRedactionAnnotations(searchResults);
+    const annot = annots[0];
+
+    expect(annot.getContents()).toEqual(searchResults[0].result_str);
+    expect(annot['StrokeColor']).toEqual(defaultRedactionStyles.StrokeColor);
+    expect(annot['Font']).toEqual('Helvetica');
+    expect(annot['TextColor']).toEqual(defaultRedactionStyles.TextColor);
   });
 });

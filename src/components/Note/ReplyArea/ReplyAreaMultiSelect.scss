@@ -35,7 +35,7 @@
       align-items: center;
     }
 
-    .close-icon-container {
+    .close-icon {
       display: flex;
       align-items: center;
       padding-right: 12px;
@@ -60,15 +60,14 @@
     width: 28px;
     height: 28px;
     @include button-reset;
+    right: 10px;
+    bottom: 12px;
 
     // for IE only
     @media all and (-ms-high-contrast: none),
     (-ms-high-contrast: active) {
       width: 80px;
     }
-
-    right: 10px;
-    bottom: 12px;
 
     &:hover {
       background: var(--blue-1)
@@ -102,5 +101,42 @@
 
   .add-attachment {
     display: none;
+  }
+
+  &.modular-ui {
+    padding: 16px 16px 24px;
+
+    form {
+      margin-bottom: 0px;
+    }
+
+    .reply-area {
+      margin: 13px 16px 24px 0px;
+    }
+
+    .reply-area-multi-header {
+      margin-left: 0px;
+      margin-top: 0px;
+
+      .close-icon {
+        width: 28px;
+        height: 28px;
+      }
+    }
+
+    .close-icon {
+      padding-right: 0px;
+      margin-right: 16px;
+    }
+
+    .reply-button-container {
+      margin-right: 16px;
+      margin-bottom: 12px;
+    }
+
+    .reply-button {
+      left: 0px;
+      right: 0px;
+    }
   }
 }

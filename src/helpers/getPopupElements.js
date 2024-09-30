@@ -10,7 +10,4 @@ export default () => [
   'redactionOverlay',
   'toolsOverlay',
   'toolStylePopup',
-  DataElements.TOOL_COMMENT_MENU,
-  DataElements.TOOL_DRAW_MENU,
-  DataElements.TOOL_MEASURE_MENU
 ];

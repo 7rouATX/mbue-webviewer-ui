@@ -2,10 +2,14 @@ import React from 'react';
 import SignatureModalComponent from './SignatureModal';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
+import { expect, within } from '@storybook/test';
 
 export default {
   title: 'Components/SignatureModal',
   component: SignatureModalComponent,
+  parameters: {
+    customizableUI: true,
+  },
 };
 
 const initialState = {
@@ -25,6 +29,10 @@ const initialState = {
     signatureFonts: ['Satisfy', 'Nothing-You-Could-Do', 'La-Belle-Aurore', 'Whisper'],
     toolbarGroup: 'toolbarGroup-Insert',
     customPanels: [],
+    genericPanels: [],
+  },
+  featureFlags: {
+    customizableUI: true,
   },
 };
 
@@ -38,12 +46,22 @@ export const InkSignaturePanel = () => (
   </Provider>
 );
 
+InkSignaturePanel.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+
+  const clearButton = await canvas.findByRole('button', { name: 'Clear signature' });
+  expect(clearButton).toBeInTheDocument();
+};
+
 const inkSignatureWithInitialsStore = configureStore({
   reducer: () => ({
     viewer: {
       ...initialState.viewer,
       isInitialsModeEnabled: true,
-    }
+    },
+    featureFlags: {
+      customizableUI: true,
+    },
   })
 });
 
@@ -53,6 +71,13 @@ export const InkSignaturePanelWithInitials = () => (
   </Provider>
 );
 
+InkSignaturePanelWithInitials.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+
+  const clearButton = await canvas.findByRole('button', { name: 'Clear signature' });
+  expect(clearButton).toBeInTheDocument();
+};
+
 const drawSignatureStore = configureStore({
   reducer: () => ({
     viewer: {
@@ -60,7 +85,10 @@ const drawSignatureStore = configureStore({
       tab: {
         signatureModal: 'textSignaturePanelButton',
       }
-    }
+    },
+    featureFlags: {
+      customizableUI: true,
+    },
   })
 });
 
@@ -70,6 +98,13 @@ export const TextSignaturePanel = () => (
   </Provider>
 );
 
+TextSignaturePanel.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+
+  const clearButton = await canvas.findByRole('button', { name: 'Clear signature' });
+  expect(clearButton).toBeInTheDocument();
+};
+
 const drawSignatureStoreWithInitials = configureStore({
   reducer: () => ({
     viewer: {
@@ -78,7 +113,10 @@ const drawSignatureStoreWithInitials = configureStore({
       tab: {
         signatureModal: 'textSignaturePanelButton',
       }
-    }
+    },
+    featureFlags: {
+      customizableUI: true,
+    },
   })
 });
 
@@ -105,6 +143,10 @@ const imageTabState = {
     signatureFonts: ['Satisfy', 'Nothing-You-Could-Do', 'La-Belle-Aurore', 'Whisper'],
     toolbarGroup: 'toolbarGroup-Insert',
     customPanels: [],
+    genericPanels: [],
+  },
+  featureFlags: {
+    customizableUI: true,
   },
 };
 
@@ -123,7 +165,10 @@ const imageStoreWithInitials = configureStore({
     viewer: {
       ...imageTabState.viewer,
       isInitialsModeEnabled: true,
-    }
+    },
+    featureFlags: {
+      customizableUI: true,
+    },
   })
 });
 
@@ -152,6 +197,7 @@ const mockSavedInitials = [
 
 const savedTabsState = {
   viewer: {
+    genericPanels: [],
     customPanels: [],
     signatureFonts: ['Satisfy', 'Nothing-You-Could-Do', 'La-Belle-Aurore', 'Whisper'],
     openElements: {
@@ -165,6 +211,9 @@ const savedTabsState = {
       signatureModal: 'savedSignaturePanelButton'
     },
     activeToolName: 'AnnotationCreateSignature',
+  },
+  featureFlags: {
+    customizableUI: true,
   },
 };
 const savedTabsStateWithInitials = {

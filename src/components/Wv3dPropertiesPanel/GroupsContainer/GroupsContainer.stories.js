@@ -3,6 +3,8 @@ import { createStore } from 'redux';
 import { Provider } from 'react-redux';
 import RightPanel from 'components/RightPanel';
 import GroupsContainer from './GroupsContainer';
+import '../Wv3dPropertiesPanel.scss';
+import '../../Panel/Panel.scss';
 
 export default {
   title: 'Components/Wv3dPropertiesPanel/GroupsContainer/GroupsContainer',

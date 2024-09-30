@@ -1,3 +1,3 @@
-import TextEditingPanel from './TextEditingPanelContainer';
+import TextEditingPanelContainer from './TextEditingPanelContainer';
 
-export default TextEditingPanel;
+export default TextEditingPanelContainer;

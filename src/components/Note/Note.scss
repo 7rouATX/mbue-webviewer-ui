@@ -9,7 +9,7 @@
   box-shadow: 0px 0px 3px 0px var(--note-box-shadow);
   margin-bottom: 8px;
   margin-left: 2px;
-  background: var(--mbue-dark-gray);
+  background: var(--component-background);
   cursor: pointer;
 
   &.unread {
@@ -19,10 +19,16 @@
   &.expanded {
     box-shadow: 0px 4px 16px var(--note-box-shadow-expanded), 0px 0px 4px 0px var(--note-box-shadow);
   }
+
   &.is-multi-selected {
     box-shadow: 0px 4px 16px rgba(134, 142, 150, 0.24), 0px 0px 4px 0px var(--note-box-shadow);
   }
-  
+
+  &.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
   .mark-all-read-button {
     background: $pdftron-blue;
     text-align: center;
@@ -68,11 +74,24 @@
     flex-direction: column;
     row-gap: 4px;
     padding-right: 12px;
+
+    &.modular-ui {
+      .group-child {
+        &:hover {
+          border: none;
+          // This is a way to add the border without changing the size of the element
+          box-shadow: inset 0 0 0 1px var(--blue-6);
+          background: var(--faded-component-background);
+          border-radius: 4px;
+        }
+      }
+    }
   }
 
   .text-button {
     color: var(--secondary-button-text);
     display: flex;
+
     .Icon {
       color: var(--secondary-button-text);
       height: 18px;
@@ -84,12 +103,20 @@
     &:hover {
       background: var(--view-header-button-hover);
     }
+
     padding-top: 4px;
     padding-bottom: 4px;
+
     .NoteContent {
       padding-bottom: 0px;
     }
   }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-visible-outline);
+  }
 }
-
-

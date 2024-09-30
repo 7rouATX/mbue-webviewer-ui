@@ -15,10 +15,12 @@ import actions from 'actions';
 import core from 'core';
 import AnnotationNoteConnectorLine from 'components/AnnotationNoteConnectorLine';
 import useDidUpdate from 'hooks/useDidUpdate';
-import DataElements from 'src/constants/dataElement';
+import DataElements from 'constants/dataElement';
+import getRootNode from 'helpers/getRootNode';
+import { mapAnnotationToKey, annotationMapKeys } from 'constants/map';
+import { OFFICE_EDITOR_EDIT_MODE, OFFICE_EDITOR_TRACKED_CHANGE_KEY } from 'constants/officeEditor';
 
 import './Note.scss';
-import getRootNode from 'helpers/getRootNode';
 
 const propTypes = {
   annotation: PropTypes.object.isRequired,
@@ -64,6 +66,8 @@ const Note = ({
     shouldExpandCommentThread,
     isRightClickAnnotationPopupEnabled,
     documentViewerKey,
+    isOfficeEditorMode,
+    officeEditorEditMode,
   ] = useSelector(
     (state) => [
       selectors.getNoteTransformFunction(state),
@@ -72,6 +76,8 @@ const Note = ({
       selectors.isCommentThreadExpansionEnabled(state),
       selectors.isRightClickAnnotationPopupEnabled(state),
       selectors.getActiveDocumentViewerKey(state),
+      selectors.getIsOfficeEditorMode(state),
+      selectors.getOfficeEditorEditMode(state),
     ],
     shallowEqual,
   );
@@ -114,7 +120,7 @@ const Note = ({
 
   useEffect(() => {
     if (noteTransformFunction) {
-      const notesPanelElement = getRootNode().getElementsByClassName('NotesPanel')[0];
+      const notesPanelElement = getRootNode().querySelectorAll('.NotesPanel')[0];
       ids.current.forEach((id) => {
         const child = notesPanelElement.querySelector(`[data-webviewer-custom-element=${id}]`);
         if (child) {
@@ -158,7 +164,7 @@ const Note = ({
     }
   }, [isDocumentReadOnly, isContentEditable, setIsEditing]);
 
-  const handleNoteClick = (e) => {
+  const handleNoteClick = async (e) => {
     // stop bubbling up otherwise the note will be closed
     // due to annotation deselection
     e && e.stopPropagation();
@@ -174,12 +180,17 @@ const Note = ({
       // Need this delay to ensure all other event listeners fire before we open the line
       setTimeout(() => dispatch(actions.openElement(DataElements.ANNOTATION_NOTE_CONNECTOR_LINE)), 300);
     }
-    if (isInNotesPanel) {
+    if (isInNotesPanel && !(isOfficeEditorMode && officeEditorEditMode === OFFICE_EDITOR_EDIT_MODE.PREVIEW)) {
       core.selectAnnotation(annotation, documentViewerKey);
       setCurAnnotId(annotation.Id);
       core.jumpToAnnotation(annotation, documentViewerKey);
       if (!isRightClickAnnotationPopupEnabled) {
         dispatch(actions.openElement(DataElements.ANNOTATION_POPUP));
+      }
+      if (isOfficeEditorMode) {
+        const trackedChangeId = annotation.getCustomData(OFFICE_EDITOR_TRACKED_CHANGE_KEY);
+        await core.getOfficeEditor().moveCursorToTrackedChange(trackedChangeId);
+        core.getOfficeEditor().freezeMainCursor();
       }
     }
   };
@@ -191,6 +202,7 @@ const Note = ({
     expanded: isSelected,
     'is-multi-selected': isMultiSelected,
     unread: unreadAnnotationIdSet.has(annotation.Id) || hasUnreadReplies,
+    'disabled': isOfficeEditorMode && officeEditorEditMode === OFFICE_EDITOR_EDIT_MODE.PREVIEW,
   });
 
   const repliesClass = classNames({
@@ -257,12 +269,7 @@ const Note = ({
 
   const groupAnnotations = core.getGroupAnnotations(annotation, documentViewerKey);
   const isGroup = groupAnnotations.length > 1;
-  let isCaretAnnotation = false;
-  isCaretAnnotation = groupAnnotations.some((annotation) => annotation instanceof window.Core.Annotations.CaretAnnotation);
-  if (isCaretAnnotation) {
-    isMultiSelectMode = false;
-    isMultiSelected = false;
-  }
+  const isTrackedChange = mapAnnotationToKey(annotation) === annotationMapKeys.TRACKED_CHANGE;
   // apply unread reply style to replyArea if the last reply is unread
   const lastReplyId = replies.length > 0 ? replies[replies.length - 1].Id : null;
 
@@ -290,7 +297,7 @@ const Note = ({
         isMultiSelected={isMultiSelected}
         isMultiSelectMode={isMultiSelectMode}
       />
-      {(isSelected || isExpandedFromSearch || shouldExpandCommentThread) && (
+      {(isSelected || isExpandedFromSearch || shouldExpandCommentThread) && !isTrackedChange && (
         <>
           {replies.length > 0 && (
             <div className={repliesClass}>

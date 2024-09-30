@@ -20,16 +20,18 @@ import setAnnotationRichTextStyle from 'helpers/setAnnotationRichTextStyle';
 import setReactQuillContent from 'helpers/setReactQuillContent';
 import { isDarkColorHex, isLightColorHex } from 'helpers/color';
 import { setAnnotationAttachments } from 'helpers/ReplyAttachmentManager';
+import { isMobile } from 'helpers/device';
 
 import core from 'core';
-import { getDataWithKey, mapAnnotationToKey } from 'constants/map';
+import { getDataWithKey, mapAnnotationToKey, annotationMapKeys } from 'constants/map';
 import Theme from 'constants/theme';
 import useDidUpdate from 'hooks/useDidUpdate';
 import actions from 'actions';
 import selectors from 'selectors';
-import { isMobile } from 'src/helpers/device';
-import DataElements from 'src/constants/dataElement';
+import DataElements from 'constants/dataElement';
 import DataElementWrapper from '../DataElementWrapper';
+import { COMMON_COLORS } from 'constants/commonColors';
+import Button from 'components/Button';
 
 import './NoteContent.scss';
 
@@ -62,30 +64,17 @@ const NoteContent = ({
   handleMultiSelect,
   isGroupMember,
 }) => {
-  const [
-    noteDateFormat,
-    iconColor,
-    isNoteStateDisabled,
-    language,
-    notesShowLastUpdatedDate,
-    canCollapseTextPreview,
-    canCollapseReplyPreview,
-    activeTheme,
-    timezone,
-  ] = useSelector(
-    (state) => [
-      selectors.getNoteDateFormat(state),
-      selectors.getIconColor(state, mapAnnotationToKey(annotation)),
-      selectors.isElementDisabled(state, 'notePopupState'),
-      selectors.getCurrentLanguage(state),
-      selectors.notesShowLastUpdatedDate(state),
-      selectors.isNotesPanelTextCollapsingEnabled(state),
-      selectors.isNotesPanelRepliesCollapsingEnabled(state),
-      selectors.getActiveTheme(state),
-      selectors.getTimezone(state),
-    ],
-    shallowEqual,
-  );
+
+  const noteDateFormat = useSelector((state) => selectors.getNoteDateFormat(state));
+  const iconColor = useSelector((state) => selectors.getIconColor(state, mapAnnotationToKey(annotation), shallowEqual));
+  const isNoteStateDisabled = useSelector((state) => selectors.isElementDisabled(state, 'noteStateFlyout'));
+  const language = useSelector((state) => selectors.getCurrentLanguage(state));
+  const notesShowLastUpdatedDate = useSelector((state) => selectors.notesShowLastUpdatedDate(state));
+  const canCollapseTextPreview = useSelector((state) => selectors.isNotesPanelTextCollapsingEnabled(state));
+  const canCollapseReplyPreview = useSelector((state) => selectors.isNotesPanelRepliesCollapsingEnabled(state));
+  const activeTheme = useSelector((state) => selectors.getActiveTheme(state));
+  const timezone = useSelector((state) => selectors.getTimezone(state));
+  const customizableUI = useSelector((state) => selectors.getFeatureFlags(state)?.customizableUI);
 
   const {
     isSelected,
@@ -102,6 +91,7 @@ const NoteContent = ({
   const [t] = useTranslation();
 
   const isReply = annotation.isReply();
+  const isTrackedChange = mapAnnotationToKey(annotation) === annotationMapKeys.TRACKED_CHANGE;
 
   const [attachments, setAttachments] = useState([]);
 
@@ -186,8 +176,26 @@ const NoteContent = ({
          * just render the value with Text preview component
          */
         if (!searchInput && (shouldCollapseAnnotationText || shouldCollapseReply)) {
+          const beforeContent = () => {
+            if (!isTrackedChange) {
+              return null;
+            }
+            const text = annotation['TrackedChangeType'] === 1 ? t('officeEditor.added') : t('officeEditor.deleted');
+            return (
+              <span style={{ color: annotation.FillColor.toString(), fontWeight: 700 }}>{text}</span>
+            );
+          };
+
           return (
-            <NoteTextPreview linesToBreak={3} comment renderRichText={renderRichText} richTextStyle={richTextStyle} resize={resize} style={fontColor}>
+            <NoteTextPreview
+              linesToBreak={3}
+              comment
+              renderRichText={renderRichText}
+              richTextStyle={richTextStyle}
+              resize={resize}
+              style={fontColor}
+              beforeContent={beforeContent}
+            >
               {contents}
             </NoteTextPreview>
           );
@@ -271,7 +279,7 @@ const NoteContent = ({
       const sections = Object.keys(richTextStyle);
       sections.forEach((a) => {
         if (richTextStyle[a]['color'] && isDarkColorHex(richTextStyle[a]['color'])) {
-          richTextStyle[a]['color'] = '#FFFFFF';
+          richTextStyle[a]['color'] = COMMON_COLORS['white'];
         }
       });
     }
@@ -284,7 +292,7 @@ const NoteContent = ({
       const sections = Object.keys(richTextStyle);
       sections.forEach((a) => {
         if (richTextStyle[a]['color'] && isLightColorHex(richTextStyle[a]['color'])) {
-          richTextStyle[a]['color'] = '#000000';
+          richTextStyle[a]['color'] = COMMON_COLORS['black'];
         }
       });
     }
@@ -322,6 +330,7 @@ const NoteContent = ({
     isReply,
     unread: isUnread, // The note content itself is unread or it has unread replies
     clicked: isNonReplyNoteRead, // The top note content is read
+    'modular-ui': customizableUI,
   });
 
   const content = useMemo(
@@ -416,9 +425,10 @@ const NoteContent = ({
           isGroupMember={isGroupMember}
           showAnnotationNumbering={showAnnotationNumbering}
           timezone={timezone}
+          isTrackedChange={isTrackedChange}
         />
       );
-    }, [icon, iconColor, annotation, language, noteDateFormat, isSelected, setIsEditing, notesShowLastUpdatedDate, isReply, isUnread, renderAuthorName, core.getDisplayAuthor(annotation['Author']), isNoteStateDisabled, isEditing, noteIndex, getLatestActivityDate(annotation), sortStrategy, handleMultiSelect, isMultiSelected, isMultiSelectMode, isGroupMember, timezone]
+    }, [icon, iconColor, annotation, language, noteDateFormat, isSelected, setIsEditing, notesShowLastUpdatedDate, isReply, isUnread, renderAuthorName, core.getDisplayAuthor(annotation['Author']), isNoteStateDisabled, isEditing, noteIndex, getLatestActivityDate(annotation), sortStrategy, handleMultiSelect, isMultiSelected, isMultiSelectMode, isGroupMember, timezone, isTrackedChange]
   );
 
   return (
@@ -503,7 +513,7 @@ const ContentArea = ({
           }
 
           if (autoFocusNoteOnAnnotationSelection) {
-            textareaRef.current.focus();
+            textareaRef.current?.focus();
             const annotRichTextStyle = annotation.getRichTextStyle();
             if (annotRichTextStyle) {
               setReactQuillContent(annotation, editor);
@@ -520,7 +530,9 @@ const ContentArea = ({
       }
 
       setTimeout(() => {
-        editor.setSelection(textLength, textLength);
+        if (textLength) {
+          editor.setSelection(textLength, textLength);
+        }
       }, 100);
     }
   }, [isNotesPanelOpen, isInlineCommentOpen, shouldNotFocusOnInput]);
@@ -620,8 +632,9 @@ const ContentArea = ({
         onFocus={onFocus}
       />
       <div className="edit-buttons">
-        <button
+        <Button
           className="cancel-button"
+          label={t('action.cancel')}
           onClick={(e) => {
             e.stopPropagation();
             setIsEditing(false, noteIndex);
@@ -629,19 +642,16 @@ const ContentArea = ({
             onTextAreaValueChange(undefined, annotation.Id);
             clearAttachments(annotation.Id);
           }}
-        >
-          {t('action.cancel')}
-        </button>
-        <button
+        />
+        <Button
           className={`save-button${!textAreaValue ? ' disabled' : ''}`}
           disabled={!textAreaValue}
+          label={t('action.save')}
           onClick={(e) => {
             e.stopPropagation();
             setContents(e);
           }}
-        >
-          {t('action.save')}
-        </button>
+        />
       </div>
     </div>
   );

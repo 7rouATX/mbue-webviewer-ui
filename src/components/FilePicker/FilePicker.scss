@@ -6,6 +6,9 @@
   height: 100%;
   position: relative;
   border-radius: 4px;
+  background: var(--signature-draw-background);
+  border: 1px solid var(--modal-stroke-and-border);
+  padding: 8px;
 
   .file-picker-container {
     position: relative;
@@ -46,6 +49,15 @@
         padding-bottom: 4px;
         padding-left: 20px;
         cursor: pointer;
+
+        &:hover {
+          border-color: var(--blue-6);
+          color: var(--blue-6);
+        }
+
+        &:focus-visible {
+          outline: var(--focus-visible-outline);
+        }
       }
 
       .Icon {

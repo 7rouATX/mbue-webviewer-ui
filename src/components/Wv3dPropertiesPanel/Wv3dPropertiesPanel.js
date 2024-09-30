@@ -4,7 +4,7 @@ import Icon from 'components/Icon';
 import DataElementWrapper from '../DataElementWrapper';
 import { v4 as uuidv4 } from 'uuid';
 import './Wv3dPropertiesPanel.scss';
-
+import '../Panel/Panel.scss';
 import PropertiesElement from './PropertiesElement/PropertiesElement';
 
 const Wv3dPropertiesPanel = (props) => {

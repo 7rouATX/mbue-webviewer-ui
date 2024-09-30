@@ -35,11 +35,14 @@ const rightChevron = {
 
 const initialState = {
   viewer: {
+    modularComponents: {},
     modularHeaders: {},
     customElementOverrides: {},
     activeGroupedItems: [],
     disabledElements: [],
-    openElements: {},
+    openElements: {
+      pageNavFlyoutMenu: true,
+    },
     customPanels: [],
     genericPanels: [],
     currentPage: 2,
@@ -55,6 +58,14 @@ const initialState = {
     modularHeadersHeight: {
       topHeaders: 40,
       bottomHeaders: 40
+    },
+    canUndo: {
+      1: false,
+      2: false,
+    },
+    canRedo: {
+      1: false,
+      2: false,
     },
     flyoutMap: {
       'pageNavFlyoutMenu': {
@@ -88,6 +99,9 @@ const initialState = {
 export default {
   title: 'ModularComponents/PageControl Container',
   component: PageControlsContainer,
+  parameters: {
+    customizableUI: true,
+  }
 };
 
 const store = configureStore({

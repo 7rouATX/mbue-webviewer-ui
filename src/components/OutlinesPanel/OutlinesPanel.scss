@@ -1,7 +1,18 @@
+@import '../../constants/panel';
+
 .OutlinesPanel {
+  @include mobile {
+    margin: 16px;
+    padding: 0px;
+    overflow-y: auto;
+  }
+
   .bookmark-outline-single-container {
     margin-top: 6px;
     margin-bottom: 6px;
+    &:not(.editing) {
+      height: 32px;
+    }
   }
 
   .bookmark-outline-row {
@@ -11,4 +22,54 @@
   .msg-no-bookmark-outline {
     margin-top: 6px;
   }
+
+  &.modular-ui-panel {
+    .bookmark-outline-single-container {
+
+      &.selected {
+        outline: 1px solid var(--outline-selected-border);
+      }
+
+      .bookmark-outline-more-button.active {
+        display: flex;
+
+        .Icon {
+          color: var(--blue-5);
+        }
+      }
+
+      &.default:hover:not(.selected),
+      &.default.hover:not(.selected) {
+        background: none;
+        outline: 1px solid var(--secondary-button-hover);
+      }
+
+      &:focus-visible {
+        outline: var(--focus-visible-outline) !important;
+      }
+
+      .bookmark-outline-input {
+        @include mobile {
+          font-size: 13px;
+        }
+      }
+
+      .bookmark-outline-input:active {
+        border-color: var(--focus-border)
+      }
+    }
+  }
+
+  .bookmark-outline-control-button, .bookmark-outline-save-button, .bookmark-outline-cancel-button {
+    @include mobile {
+      font-size: 13px;
+    }
+  }
+}
+
+.Panel.OutlinesPanel {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+  flex-direction: column;
 }

@@ -64,14 +64,16 @@ function ZoomControls(props) {
     })} data-element={dataElement} ref={elementRef}>
       {size === 0 && <>
         <div className="ToggleZoomMenu">
-          <div tabIndex={0}
+          <div tabIndex={-1}
             className={classNames({
               ZoomContainer: true,
               active: isActive,
             })}
           >
-            <div className="ZoomText"
-              onClick={() => onClick}>
+            <div
+              className="ZoomText"
+              onClick={() => onClick}
+              tabIndex={0}>
               <input
                 type="text"
                 className="textarea"
@@ -88,7 +90,7 @@ function ZoomControls(props) {
             <ToggleElementButton
               dataElement="zoom-toggle-button"
               className="zoomToggleButton"
-              title="Zoom Toggle Button"
+              title={t('option.settings.zoomOptions')}
               disabled={false}
               img={`icon-chevron-${isZoomFlyoutMenuActive ? 'up' : 'down'}`}
               toggleElement={`${dataElement}Flyout`}
@@ -116,7 +118,7 @@ function ZoomControls(props) {
         <ToggleElementButton
           dataElement="zoom-toggle-button"
           className="zoomToggleButton"
-          title="Zoom Toggle Button"
+          title={t('option.settings.zoomOptions')}
           disabled={false}
           img="icon-magnifying-glass"
           toggleElement={`${dataElement}Flyout`}

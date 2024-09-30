@@ -20,53 +20,23 @@ import {
   LIST_OPTIONS,
   DEFAULT_POINT_SIZE,
   OFFICE_BULLET_OPTIONS,
-  OFFICE_NUMBER_OPTIONS
+  OFFICE_NUMBER_OPTIONS,
+  FONT_SIZE,
+  AVAILABLE_STYLE_PRESET_MAP,
+  AVAILABLE_POINT_SIZES,
 } from 'constants/officeEditor';
 import { rgbaToHex } from 'helpers/color';
 import openOfficeEditorFilePicker from 'helpers/openOfficeEditorFilePicker';
-import { isSafari, isIOS } from 'helpers/device';
 
 import './Header.scss';
 import './OfficeHeader.scss';
+import '../HeaderItems/HeaderItems.scss';
+import { COMMON_COLORS } from 'constants/commonColors';
 
-const availableStylePresetMap = {
-  'Normal Text': {
-    fontSize: '11pt',
-    color: '#000000',
-  },
-  'Title': {
-    fontSize: '26pt',
-    color: '#000000',
-  },
-  'Subtitle': {
-    fontSize: '15pt',
-    color: '#666666',
-  },
-  'Heading 1': {
-    fontSize: '20pt',
-    color: '#000000',
-  },
-  'Heading 2': {
-    fontSize: '16pt',
-    color: '#000000',
-  },
-  'Heading 3': {
-    fontSize: '14pt',
-    color: '#434343',
-  },
-  'Heading 4': {
-    fontSize: '12pt',
-    color: '#666666',
-  },
-  'Heading 5': {
-    fontSize: '11pt',
-    color: '#666666',
-  },
-};
-const availablePointSizes = ['8', '9', '10', '11', '12', '14', '18', '24', '30', '36', '48', '60', '72'];
 const listOptionsWidth = 121;
 const justificationOptionsWidth = 209;
 const moreButtonWidth = 77;
+const officeEditorToggleableStyles = window.Core.Document.OfficeEditorToggleableStyles;
 
 const convertCoreColorToWebViewerColor = (color) => {
   if (!color) {
@@ -81,65 +51,19 @@ const convertCoreColorToWebViewerColor = (color) => {
   );
 };
 
-const focusContent = () => {
-  // On safari, focusing the viewer element makes the screen jump up.
-  // This makes the toolbars disappear, so we don't focus on this platform.
-  if (isSafari || isIOS) {
-    return;
-  }
-  // focus so that after clicking you can still input text
-  core.getViewerElement().focus();
-};
-
-const TextStyles = ({ cursorProperties, isBold, isItalic, isUnderline }) => {
-  return (
-    <>
-      <ActionButton
-        isActive={isBold}
-        onClick={() => {
-          if (core.getOfficeEditor().isTextSelected()) {
-            core.getOfficeEditor().toggleSelectedTextStyle('bold');
-          } else {
-            core.getOfficeEditor().setCursorStyle({ bold: !cursorProperties.bold });
-          }
-          focusContent();
-        }}
-        dataElement='office-editor-bold'
-        title='officeEditor.bold'
-        img='icon-text-bold'
-      />
-      <ActionButton
-        isActive={isItalic}
-        onClick={() => {
-          if (core.getOfficeEditor().isTextSelected()) {
-            core.getOfficeEditor().toggleSelectedTextStyle('italic');
-          } else {
-            core.getOfficeEditor().setCursorStyle({ italic: !cursorProperties.italic });
-          }
-          focusContent();
-        }}
-        dataElement='office-editor-italic'
-        title='officeEditor.italic'
-        img='icon-text-italic'
-      />
-      <ActionButton
-        isActive={isUnderline}
-        onClick={() => {
-          if (core.getOfficeEditor().isTextSelected()) {
-            core.getOfficeEditor().toggleSelectedTextStyle('underline');
-          } else {
-            core.getOfficeEditor().setCursorStyle({
-              underline: cursorProperties.underlineStyle === 'none'
-            });
-          }
-          focusContent();
-        }}
-        dataElement='office-editor-underline'
-        title='officeEditor.underline'
-        img='icon-text-underline'
-      />
-    </>
-  );
+const TextStyles = ({ activeStates }) => {
+  return Object.values(officeEditorToggleableStyles).map((style) => (
+    <ActionButton
+      key={style}
+      isActive={activeStates[style]}
+      onClick={() => {
+        core.getOfficeEditor().updateSelectionAndCursorStyle({ [style]: true });
+      }}
+      dataElement={`office-editor-${style}`}
+      title={`officeEditor.${style}`}
+      img={`icon-text-${style}`}
+    />
+  ));
 };
 
 const JustificationOptions = ({ justification }) => {
@@ -154,9 +78,6 @@ const JustificationOptions = ({ justification }) => {
           core.getOfficeEditor().updateParagraphStyle({
             justification: 'left'
           });
-
-          focusContent();
-          core.getDocumentViewer().clearSelection();
         }}
       />
       <ActionButton
@@ -168,9 +89,6 @@ const JustificationOptions = ({ justification }) => {
           core.getOfficeEditor().updateParagraphStyle({
             justification: 'center'
           });
-
-          focusContent();
-          core.getDocumentViewer().clearSelection();
         }}
       />
       <ActionButton
@@ -182,9 +100,6 @@ const JustificationOptions = ({ justification }) => {
           core.getOfficeEditor().updateParagraphStyle({
             justification: 'right'
           });
-
-          focusContent();
-          core.getDocumentViewer().clearSelection();
         }}
       />
       <ActionButton
@@ -196,9 +111,6 @@ const JustificationOptions = ({ justification }) => {
           core.getOfficeEditor().updateParagraphStyle({
             justification: 'both'
           });
-
-          focusContent();
-          core.getDocumentViewer().clearSelection();
         }}
       />
     </>
@@ -228,7 +140,6 @@ const ListOptions = ({ listType }) => {
         className='list-style-button'
         onClick={() => {
           core.getOfficeEditor().toggleListSelection(LIST_OPTIONS.Unordered);
-          focusContent();
         }}
       />
       <Dropdown
@@ -237,9 +148,6 @@ const ListOptions = ({ listType }) => {
         columns={3}
         onClickItem={(val) => {
           core.getOfficeEditor().setListPreset(val);
-          setTimeout(() => {
-            focusContent();
-          }, 0);
         }}
         className='list-style-dropdown'
       />
@@ -247,11 +155,10 @@ const ListOptions = ({ listType }) => {
         isActive={listType === LIST_OPTIONS.Ordered}
         dataElement='office-editor-number-list'
         title='officeEditor.numberList'
-        img='icon-office-number-list'
+        img='icon-office-editor-number-list'
         className='list-style-button'
         onClick={() => {
           core.getOfficeEditor().toggleListSelection(LIST_OPTIONS.Ordered);
-          focusContent();
         }}
       />
       <Dropdown
@@ -260,9 +167,6 @@ const ListOptions = ({ listType }) => {
         columns={3}
         onClickItem={(val) => {
           core.getOfficeEditor().setListPreset(val);
-          setTimeout(() => {
-            focusContent();
-          }, 0);
         }}
         className='list-style-dropdown'
       />
@@ -272,7 +176,6 @@ const ListOptions = ({ listType }) => {
         img='ic-indent-decrease'
         onClick={async () => {
           await core.getOfficeEditor().decreaseIndent();
-          focusContent();
         }}
       />
       <ActionButton
@@ -281,7 +184,6 @@ const ListOptions = ({ listType }) => {
         img='ic-indent-increase'
         onClick={async () => {
           await core.getOfficeEditor().increaseIndent();
-          focusContent();
         }}
       />
     </>
@@ -315,19 +217,19 @@ const OfficeEditorToolsHeader = () => {
   const [showMoreTools, setShowMoreTools] = useState(false);
 
   useEffect(() => {
-    const onCursorPropertiesUpdated = (cursorProperties) => {
+    const onCursorPropertiesUpdated = async (cursorProperties) => {
       dispatch(actions.setOfficeEditorCursorProperties(cursorProperties));
     };
     const onSelectionPropertiesUpdated = (selectionProperties) => {
       dispatch(actions.setOfficeEditorSelectionProperties(selectionProperties));
     };
 
-    core.getDocument()?.addEventListener('cursorPropertiesUpdated', onCursorPropertiesUpdated);
+    core.getDocument().addEventListener('cursorPropertiesUpdated', onCursorPropertiesUpdated);
     core.getDocument()?.addEventListener('selectionPropertiesUpdated', onSelectionPropertiesUpdated);
 
     return () => {
-      core.getDocument()?.removeEventListener('selectionPropertiesUpdated', onSelectionPropertiesUpdated);
-      core.getDocument()?.removeEventListener('cursorPropertiesUpdated', onCursorPropertiesUpdated);
+      core.getDocument().removeEventListener('selectionPropertiesUpdated', onSelectionPropertiesUpdated);
+      core.getDocument().removeEventListener('cursorPropertiesUpdated', onCursorPropertiesUpdated);
     };
   }, []);
 
@@ -397,9 +299,9 @@ const OfficeEditorToolsHeader = () => {
   const isBold = properties.bold;
   const isItalic = properties.italic;
   const isUnderline = properties.underlineStyle === 'single';
-  const fontFace = properties.fontFace;
+  const fontFace = properties.fontFace || '';
   const pointSize = properties.pointSize;
-  const pointSizeSelectionKey = pointSize === undefined ? undefined : pointSize.toString();
+  const pointSizeSelectionKey = pointSize === undefined ? '' : pointSize.toString();
   const justification = properties.paragraphProperties.justification;
   const lineHeight = calculateLineSpacing(
     properties.paragraphProperties.lineHeightMultiplier,
@@ -409,22 +311,23 @@ const OfficeEditorToolsHeader = () => {
   const listType = properties.paragraphProperties.listType;
 
   const isLightMode = activeTheme === Theme.LIGHT;
-  const wvFontColor = convertCoreColorToWebViewerColor(cursorProperties.color);
+  const wvFontColor = convertCoreColorToWebViewerColor(properties.color);
   const useColorIconBorder = isLightMode ? wvFontColor.toString() === 'rgba(255,255,255,1)' : wvFontColor.toString() === 'rgba(0,0,0,1)';
+  const ariaLabel = wvFontColor?.toHexString?.();
 
   const convertCursorToStylePreset = (cursorProperties) => {
     const {
       pointSize,
       color: currentColor
-    } = cursorProperties.paragraphProperties.paragraphTextStyle || {};
+    } = cursorProperties || {};
 
-    let stylePreset = 'Normal Text';
+    const defaultStylePreset = 'Normal Text';
     if (!pointSize || !currentColor) {
-      return stylePreset;
+      return defaultStylePreset;
     }
 
     const fontSize = `${pointSize}pt`;
-    let color = '#000000';
+    let color = COMMON_COLORS['black'];
     if (color) {
       color = rgbaToHex(
         currentColor.r,
@@ -433,16 +336,9 @@ const OfficeEditorToolsHeader = () => {
       ).slice(0, -2);
     }
 
-    Object.keys(availableStylePresetMap).forEach((style) => {
-      if (
-        availableStylePresetMap[style].fontSize === fontSize &&
-        availableStylePresetMap[style].color === color
-      ) {
-        stylePreset = style;
-      }
-    });
-
-    return stylePreset;
+    return Object.keys(AVAILABLE_STYLE_PRESET_MAP).find(
+      (style) => AVAILABLE_STYLE_PRESET_MAP[style].fontSize === fontSize && AVAILABLE_STYLE_PRESET_MAP[style].color === color
+    ) || defaultStylePreset;
   };
 
   return isOpen ? (
@@ -473,10 +369,12 @@ const OfficeEditorToolsHeader = () => {
                   ref={measureRef}
                 >
                   <Dropdown
-                    items={Object.keys(availableStylePresetMap)}
+                    items={Object.keys(AVAILABLE_STYLE_PRESET_MAP)}
+                    // TODO: This shouldn't be closing more tools popup
+                    // It shouldn't know about the existence of it.
                     onOpened={() => setShowMoreTools(false)}
-                    onClickItem={(item) => {
-                      const stylePreset = availableStylePresetMap[item];
+                    onClickItem={async (item) => {
+                      const stylePreset = AVAILABLE_STYLE_PRESET_MAP[item];
                       const fontPointSize = parseInt(stylePreset.fontSize, 10);
                       const fontColor = new window.Core.Annotations.Color(stylePreset.color);
                       const parsedFontColor = {
@@ -494,48 +392,33 @@ const OfficeEditorToolsHeader = () => {
                         color: parsedFontColor
                       };
 
-                      core.getOfficeEditor().updateParagraphStyle({
-                        textStyle: newTextStyle,
-                      });
-                      core.getOfficeEditor().setCursorStyle(newTextStyle);
-
-                      // setTimeout hack needed because dropdown closing from click is async?
-                      setTimeout(() => {
-                        // focus so that after clicking you can still input text
-                        core.getViewerElement().focus();
-                      });
-                      core.getDocumentViewer().clearSelection();
+                      await core.getOfficeEditor().updateParagraphStylePresets(newTextStyle);
+                      await core.getOfficeEditor().setMainCursorStyle(newTextStyle);
                     }}
-                    getCustomItemStyle={(item) => ({ ...availableStylePresetMap[item], padding: '20px 10px', color: 'var(--gray-8)' })}
+                    getCustomItemStyle={(item) => ({ ...AVAILABLE_STYLE_PRESET_MAP[item], padding: '20px 10px', color: 'var(--gray-8)' })}
                     applyCustomStyleToButton={false}
-                    currentSelectionKey={convertCursorToStylePreset(cursorProperties)}
-                    className="large-dropdown"
+                    currentSelectionKey={convertCursorToStylePreset(properties)}
+                    width={160}
                     dataElement="office-editor-text-format"
                   />
                   <Dropdown
                     items={availableFontFaces}
                     onOpened={() => setShowMoreTools(false)}
                     onClickItem={(fontFace) => {
-                      core.getOfficeEditor().isTextSelected() && core.getOfficeEditor().updateSelectionStyle({ fontFace });
-
-                      core.getOfficeEditor().setCursorStyle({ fontFace });
-
-                      // setTimeout hack needed because dropdown closing from click is async?
-                      setTimeout(() => {
-                        // focus so that after clicking you can still input text
-                        core.getViewerElement().focus();
-                      });
+                      if (typeof fontFace === 'string') {
+                        core.getOfficeEditor().updateSelectionAndCursorStyle({ fontFace });
+                      }
                     }}
                     getCustomItemStyle={(item) => ({ ...cssFontValues[item] })}
                     maxHeight={500}
                     customDataValidator={(font) => availableFontFaces.includes(font)}
-                    className="large-dropdown"
+                    width={160}
                     dataElement="office-editor-font"
                     currentSelectionKey={fontFace}
                     hasInput
                   />
                   <Dropdown
-                    items={availablePointSizes}
+                    items={AVAILABLE_POINT_SIZES}
                     onOpened={() => setShowMoreTools(false)}
                     onClickItem={(pointSize) => {
                       let fontPointSize = parseInt(pointSize, 10);
@@ -544,31 +427,15 @@ const OfficeEditorToolsHeader = () => {
                         fontPointSize = DEFAULT_POINT_SIZE;
                       }
 
-                      // TODO: Setting a pointsize of 96 or higher will cause cursor positions array
-                      // to be empty for the span
-                      // Actually, every large point size seems to break something.
-                      if (fontPointSize > 72) {
-                        fontPointSize = 72;
+                      if (fontPointSize > FONT_SIZE.MAX) {
+                        fontPointSize = FONT_SIZE.MAX;
+                      } else if (fontPointSize < FONT_SIZE.MIN) {
+                        fontPointSize = FONT_SIZE.MIN;
                       }
-
-                      if (core.getOfficeEditor().isTextSelected()) {
-                        core.getOfficeEditor().updateSelectionStyle({
-                          pointSize: fontPointSize
-                        });
-                      }
-
-                      core.getOfficeEditor().setCursorStyle({
-                        pointSize: fontPointSize
-                      });
-
-                      // setTimeout hack needed because dropdown closing from click is async?
-                      setTimeout(() => {
-                        // focus so that after clicking you can still input text
-                        core.getViewerElement().focus();
-                      });
+                      core.getOfficeEditor().updateSelectionAndCursorStyle({ pointSize: fontPointSize });
                     }}
                     currentSelectionKey={pointSizeSelectionKey}
-                    className="small-dropdown"
+                    width={80}
                     dataElement="office-editor-font-size"
                     hasInput
                     isSearchEnabled={false}
@@ -577,10 +444,11 @@ const OfficeEditorToolsHeader = () => {
                     <>
                       <div className="divider" />
                       <TextStyles
-                        cursorProperties={cursorProperties}
-                        isBold={isBold}
-                        isItalic={isItalic}
-                        isUnderline={isUnderline}
+                        activeStates={{
+                          bold: isBold,
+                          italic: isItalic,
+                          underline: isUnderline
+                        }}
                       />
                     </>
                   )}
@@ -589,28 +457,22 @@ const OfficeEditorToolsHeader = () => {
                     onClick={() => setShowMoreTools(false)}
                     dataElement='textColorButton'
                     title='officeEditor.textColor'
+                    ariaLabel={ariaLabel}
                     img='icon-office-editor-circle'
                     element='colorPickerOverlay'
                     color={wvFontColor.toString()}
                     iconClassName={`${useColorIconBorder ? 'icon-border' : ''} icon-text-color`}
                   />
                   <ColorPickerOverlay
-                    onStyleChange={(_, color) => {
-                      const fontColor = {
-                        r: color.R,
-                        g: color.G,
-                        b: color.B,
+                    onStyleChange={(_, newColor) => {
+                      const color = {
+                        r: newColor.R,
+                        g: newColor.G,
+                        b: newColor.B,
                         a: 255,
                       };
-
-                      core.getOfficeEditor().isTextSelected() && core.getOfficeEditor().updateSelectionStyle({ fontColor });
-
-                      core.getOfficeEditor().setCursorStyle({ fontColor });
-
+                      core.getOfficeEditor().updateSelectionAndCursorStyle({ color });
                       dispatch(actions.closeElements(['colorPickerOverlay']));
-
-                      // focus so that after clicking you can still input text
-                      core.getViewerElement().focus();
                     }}
                     color={wvFontColor}
                   />
@@ -628,16 +490,12 @@ const OfficeEditorToolsHeader = () => {
                       core.getOfficeEditor().updateParagraphStyle({
                         'lineHeightMultiplier': lineSpacing
                       });
-                      core.getOfficeEditor().setCursorStyle({
+                      core.getOfficeEditor().setMainCursorStyle({
                         lineHeight,
                       });
-
-                      // focus so that after clicking you can still input text
-                      core.getViewerElement().focus();
-                      core.getDocumentViewer().clearSelection();
                     }}
                     currentSelectionKey={lineHeight}
-                    className="small-dropdown line-spacing-dropdown"
+                    width={80}
                     dataElement="office-editor-line-spacing"
                     displayButton={(isOpen) => (
                       <ActionButton
@@ -649,7 +507,7 @@ const OfficeEditorToolsHeader = () => {
                     )}
                   />
                   <div className="divider" />
-                  {false && <Dropdown
+                  <Dropdown
                     dataElement={DataElement.OFFICE_EDITOR_TOOLS_HEADER_INSERT_TABLE}
                     className="insert-table-dropdown"
                     displayButton={(isOpen) => (
@@ -663,8 +521,8 @@ const OfficeEditorToolsHeader = () => {
                       </>
                     )}
                   >
-                    <OfficeEditorCreateTablePopup focusViewer={focusContent} />
-                  </Dropdown>}
+                    <OfficeEditorCreateTablePopup />
+                  </Dropdown>
                   <>
                     <ActionButton
                       className="tool-group-button"
@@ -673,7 +531,6 @@ const OfficeEditorToolsHeader = () => {
                       img='icon-tool-image-line'
                       onClick={() => {
                         openOfficeEditorFilePicker();
-                        focusContent();
                       }}
                     />
                     <OfficeEditorImageFilePickerHandler />
@@ -702,10 +559,11 @@ const OfficeEditorToolsHeader = () => {
                               {(visibleGroupCount < 4) && (
                                 <>
                                   <TextStyles
-                                    cursorProperties={cursorProperties}
-                                    isBold={isBold}
-                                    isItalic={isItalic}
-                                    isUnderline={isUnderline}
+                                    activeStates={{
+                                      bold: isBold,
+                                      italic: isItalic,
+                                      underline: isUnderline
+                                    }}
                                   />
                                   <div className="divider" />
                                 </>

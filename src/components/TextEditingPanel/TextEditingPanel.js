@@ -21,7 +21,9 @@ const TextEditingPanel = ({
   handleTextFormatChange,
   rgbColor,
   textEditProperties = {},
-  undoRedoProperties
+  undoRedoProperties,
+  customColors = [],
+  isCustomUI,
 }) => {
   const currentPalette = 'TextColor';
   const FONT_PLACEHOLDER = 'Font';
@@ -69,6 +71,7 @@ const TextEditingPanel = ({
             isContentEditing={true}
             textEditFormat={format}
             textEditHandleFormatChange={handleTextFormatChange}
+            isDisabled={!contentSelectMode}
           />
         </div>
         <div className="link-section">
@@ -83,6 +86,10 @@ const TextEditingPanel = ({
       </div>
     </div>
   );
+
+  const hexColor = (rgbColor) ? rgbColor.toHexString() : '';
+  const arrayOfHex = (customColors) ? customColors.map((hex) => hex.toUpperCase()) : [];
+  const isCopyBtnDisabled = arrayOfHex.indexOf(hexColor) > -1;
 
   const colorPaletteSection = textPanelSectionWrapper(
     <div className="color-palette-section">
@@ -100,7 +107,8 @@ const TextEditingPanel = ({
           onClick={addActiveColor}
           title={i18next.t('stylePanel.addColorToCustom')}
           dataElement={'addColorToCustom'}
-          className={'addToCustomButton'}
+          className={isCustomUI ? '' : 'addToCustomButton'}
+          disabled={isCopyBtnDisabled}
         />
       </div>
       <div className="custom-colors-section">
@@ -167,7 +175,9 @@ TextEditingPanel.propTypes = {
   handleTextFormatChange: PropTypes.func,
   rgbColor: PropTypes.object,
   textEditProperties: PropTypes.object,
-  undoRedoProperties: PropTypes.object
+  undoRedoProperties: PropTypes.object,
+  customColors: PropTypes.array,
+  isCustomUI: PropTypes.bool,
 };
 
 export default TextEditingPanel;

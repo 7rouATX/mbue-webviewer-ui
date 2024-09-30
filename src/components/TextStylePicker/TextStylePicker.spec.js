@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import TextStylePicker from './TextStylePicker';
 import { DEBOUNCE_TIME } from '../FontSizeDropdown/FontSizeDropdown';
 import { Provider } from 'react-redux';
@@ -36,7 +36,7 @@ const TextStylePickerWithRedux = (props) => (
 
 const noop = () => { };
 
-describe.only('TextStylePicker Component', () => {
+describe('TextStylePicker Component', () => {
   it('should render without errors', () => {
     const props = {
       onPropertyChange: noop
@@ -54,5 +54,15 @@ describe.only('TextStylePicker Component', () => {
     // Assert that a warning exists
     await new Promise((r) => setTimeout(r, DEBOUNCE_TIME + 5));
     expect(screen.getByText('Font size must be in the following range: 1 - 512')).toBeInTheDocument();
+  });
+  it('should disable vertical alignment when isFreeTextAutoSize is true', () => {
+    const props = {
+      onPropertyChange: noop,
+      isFreeTextAutoSize: true
+    };
+    render(<TextStylePickerWithRedux {...props} />);
+    expect(screen.getByLabelText('Align bottom')).toBeDisabled();
+    expect(screen.getByLabelText('Align top')).toBeDisabled();
+    expect(screen.getByLabelText('Align middle')).toBeDisabled();
   });
 });

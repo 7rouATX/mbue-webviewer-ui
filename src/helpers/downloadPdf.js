@@ -4,7 +4,7 @@ import { isIE } from 'helpers/device';
 import fireEvent from 'helpers/fireEvent';
 import Events from 'constants/events';
 import actions from 'actions';
-import { creatingPages } from 'helpers/print';
+import { creatingPages } from 'helpers/rasterPrint';
 import selectors from 'selectors';
 import blobStream from 'blob-stream';
 import { getSortStrategies } from 'constants/sortStrategies';
@@ -14,10 +14,29 @@ import getRootNode from 'helpers/getRootNode';
 import { workerTypes } from 'constants/types';
 import { isOfficeEditorMode } from './officeEditor';
 import DataElements from 'src/constants/dataElement';
+import { COMMON_COLORS } from 'constants/commonColors';
 
+let isDownloaded = false;
+let previousWatermarkSettings = { };
+let previousFileName = '';
 
 export default async (dispatch, options = {}, documentViewerKey = 1) => {
   let doc = core.getDocument(documentViewerKey);
+  if (previousFileName !== doc?.getFilename()) {
+    previousFileName = doc?.getFilename();
+    isDownloaded = false;
+  }
+
+  const documentViewer = core.getDocumentViewer();
+  previousWatermarkSettings = await documentViewer.getWatermark();
+  if (isDownloaded) {
+    documentViewer.setWatermark();
+  } else {
+    isDownloaded = true;
+    doc.enableWatermarkApplied();
+  }
+
+
   const {
     filename = doc?.getFilename() || 'document',
     includeAnnotations = true,
@@ -50,6 +69,8 @@ export default async (dispatch, options = {}, documentViewerKey = 1) => {
     if (includeComments || convertToPDF) {
       doc.unloadResources();
     }
+
+    documentViewer.setWatermark(previousWatermarkSettings);
   };
 
   // We currently don't convert to pdf, png, etc. for office editor.
@@ -180,19 +201,24 @@ export default async (dispatch, options = {}, documentViewerKey = 1) => {
       `;
       window.document.head.prepend(style);
     }
-    const createdPages = creatingPages(
-      pages,
+
+    const printingOptions = {
       includeComments,
       includeAnnotations,
-      true,
+      maintainPageOrientation: true,
       printQuality,
       sortStrategy,
-      colorMap,
+      colorMap: colorMap,
       dateFormat,
-      undefined,
-      false,
+      isPrintCurrentView: false,
       language,
-      true,
+      createCanvases: true,
+      isGrayscale: false
+    };
+    const createdPages = creatingPages(
+      pages,
+      printingOptions,
+      undefined,
     );
     const addWhiteBackground = (dataURL) => {
       const pagePrintCanvas = document.createElement('canvas');
@@ -203,7 +229,7 @@ export default async (dispatch, options = {}, documentViewerKey = 1) => {
         printImg.onload = () => {
           pagePrintCanvas.width = printImg.width;
           pagePrintCanvas.height = printImg.height;
-          pagePrintContext.fillStyle = '#FFFFFF';
+          pagePrintContext.fillStyle = COMMON_COLORS['white'];
           pagePrintContext.fillRect(0, 0, pagePrintCanvas.width, pagePrintCanvas.height);
           pagePrintContext.drawImage(printImg, 0, 0);
           res(pagePrintCanvas.toDataURL());
@@ -300,7 +326,7 @@ export default async (dispatch, options = {}, documentViewerKey = 1) => {
         // Draw Title
         const text = `Page ${pageNumber}`;
         ctx.font = `${titleFontSize}px Helvetica`;
-        ctx.fillStyle = '#000';
+        ctx.fillStyle = COMMON_COLORS['black'];
         let textSize = ctx.measureText(text);
         ctx.fillText(text, x, y);
         y += textSize.height;
@@ -378,7 +404,7 @@ export default async (dispatch, options = {}, documentViewerKey = 1) => {
             async function drawText(text, options = {}) {
               const {
                 bold = false,
-                fillStyle = '#000',
+                fillStyle = COMMON_COLORS['black'],
                 size = bodyFontSize,
                 font = 'Helvetica',
               } = options;
@@ -425,7 +451,7 @@ export default async (dispatch, options = {}, documentViewerKey = 1) => {
               hour: 'numeric',
               minute: 'numeric',
             })}`;
-            extractProperties(await drawText(dateText, { fillStyle: '#485056', x, y }));
+            extractProperties(await drawText(dateText, { fillStyle: COMMON_COLORS['gray8'], x, y }));
             x += textSize.width + cardSpacing;
 
             if (!isReply) {
@@ -446,7 +472,7 @@ export default async (dispatch, options = {}, documentViewerKey = 1) => {
             }
 
             // Draw comment text onto canvas
-            ctx.fillStyle = '#000';
+            ctx.fillStyle = COMMON_COLORS['black'];
             const annotContents = annotation.getContents();
             if (annotContents) {
               await drawTextAndWrap(annotation.getContents());

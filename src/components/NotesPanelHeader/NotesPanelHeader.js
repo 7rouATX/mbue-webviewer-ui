@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch, shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
+import PropTypes from 'prop-types';
 import debounce from 'lodash/debounce';
 import selectors from 'selectors';
 import actions from 'actions';
@@ -14,12 +15,23 @@ import CustomElement from 'components/CustomElement';
 
 import Events from 'constants/events';
 import { getSortStrategies } from 'constants/sortStrategies';
-import DataElements from 'src/constants/dataElement';
+import DataElements from 'constants/dataElement';
+import { OFFICE_EDITOR_EDIT_MODE } from 'constants/officeEditor';
+import useFocusHandler from 'hooks/useFocusHandler';
 
 import './NotesPanelHeader.scss';
+import Icon from '../Icon';
+
+const propTypes = {
+  notes: PropTypes.array.isRequired,
+  disableFilterAnnotation: PropTypes.bool,
+  setSearchInputHandler: PropTypes.func.isRequired,
+  isMultiSelectMode: PropTypes.bool,
+  toggleMultiSelectMode: PropTypes.func,
+  isMultiSelectEnabled: PropTypes.bool,
+};
 
 const SORT_CONTAINER_ELEMENT = 'sortContainer';
-
 function NotesPanelHeader({
   notes,
   disableFilterAnnotation,
@@ -33,12 +45,18 @@ function NotesPanelHeader({
     isSortContainerDisabled,
     customHeaderOptions,
     annotationFilters,
+    isOfficeEditorMode,
+    officeEditorEditMode,
+    customizableUI,
   ] = useSelector(
     (state) => [
       selectors.getSortStrategy(state),
       selectors.isElementDisabled(state, SORT_CONTAINER_ELEMENT),
       selectors.getNotesPanelCustomHeaderOptions(state),
-      selectors.getAnnotationFilters(state)
+      selectors.getAnnotationFilters(state),
+      selectors.getIsOfficeEditorMode(state),
+      selectors.getOfficeEditorEditMode(state),
+      selectors.getFeatureFlags(state)?.customizableUI,
     ],
     shallowEqual
   );
@@ -46,6 +64,8 @@ function NotesPanelHeader({
   const [t] = useTranslation();
   const dispatch = useDispatch();
   const [filterEnabled, setFilterEnabled] = useState(false);
+  const [isPreviewingTrackedChanges, setIsPreviewingTrackedChanges] = useState(false);
+  const [searchInput, setSearchInput] = useState('');
 
   useEffect(() => {
     // check if Redux filter state is enabled on mount and set filterEnabled to true
@@ -69,7 +89,19 @@ function NotesPanelHeader({
     };
   }, []);
 
+  // on oe preview mode, disable and clear the search input
+  useEffect(() => {
+    if (isOfficeEditorMode && officeEditorEditMode === OFFICE_EDITOR_EDIT_MODE.PREVIEW) {
+      setIsPreviewingTrackedChanges(true);
+      setSearchInputHandler('');
+      setSearchInput('');
+    } else {
+      setIsPreviewingTrackedChanges(false);
+    }
+  }, [isOfficeEditorMode, officeEditorEditMode]);
+
   const handleInputChange = (e) => {
+    setSearchInput(e.target.value);
     _handleInputChange(e.target.value);
   };
 
@@ -82,10 +114,11 @@ function NotesPanelHeader({
 
   const sortContainer = (
     <div className="sort-container" data-element={SORT_CONTAINER_ELEMENT}>
-      <div className="label">{`${t('message.sortBy')}:`}</div>
+      <div className="label">{`${t('message.sort')}:`}</div>
       <Dropdown
         dataElement="notesOrderDropdown"
-        disabled={notes.length === 0}
+        disabled={notes.length === 0 || isPreviewingTrackedChanges}
+        ariaLabel={`${t('message.sortBy')} ${sortStrategy}`}
         items={Object.keys(getSortStrategies())}
         translationPrefix="option.notesOrder"
         currentSelectionKey={sortStrategy}
@@ -96,37 +129,52 @@ function NotesPanelHeader({
     </div>
   );
 
+  const openFilterModalWithFocusTransfer = useFocusHandler(() => dispatch(actions.openElement('filterModal')));
+  const placeholderText = isOfficeEditorMode ? t('message.searchSuggestionsPlaceholder') : t('message.searchCommentsPlaceholder');
   const originalHeaderElement = (
     <DataElementWrapper
-      className="header"
-      dataElement="notesPanelHeader">
-
+      className={
+        classNames({
+          'header': true,
+          'modular-ui-header': customizableUI,
+        })}
+      dataElement="notesPanelHeader"
+    >
       <DataElementWrapper
-        className="input-container"
-        dataElement={`${DataElements.NotesPanel.DefaultHeader.INPUT_CONTAINER}`}>
+        className={classNames({
+          'input-container': true,
+          'modular-ui-input': customizableUI,
+        })}
+        dataElement={DataElements.NotesPanel.DefaultHeader.INPUT_CONTAINER}
+      >
+        {customizableUI && <Icon glyph="icon-header-search" />}
         <input
+          disabled={isPreviewingTrackedChanges}
           type="text"
-          placeholder={t('message.searchCommentsPlaceholder')}
-          aria-label={t('message.searchCommentsPlaceholder')}
+          placeholder={customizableUI ? '' : placeholderText}
+          aria-label={placeholderText}
           onChange={handleInputChange}
           id="NotesPanel__input"
+          value={searchInput}
         />
       </DataElementWrapper>
 
       <DataElementWrapper
         className="comments-counter"
-        dataElement={`${DataElements.NotesPanel.DefaultHeader.COMMENTS_COUNTER}`}>
-        <span className='main-comment'>{t('component.notesPanel')}</span> {`(${notes.length})`}
+        dataElement={DataElements.NotesPanel.DefaultHeader.COMMENTS_COUNTER}
+      >
+        <span className='main-comment'>{isOfficeEditorMode ? t('officeEditor.reviewing') : t('component.notesPanel')}</span> {`(${notes.length})`}
       </DataElementWrapper>
 
       <DataElementWrapper
         className="sort-row"
-        dataElement={`${DataElements.NotesPanel.DefaultHeader.SORT_ROW}`}>
+        dataElement={DataElements.NotesPanel.DefaultHeader.SORT_ROW}
+      >
         {(isSortContainerDisabled) ? <div className="sort-container"></div> : sortContainer}
         <div
           className="buttons-container"
         >
-          {(!isMultiSelectEnabled) ? null :
+          {isMultiSelectEnabled && !isOfficeEditorMode && (
             <Button
               dataElement={DataElements.NOTE_MULTI_SELECT_MODE_BUTTON}
               className={classNames({
@@ -140,16 +188,15 @@ function NotesPanelHeader({
               }}
               title={t('component.multiSelectButton')}
             />
-          }
+          )}
           <Button
-            dataElement="filterAnnotationButton"
+            dataElement={DataElements.NotesPanel.DefaultHeader.FILTER_ANNOTATION_BUTTON}
             className={classNames({
-              filterAnnotationButton: true,
               active: filterEnabled
             })}
             disabled={disableFilterAnnotation}
             img="icon-comments-filter"
-            onClick={() => dispatch(actions.openElement('filterModal'))}
+            onClick={openFilterModalWithFocusTransfer}
             title={t('component.filter')}
           />
         </div>
@@ -172,5 +219,7 @@ function NotesPanelHeader({
     </>
   );
 }
+
+NotesPanelHeader.propTypes = propTypes;
 
 export default NotesPanelHeader;

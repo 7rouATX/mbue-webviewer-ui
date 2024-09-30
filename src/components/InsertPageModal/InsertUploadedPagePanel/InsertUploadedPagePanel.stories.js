@@ -2,10 +2,15 @@ import React, { useState } from 'react';
 import InsertUploadedPagePanel from './InsertUploadedPagePanel';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
+import '../../../constants/modal.scss';
+import '../InsertPageModal.scss';
 
 export default {
   title: 'Components/InsertPageModal/InsertUploadedPagePanel',
   component: InsertUploadedPagePanel,
+  parameters: {
+    customizableUI: true
+  }
 };
 
 function noop() { }
@@ -14,7 +19,10 @@ const initialState = {
   viewer: {
     disabledElements: {},
     customElementOverrides: {},
-  }
+  },
+  featureFlags: {
+    customizableUI: true,
+  },
 };
 
 const store = configureStore({
@@ -34,7 +42,7 @@ const fileLoadingProps = {
   clearLoadedFile: noop,
 };
 
-export const FileLoading = () => (
+const FileLoading = () => (
   <Provider store={store}>
     <div className="Modal InsertPageModal open">
       <InsertUploadedPagePanel {...fileLoadingProps} />
@@ -49,7 +57,7 @@ const mockDocument = {
   cancelLoadThumbnail: noop,
 };
 
-export const FileLoaded = () => {
+const FileLoaded = () => {
   const [selectedThumbnails, setSelectedThumbnails] = useState({});
   const onThumbnailSelected = (pageNumber) => {
     if (selectedThumbnails[pageNumber] === undefined) {
@@ -79,3 +87,10 @@ export const FileLoaded = () => {
     </Provider >
   );
 };
+
+export const FileLoadingDesktop = () => <FileLoading />;
+export const FileLoadedDesktop = () => <FileLoaded />;
+export const FileLoadingMobile = () => <FileLoading />;
+export const FileLoadedMobile = () => <FileLoaded />;
+FileLoadingMobile.parameters = window.storybook?.MobileParameters;
+FileLoadedMobile.parameters = window.storybook?.MobileParameters;

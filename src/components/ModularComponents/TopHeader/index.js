@@ -1,3 +1,3 @@
-import TopHeader from './TopHeaderContainer';
+import TopHeaderContainer from './TopHeaderContainer';
 
-export default TopHeader;
+export default TopHeaderContainer;

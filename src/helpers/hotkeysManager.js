@@ -60,6 +60,7 @@ export const Shortcuts = {
   UNDERLINE: 'underline',
   HOME: 'home',
   END: 'end',
+  CLOSE: 'close',
 };
 
 // prettier-ignore
@@ -99,6 +100,7 @@ const keyMap = {
   'richText.strikeout': 'Control+K',
   [Shortcuts.HOME]: 'Home',
   [Shortcuts.END]: 'End',
+  [Shortcuts.CLOSE]: 'X',
 };
 
 export function shortcutAria(shortcut) {
@@ -168,6 +170,7 @@ const NOOP = () => { };
  * @property {string} H Select the AnnotationCreateTextHighlight tool
  * @property {string} K Select the AnnotationCreateTextStrikeout tool
  * @property {string} U Select the AnnotationCreateTextUnderline tool
+ * @property {string} X Close the current tooltip
  */
 export const Keys = {
   CTRL_SHIFT_EQUAL: 'ctrl+shift+=',
@@ -230,6 +233,7 @@ export const Keys = {
   H: 'h',
   K: 'k',
   U: 'u',
+  X: 'x',
 };
 
 export function concatKeys(...keys) {
@@ -284,6 +288,7 @@ export const ShortcutKeys = {
   [Shortcuts.UNDERLINE]: Keys.U,
   [Shortcuts.HOME]: Keys.HOME,
   [Shortcuts.END]: Keys.END,
+  [Shortcuts.CLOSE]: Keys.X,
 };
 
 const ToolNameHotkeyMap = {
@@ -482,6 +487,7 @@ WebViewer(...)
   createKeyHandlerMap() {
     const store = this.store;
     const { dispatch, getState } = store;
+    const { ToolNames } = window.Core.Tools;
 
     return {
       [ShortcutKeys[Shortcuts.ROTATE_CLOCKWISE]]: (e) => {
@@ -708,52 +714,66 @@ WebViewer(...)
             'customStampModal',
             DataElements.PRINT_MODAL,
             'rubberStampOverlay',
-            DataElements.FILTER_MODAL
+            DataElements.FILTER_MODAL,
+            DataElements.SIGNATURE_LIST_PANEL,
+            DataElements.RUBBER_STAMP_PANEL
           ]),
         );
       },
       [ShortcutKeys[Shortcuts.PAN]]: this.createToolHotkeyHandler(() => {
-        setToolModeAndGroup(store, 'Pan');
+        setToolModeAndGroup(store, ToolNames.PAN);
       }),
       [ShortcutKeys[Shortcuts.ARROW]]: this.createToolHotkeyHandler(() => {
-        setToolModeAndGroup(store, 'AnnotationCreateArrow');
+        setToolModeAndGroup(store, ToolNames.ARROW);
       }),
       [ShortcutKeys[Shortcuts.CALLOUT]]: this.createToolHotkeyHandler(() => {
-        setToolModeAndGroup(store, 'AnnotationCreateCallout');
+        setToolModeAndGroup(store, ToolNames.CALLOUT);
       }),
       [ShortcutKeys[Shortcuts.ERASER]]: this.createToolHotkeyHandler(() => {
-        setToolModeAndGroup(store, 'AnnotationEraserTool');
+        const state = getState();
+        const isCustomizableUI = state.featureFlags.customizableUI;
+        if (isCustomizableUI) {
+          dispatch(actions.setActiveGroupedItemWithTool(ToolNames.ERASER));
+        }
+        setToolModeAndGroup(store, ToolNames.ERASER);
       }),
       [ShortcutKeys[Shortcuts.FREEHAND]]: this.createToolHotkeyHandler(() => {
-        setToolModeAndGroup(store, 'AnnotationCreateFreeHand');
+        setToolModeAndGroup(store, ToolNames.FREEHAND);
       }),
       [ShortcutKeys[Shortcuts.IMAGE]]: this.createToolHotkeyHandler(() => {
-        setToolModeAndGroup(store, 'AnnotationCreateStamp');
+        setToolModeAndGroup(store, ToolNames.STAMP);
       }),
       [ShortcutKeys[Shortcuts.LINE]]: this.createToolHotkeyHandler(() => {
-        setToolModeAndGroup(store, 'AnnotationCreateLine');
+        setToolModeAndGroup(store, ToolNames.LINE);
       }),
       [ShortcutKeys[Shortcuts.STICKY_NOTE]]: this.createToolHotkeyHandler(() => {
-        setToolModeAndGroup(store, 'AnnotationCreateSticky');
+        setToolModeAndGroup(store, ToolNames.STICKY);
       }),
       [ShortcutKeys[Shortcuts.ELLIPSE]]: this.createToolHotkeyHandler(() => {
-        setToolModeAndGroup(store, 'AnnotationCreateEllipse');
+        setToolModeAndGroup(store, ToolNames.ELLIPSE);
       }),
       [ShortcutKeys[Shortcuts.RECTANGLE]]: this.createToolHotkeyHandler(() => {
-        setToolModeAndGroup(store, 'AnnotationCreateRectangle');
+        setToolModeAndGroup(store, ToolNames.RECTANGLE);
       }),
       [ShortcutKeys[Shortcuts.RUBBER_STAMP]]: this.createToolHotkeyHandler(() => {
-        setToolModeAndGroup(store, 'AnnotationCreateRubberStamp');
+        setToolModeAndGroup(store, ToolNames.RUBBER_STAMP);
       }),
       [ShortcutKeys[Shortcuts.FREETEXT]]: this.createToolHotkeyHandler(() => {
-        setToolModeAndGroup(store, 'AnnotationCreateFreeText');
+        setToolModeAndGroup(store, ToolNames.FREETEXT);
       }),
       [ShortcutKeys[Shortcuts.SIGNATURE]]: this.createToolHotkeyHandler(() => {
+        const state = getState();
+        const isCustomizableUI = state.featureFlags.customizableUI;
+        if (isCustomizableUI) {
+          dispatch(actions.openElement(DataElements.SIGNATURE_LIST_PANEL));
+          setToolModeAndGroup(store, ToolNames.SIGNATURE);
+          return;
+        }
         dispatch(actions.setToolbarGroup('toolbarGroup-FillAndSign', false));
-        const sigToolButton = document.querySelector('[data-element="signatureToolGroupButton"] .Button');
-        sigToolButton.click();
-        const sigModalButton = document.querySelector('.signature-row-content');
-        sigModalButton.click();
+        const sigToolButton = getRootNode().querySelector('[data-element="signatureToolGroupButton"] .Button');
+        sigToolButton?.click();
+        const sigModalButton = getRootNode().querySelector('.signature-row-content');
+        sigModalButton?.click();
       }),
       [ShortcutKeys[Shortcuts.SQUIGGLY]]: this.createToolHotkeyHandler(() => {
         if (core.getSelectedText()) {
@@ -798,6 +818,12 @@ WebViewer(...)
         const pageCount = selectors.getTotalPages(getState());
         setCurrentPage(pageCount, activeDocumentViewerKey);
       }),
+      [ShortcutKeys[Shortcuts.CLOSE]]: () => {
+        if (closeToolTipFunc) {
+          closeToolTipFunc();
+          closeToolTipFunc = null;
+        }
+      },
     };
   },
   /**
@@ -852,5 +878,13 @@ WebViewer(...)
     this.off(this.getShortcutKeyMap()[shortcut]);
   }
 };
+
+let closeToolTipFunc;
+
+export const setCloseToolTipFunc = (func) => {
+  closeToolTipFunc = func;
+};
+
+export const getCloseToolTipFunc = () => closeToolTipFunc;
 
 export default Object.create(HotkeysManager);

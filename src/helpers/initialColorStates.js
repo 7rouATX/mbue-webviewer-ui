@@ -1,3 +1,4 @@
+/* eslint-disable custom/no-hex-colors */
 const initialColors = [
   '#e44234',
   '#ff8d00',
@@ -43,6 +44,7 @@ const initialTextColors = [
   '#597ce2',
   '#c544ce'
 ];
+/* eslint-enable custom/no-hex-colors */
 
 export {
   initialColors,

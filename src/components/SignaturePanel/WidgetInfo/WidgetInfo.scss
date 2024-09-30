@@ -2,6 +2,7 @@
   --widget-header-indent: 49px;
   --widget-body-indent: 22px;
   --arrow-width: 22px;
+  padding: 4px;
 
   display: flex;
   flex-direction: column;
@@ -10,7 +11,7 @@
   // Ensures alignment with the Left Panel Header
   margin-left: 5px;
 
-  p + p {
+  p+p {
     margin: 0px;
     margin-top: 1em;
   }
@@ -28,28 +29,52 @@
     text-decoration: underline;
   }
 
+  .signatureProperties {
+
+    &:hover,
+    &:focus {
+      color: var(--blue-5);
+    }
+  }
+
   .link {
     cursor: pointer;
     outline: none;
+    border: 0;
+    background-color: transparent;
+
+    &:focus-visible {
+      outline: var(--focus-visible-outline);
+    }
   }
 
-  .dropdown {
-    outline: none;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  cursor: pointer;
+  --border-radius-amount: 4px;
+  -moz-border-radius-topleft: var(--border-radius-amount);
+  -moz-border-radius-topright: var(--border-radius-amount);
+  -moz-border-radius-bottomright: var(--border-radius-amount);
+  -moz-border-radius-bottomleft: var(--border-radius-amount);
+  -webkit-border-radius: var(--border-radius-amount);
+  border-radius: var(--border-radius-amount);
+
+  &:hover {
+    border-color: var(--blue-6);
   }
 
-  .dropdown:hover {
-    cursor: pointer;
+  &:active,
+  &:focus-within {
     background: var(--outline-hover);
-    --border-radius-amount: 4px;
-    -moz-border-radius-topleft: var(--border-radius-amount);
-    -moz-border-radius-topright: var(--border-radius-amount);
-    -moz-border-radius-bottomright: var(--border-radius-amount);
-    -moz-border-radius-bottomleft: var(--border-radius-amount);
-    -webkit-border-radius: var(--border-radius-amount);
-    border-radius: var(--border-radius-amount);
+    border-color: var(--blue-5);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-visible-outline);
   }
 
   .title {
+    padding-left: 2px;
     font-weight: bold;
     display: flex;
     align-items: center;
@@ -59,13 +84,21 @@
     margin-top: -5px;
     margin-bottom: -5px;
     overflow: hidden;
+    border: 0;
+    background-color: transparent;
 
-    div + * {
+    div+*,
+    button+* {
       margin-left: 2px;
     }
 
     .arrow {
+      min-width: var(--arrow-width);
       transition: transform 0.1s ease;
+      margin-top: 0;
+      background-color: transparent;
+      border: none;
+      padding: 0;
 
       &.expanded {
         transform: rotate(90deg);
@@ -75,10 +108,30 @@
         width: var(--arrow-width);
         height: 22px;
       }
+
+      &.hidden {
+        visibility: hidden;
+        // width of signature icon + margin-right + margin-left
+        padding: 16 + 5 + 2px;
+      }
+
+      &:hover {
+        .Icon {
+          color: var(--blue-6);
+        }
+      }
+
+      &:focus-visible {
+        outline: var(--focus-visible-outline);
+      }
     }
 
     .signature-icon {
       margin-right: 5px;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-visible-outline);
     }
   }
 
@@ -89,11 +142,12 @@
       margin-left: var(--widget-body-indent);
     }
 
-    .body > div:first-child > p:first-child, .body > p:first-child  {
+    .body>div:first-child>p:first-child,
+    .body>p:first-child {
       margin-top: 0.5em;
     }
 
-    .body > div:last-child {
+    .body>div:last-child {
       margin-bottom: 0.5em;
     }
   }
@@ -112,5 +166,13 @@
        */
       margin-left: calc(var(--widget-body-indent) + var(--arrow-width));
     }
+  }
+
+  .signatureDetails,
+  .verificationDetails {
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    text-align: left;
   }
 }

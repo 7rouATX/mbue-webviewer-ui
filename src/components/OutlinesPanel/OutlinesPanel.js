@@ -22,6 +22,7 @@ import selectors from 'selectors';
 import '../../constants/bookmarksOutlinesShared.scss';
 import './OutlinesPanel.scss';
 import { OutlinesDragLayer } from './OutlinesDragLayer';
+import classNames from 'classnames';
 
 const OutlinesPanel = () => {
   const [
@@ -32,6 +33,7 @@ const OutlinesPanel = () => {
     shouldAutoExpandOutlines,
     currentPage,
     pageLabels,
+    featureFlags,
   ] = useSelector(
     (state) => [
       selectors.isElementDisabled(state, DataElements.OUTLINE_PANEL),
@@ -41,6 +43,7 @@ const OutlinesPanel = () => {
       selectors.shouldAutoExpandOutlines(state),
       selectors.getCurrentPage(state),
       selectors.getPageLabels(state),
+      selectors.getFeatureFlags(state),
     ],
     shallowEqual,
   );
@@ -59,12 +62,14 @@ const OutlinesPanel = () => {
   const [isAnyOutlineRenaming, setAnyOutlineRenaming] = useState(false);
   const [isMultiSelectMode, setMultiSelectMode] = useState(false);
   const [selectedOutlines, setSelectedOutlines] = useState([]);
+  const customizableUI = featureFlags.customizableUI;
 
   const [t] = useTranslation();
   const dispatch = useDispatch();
   const nextPathRef = useRef(null);
   const TOOL_NAME = 'OutlineDestinationCreateTool';
   const tool = core.getTool(TOOL_NAME);
+  const panelRef = useRef();
 
   useLayoutEffect(() => {
     setAddingNewOutline(false);
@@ -116,6 +121,26 @@ const OutlinesPanel = () => {
     };
   }, []);
 
+  useEffect(() => {
+    // deselect outlines when clicking inside of the outline panel
+    const handlePanelClick = (event) => {
+      if (event.target.classList.contains('bookmark-outline-row')) {
+        setActiveOutlinePath(null);
+        setSelectedOutlines([]);
+      }
+    };
+
+    if (panelRef.current) {
+      panelRef.current.addEventListener('click', handlePanelClick);
+    }
+
+    return () => {
+      if (panelRef.current) {
+        panelRef.current.removeEventListener('click', handlePanelClick);
+      }
+    };
+  }, []);
+
   const getCurrentDestViewerCoord = (pageNum, { x, y }) => {
     const doc = core.getDocumentViewer().getDocument();
     // convert annotation coordinates to viewerCoordinates because PDFNet used PDF coordinates
@@ -124,7 +149,6 @@ const OutlinesPanel = () => {
 
   const addNewOutline = async (name) => {
     let { x, y } = getCurrentDestViewerCoord(currentDestPage, currentDestCoord);
-    let nextPath;
     let outlineName = name;
     if (![defaultDestText, areaDestinationText].includes(currentDestText) && !name) {
       outlineName = currentDestText.slice(0, 40);
@@ -141,12 +165,11 @@ const OutlinesPanel = () => {
       y = tmp;
     }
     if (outlines.length === 0) {
-      nextPath = await outlineUtils.addRootOutline(outlineName, currentDestPage, x, y, 0);
+      await outlineUtils.addRootOutline(outlineName, currentDestPage, x, y, 0);
     } else {
-      nextPath = await outlineUtils.addNewOutline(outlineName, activeOutlinePath, currentDestPage, x, y, 0);
+      await outlineUtils.addNewOutline(outlineName, activeOutlinePath, currentDestPage, x, y, 0);
     }
 
-    nextPathRef.current = nextPath;
     updateOutlines();
   };
 
@@ -171,7 +194,14 @@ const OutlinesPanel = () => {
   };
 
   const updateOutlineDest = async (outlinePath) => {
-    const { x, y } = getCurrentDestViewerCoord(currentDestPage, currentDestCoord);
+    let { x, y } = getCurrentDestViewerCoord(currentDestPage, currentDestCoord);
+    const doc = core.getDocumentViewer().getDocument();
+    const pageRotation = doc.getPageRotation(currentDestPage) / 90;
+    if (pageRotation === window.Core.PageRotation.E_90 || pageRotation === window.Core.PageRotation.E_270) {
+      const tmp = x;
+      x = y;
+      y = tmp;
+    }
     await outlineUtils.setOutlineDestination(outlinePath, currentDestPage, x, y, 0);
     nextPathRef.current = outlinePath;
     updateOutlines();
@@ -245,8 +275,8 @@ const OutlinesPanel = () => {
 
   return (
     <div
-      className="Panel OutlinesPanel bookmark-outline-panel"
-      data-element={DataElements.OUTLINE_PANEL}
+      className={classNames('Panel OutlinesPanel bookmark-outline-panel', { 'modular-ui-panel': customizableUI })}
+      data-element={DataElements.OUTLINE_PANEL} ref={panelRef}
     >
       <div className="bookmark-outline-panel-header">
         <div className="header-title">
@@ -348,13 +378,13 @@ const OutlinesPanel = () => {
                 <Button
                   className="multi-selection-button"
                   img="icon-menu-add"
-                  disabled={selectedOutlines.length > 0 || isAddingNewOutline}
+                  disabled={selectedOutlines.length > 0 || isAddingNewOutline || isAnyOutlineRenaming}
                   onClick={() => setAddingNewOutline(true)}
                 />
                 <Button
                   className="multi-selection-button"
                   img="icon-delete-line"
-                  disabled={selectedOutlines.length === 0}
+                  disabled={selectedOutlines.length === 0 || isAnyOutlineRenaming}
                   onClick={() => removeOutlines(selectedOutlines)}
                 />
               </>
@@ -363,7 +393,7 @@ const OutlinesPanel = () => {
                 className="bookmark-outline-control-button add-new-button"
                 img="icon-menu-add"
                 dataElement={DataElements.OUTLINE_ADD_NEW_BUTTON}
-                disabled={isAddingNewOutline}
+                disabled={isAddingNewOutline || isAnyOutlineRenaming}
                 label={`${t('action.add')} ${t('component.outlinePanel')}`}
                 onClick={() => setAddingNewOutline(true)}
               />

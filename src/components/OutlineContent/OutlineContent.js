@@ -1,12 +1,17 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { shallowEqual, useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
 import core from 'core';
-
+import selectors from 'selectors';
+import classNames from 'classnames';
+import ToggleElementButton from 'components/ModularComponents/ToggleElementButton';
 import Button from '../Button';
-import MoreOptionsContextMenuPopup from '../MoreOptionsContextMenuPopup';
+import MoreOptionsContextMenuFlyout, { menuTypes } from '../MoreOptionsContextMenuFlyout/MoreOptionsContextMenuFlyout';
 import OutlineContext from '../Outline/Context';
 import './OutlineContent.scss';
+import '../../constants/bookmarksOutlinesShared.scss';
+import DataElements from 'constants/dataElement';
 
 const propTypes = {
   text: PropTypes.string.isRequired,
@@ -16,9 +21,9 @@ const propTypes = {
   setOutlineRenaming: PropTypes.func,
   isOutlineChangingDest: PropTypes.bool,
   setOutlineChangingDest: PropTypes.func,
-  setIsHovered: PropTypes.func,
   onCancel: PropTypes.func,
   textColor: PropTypes.string,
+  isAnyOutlineRenaming: PropTypes.bool,
 };
 
 const OutlineContent = ({
@@ -29,9 +34,9 @@ const OutlineContent = ({
   setOutlineRenaming,
   isOutlineChangingDest,
   setOutlineChangingDest,
-  setIsHovered,
   onCancel,
   textColor,
+  isAnyOutlineRenaming
 }) => {
   const {
     currentDestPage,
@@ -47,12 +52,15 @@ const OutlineContent = ({
     removeOutlines,
   } = useContext(OutlineContext);
 
+  const featureFlags = useSelector((state) => selectors.getFeatureFlags(state), shallowEqual);
+  const customizableUI = featureFlags.customizableUI;
+
   const [t] = useTranslation();
   const TOOL_NAME = 'OutlineDestinationCreateTool';
 
   const [isDefault, setIsDefault] = useState(false);
   const [outlineText, setOutlineText] = useState(text);
-  const [isContextMenuOpen, setContextMenuOpen] = useState(false);
+  const [isRenaming, setIsRenaming] = useState(false);
   const inputRef = useRef();
 
   const handleKeyDown = (e) => {
@@ -76,6 +84,7 @@ const OutlineContent = ({
 
   const onRenameOutline = () => {
     setOutlineRenaming(false);
+    setIsRenaming(false);
     renameOutline(outlinePath, outlineText);
   };
 
@@ -83,6 +92,7 @@ const OutlineContent = ({
     updateOutlines();
     if (isOutlineRenaming) {
       setOutlineRenaming(false);
+      setIsRenaming(false);
       setOutlineText(text);
     }
     if (isOutlineChangingDest) {
@@ -123,21 +133,42 @@ const OutlineContent = ({
     setEditingOutlines({ ...editingOutlinesClone });
   }, [isOutlineRenaming, isOutlineChangingDest]);
 
-  useEffect(() => {
-    if (!isAdding) {
-      setIsHovered(isContextMenuOpen);
-    }
-  }, [isContextMenuOpen]);
-
   const textStyle = {
     color: textColor || 'auto'
   };
+
+  const handleOnClick = (val) => {
+    switch (val) {
+      case menuTypes.RENAME:
+        setOutlineRenaming(true);
+        setIsRenaming(true);
+        break;
+      case menuTypes.SETDEST:
+        setOutlineChangingDest(true);
+        core.setToolMode(TOOL_NAME);
+        break;
+      case menuTypes.DELETE:
+        removeOutlines([outlinePath]);
+        break;
+      default:
+        break;
+    }
+  };
+
+  const flyoutSelector = `${DataElements.BOOKMARK_OUTLINE_FLYOUT}-${outlinePath}`;
+  const currentFlyout = useSelector((state) => selectors.getFlyout(state, flyoutSelector));
+  const type = 'outline';
 
   return (
     <div className="bookmark-outline-label-row">
       {isAdding &&
         <div className="bookmark-outline-label">
           {t('component.newOutlineTitle')}
+        </div>
+      }
+      {isRenaming &&
+        <div className="bookmark-outline-label">
+          {t('component.outlineTitle')}
         </div>
       }
 
@@ -148,6 +179,7 @@ const OutlineContent = ({
             onDoubleClick={() => {
               if (isOutlineEditable) {
                 setOutlineRenaming(true);
+                setIsRenaming(true);
               }
             }}
             style={textStyle}
@@ -155,38 +187,25 @@ const OutlineContent = ({
             {text}
           </div>
 
-          {isOutlineEditable &&
-            <Button
-              className="bookmark-outline-more-button"
-              dataElement={`outline-more-button-${outlinePath}`}
-              img="icon-tool-more"
-              tabIndex={-1}
-              onClick={(e) => {
-                e.stopPropagation();
-                setContextMenuOpen(true);
-              }}
-            />
-          }
-          {isContextMenuOpen &&
-            <MoreOptionsContextMenuPopup
-              type={'outline'}
-              anchorButton={`outline-more-button-${outlinePath}`}
-              shouldDisplayDeleteButton={!isMultiSelectMode}
-              onClosePopup={() => setContextMenuOpen(false)}
-              onRenameClick={() => {
-                setContextMenuOpen(false);
-                setOutlineRenaming(true);
-              }}
-              onSetDestinationClick={() => {
-                setContextMenuOpen(false);
-                setOutlineChangingDest(true);
-                core.setToolMode(TOOL_NAME);
-              }}
-              onDeleteClick={() => {
-                setContextMenuOpen(false);
-                removeOutlines([outlinePath]);
-              }}
-            />
+          {isOutlineEditable && !isAnyOutlineRenaming &&
+            <>
+              <ToggleElementButton
+                className={classNames({
+                  'bookmark-outline-more-button': true,
+                })}
+                dataElement={`outline-more-button-${outlinePath}`}
+                img="icon-tool-more"
+                toggleElement={flyoutSelector}
+                disabled={false}
+              />
+              <MoreOptionsContextMenuFlyout
+                shouldHideDeleteButton={isMultiSelectMode}
+                currentFlyout={currentFlyout}
+                flyoutSelector={flyoutSelector}
+                type={type}
+                handleOnClick={handleOnClick}
+              />
+            </>
           }
         </>
       }
@@ -206,15 +225,15 @@ const OutlineContent = ({
           name="outline"
           ref={inputRef}
           className="bookmark-outline-input"
-          placeholder={t('component.outlineTitle')}
-          aria-label={t('action.name')}
+          placeholder={customizableUI ? '' : t('component.outlineTitle')}
+          aria-label={t('component.newOutlineTitle')}
           value={outlineText}
           onKeyDown={handleKeyDown}
           onChange={(e) => setOutlineText(e.target.value)}
         />
       }
 
-      {(isAdding || isOutlineChangingDest) &&
+      {(isAdding || isRenaming || isOutlineChangingDest) &&
         <div className="outline-destination">
           {t('component.destination')}: {t('component.bookmarkPage')} {currentDestPage},
           <span style={{ fontStyle: 'italic' }}> “{currentDestText}”</span>

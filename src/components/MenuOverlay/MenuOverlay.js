@@ -57,6 +57,7 @@ function MenuOverlay() {
   const [documentType, setDocumentType] = useState();
 
   const isEmbedPrintSupported = useSelector(selectors.isEmbedPrintSupported);
+  const useClientSidePrint = useSelector(selectors.useClientSidePrint);
   const colorMap = useSelector(selectors.getColorMap);
   const sortStrategy = useSelector(selectors.getSortStrategy);
   const isFullScreen = useSelector((state) => selectors.isFullScreen(state));
@@ -79,7 +80,7 @@ function MenuOverlay() {
 
   const handlePrintButtonClick = () => {
     closeMenuOverlay();
-    print(dispatch, isEmbedPrintSupported, sortStrategy, colorMap, { isGrayscale: core.getDocumentViewer().isGrayscaleModeEnabled(), timezone });
+    print(dispatch, useClientSidePrint, isEmbedPrintSupported, sortStrategy, colorMap, { isGrayscale: core.getDocumentViewer().isGrayscaleModeEnabled(), timezone });
   };
 
   const downloadDocument = () => {

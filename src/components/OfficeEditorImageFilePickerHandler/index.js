@@ -1,3 +1,3 @@
-import OfficeEditorImageFilePickerHandler from './OfficeEditorImageFilePickerHandler';
+import FilePickerHandler from './OfficeEditorImageFilePickerHandler';
 
-export default OfficeEditorImageFilePickerHandler;
+export default FilePickerHandler;

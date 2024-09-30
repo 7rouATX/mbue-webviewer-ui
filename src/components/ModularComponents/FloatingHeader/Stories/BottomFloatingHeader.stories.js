@@ -15,6 +15,9 @@ import {
 export default {
   title: 'ModularComponents/FloatingHeader/BottomHeader',
   component: BottomHeader,
+  parameters: {
+    customizableUI: true,
+  }
 };
 
 const MockDocumentContainer = () => {

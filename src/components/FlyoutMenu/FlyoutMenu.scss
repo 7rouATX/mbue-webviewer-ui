@@ -87,7 +87,7 @@
     padding-bottom: 30px;
 
     .swipe-indicator {
-      background: var(--divider);
+      background: var(--gray-6);
       border-radius: 2px;
       height: 4px;
       width: 38px;
@@ -111,5 +111,9 @@
         fill: var(--icon-color);
       }
    } 
+
+   &.mobile {
+    z-index: 101;
+   }
   }
 }

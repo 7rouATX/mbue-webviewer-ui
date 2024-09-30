@@ -8,10 +8,12 @@ import actions from 'actions';
 import FlexDropdown from '../FlexDropdown';
 import { ITEM_TYPE, DIRECTION } from 'constants/customizationVariables';
 import ToggleElementButton from '../ToggleElementButton';
+import getToolbarTranslationString from 'helpers/translationKeyMapping';
+import sizeManager, { useSizeStore } from 'helpers/responsivenessHelper';
+import { itemToFlyout } from 'helpers/itemToFlyoutHelper';
+import Icon from 'components/Icon';
 
 import './RibbonGroup.scss';
-import sizeManager, { storeSizeHook } from 'helpers/responsivnessHelper';
-import { itemToFlyout } from 'helpers/itemToFlyoutHelper';
 
 const DEFAULT_DROPDOWN_HEIGHT = 72;
 
@@ -38,25 +40,30 @@ const RibbonGroup = (props) => {
     justifyContent,
     grow = 0,
   } = props;
+
   const [itemsGap, setItemsGap] = useState(gap);
   const [containerWidth, setContainerWidth] = useState(0);
   const [ribbonItems, setRibbonItems] = useState(validateItems(items));
-  const [activeCustomRibbon] = useSelector((state) => [
-    selectors.getActiveCustomRibbon(state),
-  ]);
+
+  const activeCustomRibbon = useSelector(selectors.getActiveCustomRibbon);
+  const groupedItemsOfActiveCustomRibbon = useSelector((state) => selectors.getGroupedItemsOfCustomRibbon(state, activeCustomRibbon));
+  const customHeadersAdditionalProperties = useSelector((selectors.getCustomHeadersAdditionalProperties));
+  const isRibbonGroupDisabled = useSelector((state) => selectors.isElementDisabled(state, dataElement));
+  const lastPickedToolForGroupedItems = useSelector((state) => selectors.getLastPickedToolForGroupedItems(state, groupedItemsOfActiveCustomRibbon));
 
   const elementRef = useRef();
 
   const dispatch = useDispatch();
 
   const FLYOUT_NAME = `${dataElement}-flyout`;
+  const MIN_SIZE = items.length - 1;
 
   const size = useSelector((state) => selectors.getCustomElementSize(state, dataElement));
   useEffect(() => {
     sizeManager[dataElement] = {
       ...(sizeManager[dataElement] ? sizeManager[dataElement] : {}),
       canGrow: size > 0,
-      canShrink: size < items.length,
+      canShrink: size < MIN_SIZE,
       grow: () => {
         const newSize = size - 1;
         dispatch(actions.setCustomElementSize(dataElement, newSize < 0 ? 0 : newSize));
@@ -73,40 +80,7 @@ const RibbonGroup = (props) => {
       dispatch(actions.closeElement(FLYOUT_NAME));
     }
   }, [size]);
-  storeSizeHook(dataElement, size, elementRef, headerDirection);
-
-  useEffect(() => {
-    const flyout = {
-      dataElement: FLYOUT_NAME,
-      className: 'RibbonGroupFlyout',
-      items: [],
-    };
-    if (size > 0) {
-      const activeIndex = ribbonItems.findIndex((item) => item.toolbarGroup === activeCustomRibbon);
-      const lastIndex = ribbonItems.length - 1;
-      const indexToExcludeFrom = activeIndex >= lastIndex - size ? lastIndex - size : lastIndex - size + 1;
-      for (let i = 0; i < ribbonItems.length; i++) {
-        const item = ribbonItems[i];
-        if (i < indexToExcludeFrom || item.toolbarGroup === activeCustomRibbon) {
-          continue;
-        }
-        const flyoutItem = itemToFlyout(item, {
-          onClick: () => {
-            dispatch(actions.closeElements([FLYOUT_NAME]));
-          },
-        });
-        if (flyoutItem) {
-          flyout.items.push(flyoutItem);
-        }
-      }
-    }
-    dispatch(actions.updateFlyout(FLYOUT_NAME, flyout));
-    setContainerWidth(elementRef.current?.clientWidth ?? 0);
-  }, [size, activeCustomRibbon]);
-
-  useEffect(() => {
-    setItemsGap(gap);
-  }, [gap]);
+  useSizeStore(dataElement, size, elementRef, headerDirection);
 
   const setActiveCustomRibbon = useCallback(
     (ribbon) => {
@@ -116,15 +90,65 @@ const RibbonGroup = (props) => {
   );
 
   useEffect(() => {
+    if (!activeCustomRibbon) {
+      setActiveCustomRibbon(ribbonItems[0]?.toolbarGroup);
+    }
+  }, []);
+
+  useEffect(() => {
+    const flyout = {
+      dataElement: FLYOUT_NAME,
+      className: 'RibbonGroupFlyout',
+      items: [],
+    };
+    if (size > 0 && size !== MIN_SIZE) {
+      const activeIndex = ribbonItems.findIndex((item) => item.toolbarGroup === activeCustomRibbon);
+      const lastIndex = ribbonItems.length - 1;
+      const indexToExcludeFrom = lastIndex - size + 1;
+      for (let i = 0; i < ribbonItems.length; i++) {
+        const item = ribbonItems[i];
+        if (i < indexToExcludeFrom) {
+          continue;
+        }
+        const flyoutItem = itemToFlyout(item, {
+          onClick: () => {
+            dispatch(actions.closeElements([FLYOUT_NAME]));
+          },
+          extraProps: {
+            isActive: i === activeIndex,
+          },
+        });
+        if (flyoutItem) {
+          flyout.items.push(flyoutItem);
+        }
+      }
+    }
+
+    dispatch(actions.updateFlyout(FLYOUT_NAME, flyout));
+    setContainerWidth(elementRef.current?.clientWidth ?? 0);
+  }, [size, activeCustomRibbon, ribbonItems.length]);
+
+  useEffect(() => {
+    setItemsGap(gap);
+  }, [gap]);
+
+  useEffect(() => {
     setRibbonItems(validateItems(items));
   }, [items]);
 
-  const renderRibbonItems = () => {
-    const activeIndex = ribbonItems.findIndex((item) => item.toolbarGroup === activeCustomRibbon);
+  useEffect(() => {
+    dispatch(actions.setActiveGroupedItems(groupedItemsOfActiveCustomRibbon));
+    dispatch(actions.setLastPickedToolAndGroup({
+      tool: lastPickedToolForGroupedItems,
+      group: groupedItemsOfActiveCustomRibbon,
+    }));
+  }, [activeCustomRibbon]);
+
+  const renderRibbonItems = useCallback(() => {
     const lastIndex = ribbonItems.length - 1;
-    const indexToExcludeFrom = activeIndex >= lastIndex - size ? lastIndex - size : lastIndex - size + 1;
+    const indexToExcludeFrom = lastIndex - size + 1;
     return ribbonItems.map((item, index) => {
-      if (index >= indexToExcludeFrom && item.toolbarGroup !== activeCustomRibbon) {
+      if (index >= indexToExcludeFrom) {
         return null;
       }
       const itemProps = item.props || item;
@@ -132,7 +156,7 @@ const RibbonGroup = (props) => {
       itemProps.justifyContent = justifyContent;
       return <RibbonItem key={`${dataElement}-${itemProps.dataElement}`} {...itemProps} />;
     }).filter((item) => !!item);
-  };
+  }, [ribbonItems]);
 
   const getArrowDirection = () => {
     switch (headerPlacement) {
@@ -147,14 +171,32 @@ const RibbonGroup = (props) => {
     }
   };
 
-  if (ribbonItems && ribbonItems.length) {
+  const renderDropdownItem = (item, getTranslatedDisplayValue) => {
+    const glyph = item.img;
+    const text = getTranslatedDisplayValue(item.label);
+    return (
+      <div className="Dropdown__item-object">
+        {glyph &&
+          <Icon glyph={glyph} className={item.className || ''}/>
+        }
+        {(text) &&
+          <span className={'Dropdown__item-text'}>{text}</span>
+        }
+      </div>
+    );
+  };
+
+  const activeIndex = ribbonItems.findIndex((item) => item.toolbarGroup === activeCustomRibbon);
+  const lastIndex = ribbonItems.length - 1;
+
+  if (!isRibbonGroupDisabled && ribbonItems && ribbonItems.length) {
     return (
       <div ref={elementRef} className={'RibbonGroupContainer'} data-element={dataElement}
         style={{ display: 'flex', flexDirection: headerDirection, justifyContent: justifyContent, flexGrow: grow }}>
         <div
           className={classNames({
             'RibbonGroup': true,
-            'hidden': size === items.length,
+            'hidden': size >= MIN_SIZE,
           })}
           style={{
             gap: `${itemsGap}px`,
@@ -172,14 +214,17 @@ const RibbonGroup = (props) => {
               dataElement="moreRibbonsButton"
               toggleElement={FLYOUT_NAME}
               title="action.more"
-              img="icon-tools-more"
+              img={activeIndex > lastIndex - size ? 'icon-tools-more-active' : 'icon-tools-more'}
+              className={classNames({
+                'hasActive': activeIndex > lastIndex - size
+              })}
             />
           </div>
         </div>
         <div
           className={classNames({
             'RibbonGroup__dropdown': true,
-            'hidden': size !== items.length,
+            'hidden': size !== MIN_SIZE,
           })}
         >
           <FlexDropdown
@@ -188,13 +233,20 @@ const RibbonGroup = (props) => {
             height={headerDirection === DIRECTION.COLUMN ? DEFAULT_DROPDOWN_HEIGHT : undefined}
             direction={headerDirection}
             placement={headerPlacement}
-            objects={validateItems(items)}
-            objectKey={'toolbarGroup'}
+            items={validateItems(items)}
             currentSelectionKey={activeCustomRibbon}
             onClickItem={(customRibbon) => {
               setActiveCustomRibbon(customRibbon);
             }}
+            getDisplayValue={(item) => {
+              const index = items.findIndex((el) => el.label === item);
+              return items[index]?.toolbarGroup;
+            }}
+            getKey = {(item) => item['toolbarGroup']}
+            getTranslationLabel={(key) => getToolbarTranslationString(key, customHeadersAdditionalProperties)}
             arrowDirection={getArrowDirection()}
+            renderItem={renderDropdownItem}
+            renderSelectedItem={renderDropdownItem}
           />
         </div>
       </div>
@@ -212,4 +264,4 @@ RibbonGroup.propTypes = {
   headerDirection: PropTypes.string,
 };
 
-export default RibbonGroup;
+export default React.memo(RibbonGroup);

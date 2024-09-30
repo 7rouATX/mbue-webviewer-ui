@@ -1,6 +1,5 @@
 /**
  * Enables a specified feature flag.
- * @ignore
  * @method UI.enableFeatureFlag
  * @param {string} featureFlag The feature flag to enable. To find feature flag names, refer to <a href='https://docs.apryse.com/documentation/web/guides/feature-flags/#feature-flags' target='_blank'>Feature flags</a>.
  * @example

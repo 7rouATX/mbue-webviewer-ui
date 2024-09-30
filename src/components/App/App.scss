@@ -1,5 +1,4 @@
 @import '../../constants/styles';
-@import '../../constants/font.scss';
 @import '../../constants/light.scss';
 
 * {
@@ -39,25 +38,25 @@ html, body , #app {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  font-family: 'Nunito', sans-serif;
+  font-family: 'Lato', sans-serif;
   color: var(--text-color);
   visibility: visible !important;
 }
 // This needed in WebComponent mode
 #note-state-popup-portal {
-  font-family: 'Nunito', sans-serif;
+  font-family: 'Lato', sans-serif;
   color: var(--text-color);
 }
 
 input, button, label, textarea, form, select, #app {
   font-size: 13px;
-  font-family: 'Nunito', sans-serif;
+  font-family: 'Lato', sans-serif;
   color: var(--text-color);
 
   @include mobile {
     font-size : 16px;
   }
-  font-family: 'Nunito', sans-serif;
+  font-family: 'Lato', sans-serif;
 }
 
 input, textarea, select {
@@ -68,7 +67,7 @@ input, textarea, select {
 
   &:focus {
     outline: none;
-    border: 1px solid var(--focus-border);
+    border: 1px solid var(--outline-color);
   }
 }
 
@@ -80,15 +79,7 @@ input, textarea, select {
   height: 100%;
   margin: 0;
   padding: 0;
-  // background: linear-gradient(299.33deg, #e64486 38.58%, #ffab40 100% 100%);
-  --dot-bg: var(--mbue-dark-gray);
-  --dot-color: white;
-  --dot-size: 0.5px;
-  --dot-space: 22px;
-	background:
-		linear-gradient(90deg, var(--dot-bg) calc(var(--dot-space) - var(--dot-size)), transparent 1%) center / var(--dot-space) var(--dot-space),
-		linear-gradient(var(--dot-bg) calc(var(--dot-space) - var(--dot-size)), transparent 1%) center / var(--dot-space) var(--dot-space),
-		var(--dot-color);
+  background-color: var(--document-background-color);
   -webkit-font-smoothing: antialiased;
 
   >.content {
@@ -120,7 +111,7 @@ input, textarea, select {
   }
 
   input[type=text] {
-    font-family: 'Nunito';
+    font-family: 'Lato';
     appearance: none;
     user-select: text !important;
   }
@@ -130,9 +121,25 @@ input, textarea, select {
   padding: 0px;
 }
 
+
+// justify-bottom class is used when annotation vertical alignment is
+// bottom and for the scroll bar to show up
+.justify-bottom .ql-editor > :first-child {
+  margin-top: auto !important;
+  /* use !important to prevent breakage from child margin settings */
+}
+.justify-bottom {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
 .ql-editor > p {
   margin: 0;
   padding: 0;
+}
+
+.ql-editor > p span {
+  line-height: normal;
 }
 
 .ql-clipboard {
@@ -150,4 +157,8 @@ input, textarea, select {
   clip: rect(0,0,0,0) !important;
   white-space: nowrap !important;
   border: 0 !important;
+}
+
+.no-margin {
+  margin: 0;
 }

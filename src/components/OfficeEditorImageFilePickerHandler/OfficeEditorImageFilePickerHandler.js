@@ -34,7 +34,7 @@ const FilePickerHandler = () => {
         dispatch(actions.closeElement(DataElements.LOADING_MODAL));
         dispatch(actions.showWarningMessage({
           title: 'Error',
-          message: error.message,
+          message: error,
         }));
       }
       const picker = getRootNode().querySelector('#office-editor-file-picker');

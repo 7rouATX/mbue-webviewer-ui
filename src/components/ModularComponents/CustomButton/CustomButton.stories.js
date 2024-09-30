@@ -33,6 +33,22 @@ DefaultButton.args = {
   }
 };
 
+export const DefaultButtonOnHover = BasicComponent.bind({});
+DefaultButtonOnHover.args = {
+  dataElement: 'button-data-element',
+  title: 'Button title',
+  disabled: false,
+  label: 'Click',
+  img: 'icon-save',
+  onClick: () => {
+    alert('Clicked!');
+  }
+};
+
+DefaultButtonOnHover.parameters = {
+  pseudo: { hover: true },
+};
+
 export const ConfirmButton = BasicComponent.bind({});
 ConfirmButton.args = {
   dataElement: 'button-data-element',

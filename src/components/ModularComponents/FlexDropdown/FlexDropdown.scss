@@ -1,8 +1,15 @@
 @import '../../../constants/styles';
 
 .FlexDropdown {
+  border-color: var(--border);
   &__wrapper {
     position: relative;
+  }
+
+  .Icon {
+    @include mobile {
+      font-size : var(--font-size-default);
+    }
   }
 
   .Dropdown__items {
@@ -13,6 +20,10 @@
     display: flex;
     align-items: center;
     gap: 4px;
+
+    @include mobile {
+      font-size : var(--font-size-default);
+    }
   }
 
   &.column {

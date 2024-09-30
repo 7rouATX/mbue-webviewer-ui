@@ -1,3 +1,3 @@
-import LeftHeader from './LeftHeaderContainer';
+import LeftHeaderContainer from './LeftHeaderContainer';
 
-export default LeftHeader;
+export default LeftHeaderContainer;

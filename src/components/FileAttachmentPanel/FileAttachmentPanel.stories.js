@@ -6,7 +6,10 @@ import Panel from 'components/Panel';
 
 export default {
   title: 'ModularComponents/FileAttachmentPanel',
-  component: FileAttachmentPanelComponent
+  component: FileAttachmentPanelComponent,
+  parameters: {
+    customizableUI: true,
+  }
 };
 
 const initialState = {

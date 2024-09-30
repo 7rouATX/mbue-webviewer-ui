@@ -1,3 +1,3 @@
-import SnippingToolPopup from './SnippingToolPopupContainer';
+import SnippingToolPopupContainer from './SnippingToolPopupContainer';
 
-export default SnippingToolPopup;
+export default SnippingToolPopupContainer;

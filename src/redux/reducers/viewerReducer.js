@@ -1,6 +1,7 @@
 import localStorageManager from 'helpers/localStorageManager';
 import { getInstanceID } from 'helpers/getRootNode';
 import { ITEM_TYPE } from 'constants/customizationVariables';
+import { defaultPanels } from '../modularComponents';
 
 export default (initialState) => (state = initialState, action) => {
   const { type, payload } = action;
@@ -42,6 +43,13 @@ export default (initialState) => (state = initialState, action) => {
           [payload.dataElement]: payload.size,
         }
       };
+    case 'SET_FLYOUTS': {
+      const { flyoutMap } = payload;
+      return {
+        ...state,
+        flyoutMap: { ...flyoutMap },
+      };
+    }
     case 'SET_ACTIVE_FLYOUT':
       return {
         ...state,
@@ -73,6 +81,25 @@ export default (initialState) => (state = initialState, action) => {
         ...state,
         flyoutToggleElement: payload.toggleElement,
       };
+    case 'SET_FLYOUT_ITEMS': {
+      const { dataElement, items } = payload;
+      const flyout = state.flyoutMap[dataElement];
+      // Handle the case where the flyout is not yet registered with the UI
+      if (!flyout) {
+        return state;
+      }
+      const updatedFlyout = {
+        ...flyout,
+        items,
+      };
+      return {
+        ...state,
+        flyoutMap: {
+          ...state.flyoutMap,
+          [dataElement]: updatedFlyout,
+        },
+      };
+    }
     case 'SET_INITIALS_OFFSET':
       return {
         ...state,
@@ -252,6 +279,11 @@ export default (initialState) => (state = initialState, action) => {
       return {
         ...state,
         selectedStampIndex: payload.index,
+      };
+    case 'SET_LAST_SELECTED_STAMP_INDEX':
+      return {
+        ...state,
+        lastSelectedStampIndex: payload.index,
       };
     case 'SET_SELECTED_DISPLAYED_SIGNATURE_INDEX':
       return {
@@ -459,6 +491,11 @@ export default (initialState) => (state = initialState, action) => {
           [payload.groupedItem]: payload.toolName,
         }
       };
+    case 'SET_LAST_PICKED_TOOL_AND_GROUP':
+      return {
+        ...state,
+        lastPickedToolAndGroup: payload,
+      };
     case 'SET_ACTIVE_CUSTOM_RIBBON':
       return { ...state, activeCustomRibbon: payload.customRibbon };
     case 'SET_OUTLINE_CONTROL_VISIBILITY':
@@ -589,8 +626,15 @@ export default (initialState) => (state = initialState, action) => {
         ...state,
         genericPanels: [...payload.genericPanels],
       };
+    case 'SET_MOBILE_PANEL_SIZE':
+      return {
+        ...state,
+        mobilePanelSize: payload.panelSize,
+      };
     case 'USE_EMBEDDED_PRINT':
       return { ...state, useEmbeddedPrint: payload.useEmbeddedPrint };
+    case 'USE_CLIENT_SIDE_PRINT':
+      return { ...state, useClientSidePrint: payload.useClientSidePrint };
     case 'SET_PAGE_LABELS':
       return { ...state, pageLabels: [...payload.pageLabels] };
     case 'SET_SELECTED_THUMBNAIL_PAGE_INDEXES':
@@ -630,6 +674,8 @@ export default (initialState) => (state = initialState, action) => {
     case 'SET_COLOR_MAP':
       return { ...state, colorMap: payload.colorMap };
     case 'SET_WARNING_MESSAGE':
+      return { ...state, warning: payload };
+    case 'ENABLE_DELETE_TAB_WARNING':
       return { ...state, warning: payload };
     case 'DISABLE_DELETE_TAB_WARNING':
       return { ...state, warning: payload };
@@ -706,9 +752,9 @@ export default (initialState) => (state = initialState, action) => {
         },
       };
     }
-    case 'SET_MODULAR_COMPONENTS_PROPERTY': {
-      const { groupedItemsDataElement, property, value } = payload;
-      const existingModularComponent = state.modularComponents[groupedItemsDataElement];
+    case 'SET_MODULAR_COMPONENT_PROPERTY': {
+      const { dataElement, property, value } = payload;
+      const existingModularComponent = state.modularComponents[dataElement];
       if (!existingModularComponent) {
         return state;
       }
@@ -720,7 +766,7 @@ export default (initialState) => (state = initialState, action) => {
         ...state,
         modularComponents: {
           ...state.modularComponents,
-          [groupedItemsDataElement]: updatedModularComponent,
+          [dataElement]: updatedModularComponent,
         },
       };
     }
@@ -768,6 +814,13 @@ export default (initialState) => (state = initialState, action) => {
         return state;
       }
 
+      // Remove existing items and replace with new one
+      if (itemsDataElements) {
+        itemsDataElements.forEach((key) => {
+          delete state.modularComponents[key];
+        });
+      }
+
       const updatedModularHeader = {
         ...existingModularHeader,
         items: [...itemsDataElements]
@@ -804,6 +857,29 @@ export default (initialState) => (state = initialState, action) => {
           [groupedItemsDataElement]: updatedGroupedItem,
           ...componentsMap,
         },
+      };
+    }
+    case 'SET_MODULAR_COMPONENT_FUNCTIONS': {
+      const { functionMap } = payload;
+      return {
+        ...state,
+        modularComponentFunctions: { ...functionMap },
+      };
+    }
+    case 'RESET_MODULAR_UI_STATE': {
+      return {
+        ...state,
+        modularHeaders: initialState.modularHeaders,
+        modularComponents: initialState.modularComponents,
+        modularComponentFunctions: initialState.modularComponentFunctions,
+        activeCustomRibbon: initialState.activeCustomRibbon,
+        activeFlyout: initialState.activeFlyout,
+        flyoutToggleElement: initialState.flyoutToggleElement,
+        openElements: initialState.openElements,
+        lastPickedToolAndGroup: initialState.lastPickedToolAndGroup,
+        lastPickedToolForGroupedItems: initialState.lastPickedToolForGroupedItems,
+        flyoutPosition: initialState.flyoutPosition,
+        genericPanels: defaultPanels,
       };
     }
     case 'SET_ACTIVE_CUSTOM_PANEL':
@@ -990,6 +1066,11 @@ export default (initialState) => (state = initialState, action) => {
       return { ...state, shouldResetAudioPlaybackPosition: payload.shouldResetAudioPlaybackPosition };
     case 'SET_ACTIVE_SOUND_ANNOTATION':
       return { ...state, activeSoundAnnotation: payload.activeSoundAnnotation };
+    case 'SET_EMBEDDED_JS_POPUP_MENU_STYLE':
+      return {
+        ...state,
+        embeddedJSPopupStyle: payload.embeddedJSPopupStyle,
+      };
     case 'SET_ANNOTATION_FILTERS':
       return { ...state, annotationFilters: payload.annotationFilters };
     case 'SET_ZOOM_STEP_FACTORS':
@@ -1054,6 +1135,24 @@ export default (initialState) => (state = initialState, action) => {
       return { ...state, textSignatureCanvasMultiplier: payload.multiplier };
     case 'SET_ENABLE_MEASUREMENT_ANNOTATIONS_FILTER':
       return { ...state, isMeasurementAnnotationFilterEnabled: payload.isEnabled };
+    case 'SET_NOTES_IN_LEFT_PANEL':
+      return { ...state, notesInLeftPanel: payload };
+    case 'PUSH_FOCUSED_ELEMENT': {
+      return {
+        ...state,
+        focusedElementsStack: [...state.focusedElementsStack, payload],
+      };
+    }
+    case 'SET_FOCUSED_ELEMENTS_STACK': {
+      return {
+        ...state,
+        focusedElementsStack: payload,
+      };
+
+    }
+    case 'SET_KEYBOARD_OPEN': {
+      return { ...state, isKeyboardOpen: payload };
+    }
     default:
       return state;
   }

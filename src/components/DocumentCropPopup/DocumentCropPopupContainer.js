@@ -10,6 +10,7 @@ import useOnCropAnnotationChangedOrSelected from '../../hooks/useOnCropAnnotatio
 import { isMobileSize } from 'helpers/getDeviceSize';
 import getRootNode from 'helpers/getRootNode';
 import DataElements from 'constants/dataElement';
+import MobilePopupWrapper from '../MobilePopupWrapper';
 
 function DocumentCropPopupContainer() {
   const cropCreateTool = core.getTool(window.Core.Tools.ToolNames['CROP']);
@@ -20,7 +21,7 @@ function DocumentCropPopupContainer() {
     presetCropDimensions,
   ] = useSelector((state) => [
     selectors.getActiveToolName(state) === window.Core.Tools.ToolNames['CROP'] &&
-      selectors.isElementOpen(state, DataElements.DOCUMENT_CROP_POPUP),
+    selectors.isElementOpen(state, DataElements.DOCUMENT_CROP_POPUP),
     selectors.isInDesktopOnlyMode(state),
     selectors.shouldShowApplyCropWarning(state),
     selectors.getPresetCropDimensions(state),
@@ -134,12 +135,13 @@ function DocumentCropPopupContainer() {
   const popupWidth = cropPopupRef.current?.getBoundingClientRect().width || DEFAULT_POPUP_WIDTH;
   const popupHeight = cropPopupRef.current?.getBoundingClientRect().height || DEFAULT_POPUP_HEIGHT;
   const documentViewer = core.getDocumentViewer(1);
-  // eslint-disable-next-line no-undef
-  const xOffset = documentViewer.getViewerElement()?.getBoundingClientRect().right || 0;
+
+  const docContainer = getRootNode().querySelector('.DocumentContainer');
+  const xOffset = docContainer?.getBoundingClientRect().width || 0;
 
   const cropPopupOffset = () => {
     const offset = {
-      x: xOffset + 35,
+      x: xOffset - popupWidth - 20,
       y: documentContainerElement?.offsetTop + 10,
     };
     if (cropAnnotation && cropPopupRef?.current) {
@@ -253,9 +255,11 @@ function DocumentCropPopupContainer() {
     if (isMobile && !isInDesktopOnlyMode) {
       // disable draggable on mobile devices
       return (
-        <div className="DocumentCropPopupContainer" ref={cropPopupRef}>
-          <DocumentCropPopup {...props} isMobile />
-        </div>
+        <MobilePopupWrapper>
+          <div className="DocumentCropPopupContainer" ref={cropPopupRef}>
+            <DocumentCropPopup {...props} isMobile />
+          </div>
+        </MobilePopupWrapper>
       );
     }
     return (

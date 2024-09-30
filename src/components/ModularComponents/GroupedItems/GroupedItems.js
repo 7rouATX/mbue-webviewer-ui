@@ -5,7 +5,7 @@ import './GroupedItems.scss';
 import InnerItem from '../InnerItem/InnerItem';
 import { JUSTIFY_CONTENT, ITEM_TYPE, DEFAULT_GAP } from 'constants/customizationVariables';
 import actions from 'actions';
-import sizeManager, { storeSizeHook } from 'helpers/responsivnessHelper';
+import sizeManager, { useSizeStore } from 'helpers/responsivenessHelper';
 import { itemToFlyout } from 'helpers/itemToFlyoutHelper';
 import selectors from 'selectors';
 import ToggleElementButton from '../ToggleElementButton';
@@ -30,19 +30,49 @@ const GroupedItems = (props) => {
     return itemValidTypes.includes(itemType);
   });
 
-  const [
-    lastPickedToolForGroupedItems,
-  ] = useSelector((state) => [
-    selectors.getLastPickedToolForGroupedItems(state, dataElement),
-  ]);
-
   const flyoutDataElement = `${dataElement}Flyout`;
+  const lastPickedToolForGroupedItems = useSelector((state) => selectors.getLastPickedToolForGroupedItems(state, dataElement));
+  const activeGroupedItems = useSelector((state) => selectors.getActiveGroupedItems(state));
+  const alwaysVisibleGroupedItems = useSelector((state) => selectors.getAlwaysVisibleGroupedItems(state));
+  const flyoutItems = useSelector((state) => selectors.getFlyoutMap(state)[flyoutDataElement]?.items);
+
+  const moreButtonDefaultIcon = 'icon-tools-more';
+  const [moreButtonIcon, setMoreButtonIcon] = useState(moreButtonDefaultIcon);
+
+  const findActiveToolInFlyout = (flyoutItems) => {
+    const activeTool = core.getToolMode();
+    if (!flyoutItems) {
+      return;
+    }
+
+    for (const item of flyoutItems) {
+      if (item.toolName && item.toolName === activeTool?.name) {
+        return item;
+      }
+      if (item.children) {
+        const found = findActiveToolInFlyout(item.children);
+        if (found) {
+          return found;
+        }
+      }
+    }
+  };
+
+  const handleMoreButtonIcon = () => {
+    const isActiveToolInFlyout = findActiveToolInFlyout(flyoutItems);
+    const isGroupedItemsActive = activeGroupedItems?.includes(dataElement) || alwaysVisibleGroupedItems?.includes(dataElement);
+    if (size > 0 && isActiveToolInFlyout && isGroupedItemsActive) {
+      setMoreButtonIcon('icon-tools-more-active');
+    } else {
+      setMoreButtonIcon(moreButtonDefaultIcon);
+    }
+  };
 
   useEffect(() => {
     if (alwaysVisible) {
       dispatch(actions.setFixedGroupedItems(dataElement));
     }
-    if (!lastPickedToolForGroupedItems) {
+    if (!lastPickedToolForGroupedItems && activeGroupedItems?.includes(dataElement)) {
       const firstToolButton = validItems?.find((item) => item.type === ITEM_TYPE.TOOL_BUTTON);
       if (firstToolButton) {
         dispatch(actions.setLastPickedToolForGroupedItems(dataElement, firstToolButton.toolName));
@@ -68,8 +98,10 @@ const GroupedItems = (props) => {
       },
       size: size,
     };
+    handleMoreButtonIcon();
   }, [size, items]);
-  storeSizeHook(dataElement, size, elementRef, headerDirection);
+
+  useSizeStore(dataElement, size, elementRef, headerDirection);
 
   useEffect(() => {
     const flyout = {
@@ -93,7 +125,7 @@ const GroupedItems = (props) => {
     }
 
     dispatch(actions.updateFlyout(flyoutDataElement, flyout));
-  }, [size]);
+  }, [size, validItems.length]);
 
   useEffect(() => {
     setItemsGap(gap);
@@ -129,7 +161,7 @@ const GroupedItems = (props) => {
             dataElement={`${flyoutDataElement}Toggle`}
             toggleElement={flyoutDataElement}
             title="action.more"
-            img="icon-tools-more"/>
+            img={moreButtonIcon} />
         }
       </div>);
   }

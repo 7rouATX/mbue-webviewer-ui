@@ -1,3 +1,3 @@
-import ModularHeader from './ModularHeaderContainer';
+import ModularHeaderContainer from './ModularHeaderContainer';
 
-export default ModularHeader;
+export default ModularHeaderContainer;

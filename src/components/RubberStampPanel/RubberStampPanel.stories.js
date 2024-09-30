@@ -1,29 +1,16 @@
 import React from 'react';
-import { Provider } from 'react-redux';
-import { configureStore } from '@reduxjs/toolkit';
 import initialState from 'src/redux/initialState';
-import rootReducer from 'reducers/rootReducer';
-import App from 'components/App';
 import RubberStampPanel from './RubberStampPanel';
+import { setItemToFlyoutStore } from 'helpers/itemToFlyoutHelper';
+import { MockApp, createStore } from 'helpers/storybookHelper';
 
 export default {
   title: 'ModularComponents/RubberStampPanel',
   component: RubberStampPanel,
+  parameters: {
+    customizableUI: true,
+  },
 };
-
-const createStore = (preloadedState) => {
-  return configureStore({
-    reducer: rootReducer,
-    preloadedState: preloadedState,
-    middleware: (getDefaultMiddleware) => getDefaultMiddleware({ serializableCheck: false })
-  });
-};
-
-const MockApp = ({ initialState }) => (
-  <Provider store={createStore(initialState)}>
-    <App removeEventHandlers={() => { }} />
-  </Provider>
-);
 
 const RubberStampPanelInApp = (location,) => {
   const mockState = {
@@ -46,20 +33,30 @@ const RubberStampPanelInApp = (location,) => {
       },
       activeGroupedItems: ['insertGroupedItems'],
       activeCustomRibbon: 'toolbarGroup-Insert',
+      lastPickedToolAndGroup: {
+        tool: 'AnnotationCreateRubberStamp',
+        group: ['insertGroupedItems', 'insertToolsGroupedItems'],
+      },
+      activeToolName: 'AnnotationCreateRubberStamp'
     },
     featureFlags: {
       customizableUI: true,
     },
   };
+  const store = createStore(mockState);
+  setItemToFlyoutStore(store);
+
   return <MockApp initialState={mockState} />;
 };
 
 export const RubberStampPanelInleft = () => RubberStampPanelInApp('left');
-export const RubbeStampPanelInRight = () => RubberStampPanelInApp('right');
+export const RubberStampPanelInRight = () => RubberStampPanelInApp('right');
+export const RubberStampPanelInMobile = () => RubberStampPanelInApp();
 
 RubberStampPanelInleft.parameters = {
   layout: 'fullscreen',
 };
-RubbeStampPanelInRight.parameters = {
+RubberStampPanelInRight.parameters = {
   layout: 'fullscreen',
 };
+RubberStampPanelInMobile.parameters = window.storybook.MobileParameters;

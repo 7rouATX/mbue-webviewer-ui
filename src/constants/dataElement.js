@@ -1,4 +1,3 @@
-// TODO - Add more here
 const DataElements = {
   LEGACY_RICH_TEXT_POPUP: 'legacyRichTextPopup',
   ANNOTATION_NOTE_CONNECTOR_LINE: 'annotationNoteConnectorLine',
@@ -56,6 +55,10 @@ const DataElements = {
   COMPARE_PANEL: 'comparePanel',
   PORTFOLIO_PANEL: 'portfolioPanel',
   PORTFOLIO_PANEL_BUTTON: 'portfolioPanelButton',
+  LAYERS_PANEL: 'layersPanel',
+  SIGNATURE_PANEL: 'signaturePanel',
+  ATTACHMENT_PANEL: 'attachmentPanel',
+  MOBILE_PANEL_WRAPPER: 'MobilePanelWrapper',
   PORTFOLIO_ADD_FILE: 'portfolioAddFile',
   PORTFOLIO_ADD_FOLDER: 'portfolioAddFolder',
   PORTFOLIO_ADD_NEW_BUTTON: 'portfolioAddNewButton',
@@ -67,7 +70,8 @@ const DataElements = {
     DefaultHeader: {
       INPUT_CONTAINER: 'notesPanelHeader-inputContainer',
       COMMENTS_COUNTER: 'notesPanelHeader-commentsCounter',
-      SORT_ROW: 'notesPanelHeader-sortRow'
+      SORT_ROW: 'notesPanelHeader-sortRow',
+      FILTER_ANNOTATION_BUTTON: 'filterAnnotationButton'
     },
     ADD_REPLY_ATTACHMENT_BUTTON: 'addReplyAttachmentButton'
   },
@@ -81,17 +85,9 @@ const DataElements = {
   SEARCH_OVERLAY: 'searchOverlay',
   MENU_OVERLAY: 'menuOverlay',
   MENU_OVERLAY_BUTTON: 'menuButton',
-  MBUE_TOOL_MENU: 'mbueToolMenu',
-  TOOL_COMMENT_OVERLAY_BUTTON: 'toolCommentOverlayButton',
-  TOOL_COMMENT_MENU: 'toolCommentMenu',
-  TOOL_DRAW_OVERLAY_BUTTON: 'toolDrawOverlayButton',
-  TOOL_DRAW_MENU: 'toolDrawMenu',
-  TOOL_MEASURE_OVERLAY_BUTTON: 'toolMeasureOverlayButton',
-  TOOL_MEASURE_MENU: 'toolMeasureMenu',
-  TOOL_MOBILE_OVERLAY_BUTTON: 'toolMobileOverlayButton',
-  TOOL_MOBILE_MENU: 'toolMobileMenu',
   ZOOM_OVERLAY: 'zoomOverlay',
   ZOOM_OVERLAY_BUTTON: 'zoomOverlayButton',
+  TRACK_CHANGE_OVERLAY_BUTTON: 'trackChangeOverlayButton',
   PAGE_MANIPULATION_OVERLAY: 'pageManipulationOverlay',
   PAGE_MANIPULATION_OVERLAY_BUTTON: 'pageManipulationOverlayButton',
   TOOLS_OVERLAY: 'toolsOverlay',
@@ -125,11 +121,18 @@ const DataElements = {
   RICH_TEXT_POPUP: 'richTextPopup',
   RICH_TEXT_EDITOR: 'richTextEditor',
   AUDIO_PLAYBACK_POPUP: 'audioPlaybackPopup',
+  ANNOTATION_ALIGNMENT_POPUP: 'annotationAlignmentPopup',
   DOCUMENT_CROP_POPUP: 'documentCropPopup',
   SNIPPING_TOOL_POPUP: 'snippingToolPopup',
   LINK_ANNOTATION_POPUP: 'linkAnnotationPopup',
   LINK_ANNOTATION_UNLINK_BUTTON: 'linkAnnotationUnlinkButton',
   LINK_URI: 'linkUri',
+  EMBEDDED_JS_POPUP: 'embeddedJsPopup',
+  MAIN_MENU: 'MainMenuFlyout',
+  VIEWER_CONTROLS_FLYOUT: 'viewControlsFlyout',
+  NOTE_STATE_FLYOUT: 'noteStateFlyout',
+  BOOKMARK_OUTLINE_FLYOUT: 'bookmarkOutlineFlyout',
+  BOOKMARK_FLYOUT: 'bookmarkFlyout',
 
   // Modals
   PAGE_REDACT_MODAL: 'pageRedactionModal',
@@ -214,6 +217,7 @@ const DataElements = {
   OFFICE_EDITOR_DELETE_ROW: 'officeEditorDeleteRow',
   OFFICE_EDITOR_DELETE_COLUMN: 'officeEditorDeleteColumn',
   OFFICE_EDITOR_DELETE_TABLE: 'officeEditorDeleteTable',
+  OFFICE_EDITOR_PAGE_BREAK: 'officeEditorPageBreak',
 
   // Insert Page Modal tabs
   INSERT_BLANK_PAGE_TAB: 'insertBlankPagePanelButton',
@@ -261,6 +265,7 @@ const DataElements = {
   CREATE_PORTFOLIO_PRESET_BUTTON: 'createPortfolioPresetButton',
   SETTINGS_PRESET_BUTTON: 'settingsPresetButton',
   FORM_FIELD_EDIT_PRESET_BUTTON: 'formFieldEditPresetButton',
+  CONTENT_EDIT_PRESET_BUTTON: 'contentEditPresetButton',
 
   // Rubber Stamp Panel
   CREATE_RUBBER_STAMP_BUTTON: 'createRubberStampButton',

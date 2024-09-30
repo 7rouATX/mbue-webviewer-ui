@@ -7,7 +7,7 @@ import { isMobileSize } from 'helpers/getDeviceSize';
 import DataElementWrapper from '../DataElementWrapper';
 import Icon from 'components/Icon';
 
-export const WatermarkPanelContainer = () => {
+const WatermarkPanelContainer = () => {
   const [isOpen, isDisabled, watermarkPanelWidth, isInDesktopOnlyMode] = useSelector(
     (state) => [
       selectors.isElementOpen(state, 'watermarkPanel'),

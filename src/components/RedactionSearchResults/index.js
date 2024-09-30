@@ -1,3 +1,3 @@
-import RedactionSearchResults from './RedactionSearchResultsContainer';
+import RedactionSearchResultsContainer from './RedactionSearchResultsContainer';
 
-export default RedactionSearchResults;
+export default RedactionSearchResultsContainer;

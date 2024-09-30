@@ -29,7 +29,13 @@ function SearchOverlayRedux(props) {
   return (<SearchOverlayContainer {...props} />);
 }
 
-export default connect(
+const ConnectedSearchOverlayRedux = connect(
   mapStateToProps,
   mapDispatchToProps,
 )(SearchOverlayRedux);
+
+const connectedComponent = (props) => {
+  return <ConnectedSearchOverlayRedux {...props} />;
+};
+
+export default connectedComponent;

@@ -3,7 +3,6 @@ import { useSelector, shallowEqual } from 'react-redux';
 import selectors from 'selectors';
 import NoteTextPreview from './NoteTextPreview';
 
-
 function NoteTextPreviewContainer(props) {
   const [notePanelWidth] = useSelector(
     (state) => [

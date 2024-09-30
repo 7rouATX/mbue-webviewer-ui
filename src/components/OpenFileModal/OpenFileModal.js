@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
+import { connect, useSelector } from 'react-redux';
 import TabManager from 'helpers/TabManager';
 import classNames from 'classnames';
 import getHashParameters from 'helpers/getHashParameters';
@@ -18,7 +18,9 @@ import './OpenFileModal.scss';
 
 const OpenFileModal = ({ isDisabled, isOpen, tabManager, closeElements }) => {
   const { t } = useTranslation();
-
+  const [selectedTab] = useSelector((state) => [
+    selectors.getSelectedTab(state, 'openFileModal'),
+  ]);
   const [src, setSrc] = useState('');
   const [extension, setExtension] = useState('pdf');
   const [filename, setFilename] = useState();
@@ -121,7 +123,8 @@ const OpenFileModal = ({ isDisabled, isOpen, tabManager, closeElements }) => {
     <div className={modalClass} data-element={DataElements.OPEN_FILE_MODAL} onMouseDown={closeModal}>
       <div className="container" onMouseDown={(e) => e.stopPropagation()}>
         <ModalWrapper
-          title={t('OpenFile.enterUrlOrChooseFile')}
+          title={t('OpenFile.newTab')}
+          isOpen={isOpen}
           closeButtonDataElement={'openFileModalClose'}
           onCloseClick={closeModal}
           swipeToClose
@@ -144,7 +147,6 @@ const OpenFileModal = ({ isDisabled, isOpen, tabManager, closeElements }) => {
                 </Tab>
               </div>
             </div>
-            <div className="page-replacement-divider" />
             <TabPanel dataElement="urlInputPanel">
               <div className="panel-body">
                 <FileInputPanel
@@ -152,7 +154,7 @@ const OpenFileModal = ({ isDisabled, isOpen, tabManager, closeElements }) => {
                     handleURLChange(url);
                   }}
                   acceptFormats={acceptFormats}
-                  extension={extension}
+                  extension={(!src.length || !extension?.length) ? '' : extension}
                   setExtension={setExtension}
                   defaultValue={src}
                 />
@@ -177,6 +179,7 @@ const OpenFileModal = ({ isDisabled, isOpen, tabManager, closeElements }) => {
               label={t('OpenFile.addTab')}
               style={{ width: 90 }}
               onClick={() => handleAddTab(src, extension, filename, size)}
+              disabled={selectedTab !== 'urlInputPanelButton' || (!src.length || !extension?.length)}
             />
           </div>
         </ModalWrapper>

@@ -1,5 +1,5 @@
 import React from 'react';
-import CreatableList from './CreatableListContainer';
+import CreatableListContainer from './CreatableListContainer';
 import { createStore } from 'redux';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -8,7 +8,7 @@ import { Provider } from 'react-redux';
 
 export default {
   title: 'Components/CreatableList',
-  component: CreatableList,
+  component: CreatableListContainer,
 };
 
 const initialState = {
@@ -24,7 +24,7 @@ function rootReducer(state = initialState, action) {
 
 const store = createStore(rootReducer);
 
-const options = [
+const fieldSelectionOptions = [
   {
     'displayValue': '',
     'value': '',
@@ -61,8 +61,8 @@ const onOptionsUpdated = (options) => {
 };
 
 const props = {
-  options,
-  onOptionsUpdated
+  fieldSelectionOptions,
+  onOptionsUpdated,
 };
 
 export function Basic() {
@@ -72,7 +72,7 @@ export function Basic() {
     <div id="app">
       <Provider store={store}>
         <DndProvider backend={HTML5Backend} debugMode>
-          <CreatableList {...props} />
+          <CreatableListContainer {...props} />
         </DndProvider>
       </Provider>
     </div>

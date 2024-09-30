@@ -2,10 +2,15 @@ import React from 'react';
 import RibbonGroup from './RibbonGroup';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
+import { mockModularComponents } from '../AppStories/mockAppState';
+import { setItemToFlyoutStore } from 'helpers/itemToFlyoutHelper';
 
 export default {
   title: 'ModularComponents/RibbonGroup',
   component: RibbonGroup,
+  parameters: {
+    customizableUI: true,
+  }
 };
 
 const initialState = {
@@ -28,6 +33,11 @@ const initialState = {
       bottomHeaders: 40
     },
     lastPickedToolForGroupedItems: {},
+    customHeadersAdditionalProperties: {},
+    modularComponents: mockModularComponents,
+  },
+  featureFlags: {
+    customizableUI: true,
   },
 };
 
@@ -95,11 +105,21 @@ const store = configureStore({
 });
 
 export const ribbonGroupFull = () => {
+  // Removing toolbarGroup for match the testing output
+  // And avoiding re-creating test objects without toolbarGroup
+  const temp1 = Object.assign({}, item1, { toolbarGroup: null });
+  const temp2 = Object.assign({}, item2, { toolbarGroup: null });
+  const temp3 = Object.assign({}, item3, { toolbarGroup: null });
+  const temp4 = Object.assign({}, item4, { toolbarGroup: null });
+  const temp5 = Object.assign({}, item5, { toolbarGroup: null });
+
   const props = {
     dataElement: 'ribbon-group',
     headerDirection: 'row',
-    items: [item1, item2, item3, item4, item5, item6, item7, item8],
+    items: [temp1, temp2, temp3, temp4, temp5, item6, item7, item8],
   };
+
+  setItemToFlyoutStore(store);
 
   return (
     <Provider store={store}>
@@ -115,10 +135,11 @@ const initialStateDropdown = {
   viewer: {
     ...initialState.viewer,
     customElementSizes: {
-      'ribbon-group': 3
+      'ribbon-group': 2,
     },
     activeGroupedItems: [],
     activeCustomRibbon: 'toolbarGroup-View',
+    modularComponents: mockModularComponents,
   }
 };
 
@@ -133,6 +154,8 @@ export const ribbonGroupDropdown = () => {
     headerDirection: 'row',
     items: [item1, item2, item3],
   };
+
+  setItemToFlyoutStore(storeDropdown);
 
   return (
     <Provider store={storeDropdown}>

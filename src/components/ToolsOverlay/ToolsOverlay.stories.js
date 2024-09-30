@@ -3,7 +3,8 @@ import { combineReducers, createStore } from 'redux';
 import { Provider } from 'react-redux';
 import viewerReducer from 'src/redux/reducers/viewerReducer';
 import initialState from 'src/redux/initialState';
-import ToolsOverlayComponent from './ToolsOverlay';
+import ToolsOverlayComponent from '.';
+import featureFlagsReducer from 'src/redux/reducers/featureFlagsReducer';
 
 
 export default {
@@ -20,7 +21,8 @@ const mockInitialViewerState = {
 };
 
 const reducer = combineReducers({
-  viewer: viewerReducer(mockInitialViewerState)
+  viewer: viewerReducer(mockInitialViewerState),
+  featureFlags: featureFlagsReducer(initialState.featureFlags),
 });
 
 const store = createStore(reducer);
