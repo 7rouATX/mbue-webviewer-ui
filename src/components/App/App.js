@@ -7,6 +7,9 @@ import selectors from 'selectors';
 import core from 'core';
 import actions from 'actions';
 
+// mbue components
+import VerticalToolBar from 'components/VerticalToolBar';
+
 import LogoBar from 'components/LogoBar';
 import Accessibility from 'components/Accessibility';
 import Header from 'components/Header';
@@ -450,6 +453,8 @@ const App = ({ removeEventHandlers }) => {
           />}
           {(customizableUI || !isOfficeEditorMode) && panels}
           {window?.ResizeObserver && <MultiViewer />}
+          <VerticalToolBar />
+          <RightHeader />
           {!customizableUI && <RightPanel dataElement={DataElements.SEARCH_PANEL} onResize={(width) => dispatch(actions.setSearchPanelWidth(width))}>
             <LazyLoadWrapper
               Component={LazyLoadComponents.SearchPanel}
