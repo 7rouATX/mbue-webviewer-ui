@@ -61,7 +61,7 @@ const DocumentHeader = ({
           <Button img="icon-save" onClick={onSaveDocument} dataElement={DataElements.MULTI_VIEWER_SAVE_DOCUMENT_BUTTON} title={t('multiViewer.save')} />
         }
         <Button img="icon-sync" onClick={onClickSync} isActive={isSyncing} title={t(`multiViewer.${isSyncing ? 'stop' : 'start'}Sync`)} />
-        <Button css={{ visibility: 'hidden !important' }} img="icon-close" onClick={closeDocument} title={t('multiViewer.closeDocument')} />
+        {/* <Button css={{ visibility: 'hidden !important' }} img="icon-close" onClick={closeDocument} title={t('multiViewer.closeDocument')} /> */}
       </div>
     </div>
   );
