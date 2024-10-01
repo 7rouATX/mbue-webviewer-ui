@@ -38,6 +38,7 @@ const propTypes = {
   useI18String: PropTypes.bool,
   shouldPassActiveDocumentViewerKeyToOnClickHandler: PropTypes.bool,
   children: PropTypes.node,
+  forceTooltipPosition: PropTypes.string,
 };
 
 const Button = (props) => {

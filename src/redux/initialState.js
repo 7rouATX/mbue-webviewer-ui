@@ -181,6 +181,14 @@ export default {
           hiddenOnMobileDevice: true,
         },
         // { type: 'divider', hidden: ['small-mobile', 'mobile', 'tablet'] },
+        {
+          type: 'toolButton',
+          toolName: 'Pan',
+        },
+        {
+          type: 'toolButton',
+          toolName: 'AnnotationEdit',
+        },
         // { type: 'toolButton', toolName: 'Pan' },
         // { type: 'toolButton', toolName: 'TextSelect' }, // For mobile
         // { type: 'toolButton', toolName: 'AnnotationEdit', hidden: ['small-mobile', 'mobile'] },
