@@ -50,7 +50,7 @@
   --color-message-error: var(--red);
   --color-background-canvas: #eee;
   /* stylelint-enable color-no-hex */
-  
+
   --color-message-info-focus-shadow: rgba(41, 128, 185, 0.4);
   --color-message-success-focus-shadow: rgba(39, 174, 96, 0.4);
   --color-message-warning-focus-shadow: rgba(230, 126, 34, 0.4);
@@ -81,7 +81,7 @@
   --z-index-raised: 100;
   --z-index-dragging: 200;
   --z-index-overlay: 300;
-  --font-family: Lato, Tahoma, sans-serif;
+  --font-family: Nunito, sans-serif;
   --focus-transition: box-shadow 0.1s cubic-bezier(0.4, 1, 0.75, 0.9)
 }
 

@@ -38,6 +38,7 @@ const propTypes = {
   useI18String: PropTypes.bool,
   shouldPassActiveDocumentViewerKeyToOnClickHandler: PropTypes.bool,
   forceTooltipPosition: PropTypes.string,
+  children: PropTypes.element
 };
 
 const Button = (props) => {
@@ -82,6 +83,7 @@ const Button = (props) => {
     hideOnClick,
     shouldPassActiveDocumentViewerKeyToOnClickHandler,
     onClickAnnouncement,
+    children,
   } = { ...props, ...customOverrides };
   const [t] = useTranslation();
 
@@ -127,7 +129,7 @@ const Button = (props) => {
   const isGlyph =
     img && !isBase64 && (!img.includes('.') || img.startsWith('<svg'));
   const shouldRenderTooltip = !!title;
-  const children = (
+  const buttonChildren = (
     <button
       className={classNames({
         Button: true,
@@ -172,6 +174,7 @@ const Button = (props) => {
           <span>{t(label)}</span> :
           <span>{label}</span>)
       }
+      { children }
     </button>
   );
 
@@ -182,10 +185,10 @@ const Button = (props) => {
       forcePosition={forceTooltipPosition}
       hideOnClick={hideOnClick}
     >
-      {children}
+      {buttonChildren}
     </Tooltip>
   ) : (
-    children
+    buttonChildren
   );
 };
 

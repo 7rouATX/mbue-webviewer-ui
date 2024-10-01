@@ -42,6 +42,7 @@ class Header extends React.PureComponent {
 
     return (
       <>
+        <TabsHeader />
         <div
           className={classNames({
             Header: true,
@@ -59,7 +60,6 @@ class Header extends React.PureComponent {
             <div className="view-header-border" />
           )}
         </div>
-        <TabsHeader />
       </>
     );
   }

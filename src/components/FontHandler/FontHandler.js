@@ -15,26 +15,26 @@ const FontHandler = () => {
   useEffect(() => {
     if (isWebComponent) {
       const defaultFonts = {
-        'Lato-Regular': {
+        'Nunito-Regular': {
           'style': 'normal',
           'weight': 'normal',
         },
-        'Lato-Italic': {
+        'Nunito-Italic': {
           'style': 'italic',
           'weight': 'normal',
         },
-        'Lato-Bold': {
+        'Nunito-Bold': {
           'style': 'normal',
           'weight': 'bold',
         },
-        'Lato-BoldItalic': {
+        'Nunito-BoldItalic': {
           'style': 'italic',
           'weight': 'bold',
         },
       };
 
       Object.keys(defaultFonts).forEach((font) => {
-        loadFont('Lato', 'woff', false, font, defaultFonts[font]);
+        loadFont('Nunito', 'ttf', false, font, defaultFonts[font]);
       });
 
       signatureFonts.forEach((font) => {

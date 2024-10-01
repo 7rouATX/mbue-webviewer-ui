@@ -183,13 +183,13 @@ const TabsHeader = () => {
           element="tabMenu"
           label={additionalTabs.length.toString()}
         />}
-        <Button
+        {/* <Button
           title="action.openFile"
           img="icon-menu-add"
           onClick={openFile}
           dataElement={'addTabButton'}
           label={isEmptyPageOpen ? 'action.openFile' : ''}
-        />
+        /> */}
         {additionalTabs?.length > 0 && <FlyoutMenu
           menu="tabMenu"
           trigger="tabTrigger"
