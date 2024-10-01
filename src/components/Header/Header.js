@@ -21,7 +21,7 @@ class Header extends React.PureComponent {
     isMultiTab: PropTypes.bool,
     isOfficeEditorMode: PropTypes.bool,
     currentToolbarGroup: PropTypes.string,
-  }
+  };
 
   render() {
     const {
@@ -42,7 +42,6 @@ class Header extends React.PureComponent {
 
     return (
       <>
-        <TabsHeader />
         <div
           className={classNames({
             Header: true,
@@ -56,15 +55,17 @@ class Header extends React.PureComponent {
             isInDesktopOnlyMode={isInDesktopOnlyMode}
             isOfficeEditorMode={isOfficeEditorMode}
           />
-          {(!isToolsHeaderOpen || currentToolbarGroup === 'toolbarGroup-View') && !isMultiTab
-          && <div className="view-header-border" />}
+          {(!isToolsHeaderOpen || currentToolbarGroup === 'toolbarGroup-View') && !isMultiTab && (
+            <div className="view-header-border" />
+          )}
         </div>
+        <TabsHeader />
       </>
     );
   }
 }
 
-const mapStateToProps = (state) => ({
+const mapStateToProps = state => ({
   isMultiTab: selectors.getIsMultiTab(state),
   currentToolbarGroup: selectors.getCurrentToolbarGroup(state),
   isToolsHeaderOpen: selectors.isElementOpen(state, 'toolsHeader'),
