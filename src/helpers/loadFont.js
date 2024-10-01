@@ -29,6 +29,34 @@ const defaultFonts = {
       weight: 'bold'
     }
   },
+  'Nunito-Regular': {
+    type: 'woff',
+    style: {
+      family: 'Nunito',
+    }
+  },
+  'Nunito-Italic': {
+    type: 'woff',
+    style: {
+      family: 'Nunito',
+      style: 'italic',
+    }
+  },
+  'Nunito-Bold': {
+    type: 'woff',
+    style: {
+      family: 'Nunito',
+      weight: 'bold'
+    }
+  },
+  'Nunito-BoldItalic': {
+    type: 'woff',
+    style: {
+      family: 'Nunito',
+      style: 'italic',
+      weight: 'bold'
+    }
+  },
   'GreatVibes-Regular': {
     type: ['woff2', 'woff'],
     style: {

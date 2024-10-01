@@ -80,10 +80,8 @@
   --z-index-raised: 100;
   --z-index-dragging: 200;
   --z-index-overlay: 300;
-  --font-family: Lato, Tahoma, sans-serif;
-  --focus-transition: box-shadow 0.1s cubic-bezier(0.4, 1, 0.75, 0.9);
-
-  transform: scale(1);
+  --font-family: Nunito, sans-serif;
+  --focus-transition: box-shadow 0.1s cubic-bezier(0.4, 1, 0.75, 0.9)
 }
 
 /* Overriding theme from webviewer-react-toolkit. */

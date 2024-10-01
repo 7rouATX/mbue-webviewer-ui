@@ -32,6 +32,7 @@ import { getInstanceID } from 'helpers/getRootNode';
 import { initialColors, initialTextColors } from 'helpers/initialColorStates';
 import { defaultModularComponents, defaultModularHeaders, defaultFlyoutMap, defaultPanels } from './modularComponents';
 import { PANEL_SIZES } from 'constants/panel';
+import MbueToolRow from 'src/components/MbueToolRow';
 
 const { ToolNames } = window.Core.Tools;
 const instanceId = getInstanceID();
@@ -181,6 +182,7 @@ export default {
           hiddenOnMobileDevice: true,
         },
         // { type: 'divider', hidden: ['small-mobile', 'mobile', 'tablet'] },
+        { type: 'spacer' },
         {
           type: 'toolButton',
           toolName: 'Pan',
@@ -188,6 +190,11 @@ export default {
         {
           type: 'toolButton',
           toolName: 'AnnotationEdit',
+        },
+        { type: 'spacer' },
+        {
+          type: 'customElement',
+          render: () => <MbueToolRow />,
         },
         // { type: 'toolButton', toolName: 'Pan' },
         // { type: 'toolButton', toolName: 'TextSelect' }, // For mobile

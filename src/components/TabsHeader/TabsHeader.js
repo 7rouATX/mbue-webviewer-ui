@@ -318,14 +318,14 @@ const TabsHeader = () => {
           toggleElement={DataElements.TABS_LIST_MENU}
           label={additionalTabs.length.toString()}
         />}
-        <Button
+        {/* <Button
           title="action.openFile"
           img="icon-menu-add"
           onClick={openFile}
           dataElement={'addTabButton'}
           tabIndex={-1}
           label={isEmptyPageOpen ? 'action.openFile' : ''}
-        />
+        /> */}
         {additionalTabs?.length > 0 &&
           (
             <TabsListFlyout

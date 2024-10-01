@@ -11,4 +11,5 @@ export default [
   'Roboto',
   'Roboto Mono',
   'Tinos',
+  'Nunito',
 ];

@@ -10,6 +10,7 @@ const PageManipulationOverlay = lazy(() => import('components/PageManipulationOv
 const AnnotationContentOverlay = lazy(() => import('components/AnnotationContentOverlay'));
 const ThumbnailMoreOptionsPopup = lazy(() => import('src/components/LeftPanelOverlay/ThumbnailMoreOptionsPopup'));
 const ThumbnailMoreOptionsPopupSmall = lazy(() => import('src/components/LeftPanelOverlay/ThumbnailMoreOptionsPopupSmall'));
+const MbueToolMenu = lazy(() => import('components/MbueToolMenu'));
 
 // Popups
 const AnnotationPopup = lazy(() => import('components/AnnotationPopup'));
@@ -133,6 +134,7 @@ const LazyLoadComponents = {
   SignatureListPanel,
   RubberStampPanel,
   FormFieldPanel,
+  MbueToolMenu,
 };
 
 export default LazyLoadComponents;

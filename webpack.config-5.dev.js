@@ -115,7 +115,7 @@ module.exports = {
         type: 'asset/source',
       },
       {
-        test: /\.woff(2)?$/,
+        test: /\.(woff(2)?|ttf)$/,
         type: 'asset/resource',
         generator: {
           filename: 'assets/fonts/[name][ext]',
