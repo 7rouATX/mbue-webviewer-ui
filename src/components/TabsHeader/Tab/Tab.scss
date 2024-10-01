@@ -24,8 +24,9 @@
   justify-content: space-between;
   direction: ltr;
   cursor: pointer;
-  background-color: var(--mbue-gray);
-  border: 1px solid #000000;
+  background-color: transparent;
+
+  border: #000000 1px solid;
 
   .file-text {
     // min-width: 60%;
@@ -81,6 +82,7 @@
     // border-top-right-radius: var(--multi-tab-border-radius);
     box-shadow: inset 0 1px 0 0 var(--multi-tab-divider), inset 1px 0 0 0 var(--multi-tab-divider), inset -1px 0 0 0 var(--multi-tab-divider), 0 0 0 0px;
     background-color: var(--multi-tab-active-tab-background);
+    border: none;
     @include mobile {
       // background-color: var(--tools-header-background);
     }
@@ -99,7 +101,7 @@
     border-top-right-radius: 3px;
     box-shadow: inset 0 0 0 1px var(--multi-tab-hover-border);
     // background-color: var(--view-header-button-hover);
-    background-color: var(--mbue-light-pink);
+    background-color: var(--mbue-pink);
 
     .divider {
       display: none;

@@ -12,6 +12,7 @@ import selectors from 'selectors';
 import './VerticalToolBar.scss';
 
 const VerticalToolBar = () => {
+
   const rightPanelDataElements = [
     DataElements.SEARCH_PANEL,
     'notesPanel',
@@ -19,11 +20,11 @@ const VerticalToolBar = () => {
     'watermarkPanel',
     'wv3dPropertiesPanel',
     'textEditingPanel',
-    'comparePanel',
+    'comparePanel'
   ];
 
   const isAnyRightPanelOpen = useSelector(state =>
-    rightPanelDataElements.some(dataElement => selectors.isElementOpen(state, dataElement)),
+    rightPanelDataElements.some((dataElement) => selectors.isElementOpen(state, dataElement))
   );
 
   /*
@@ -40,13 +41,26 @@ const VerticalToolBar = () => {
    cloud AnnotationCreatePolygonCloud
    distance AnnotationCreateDistanceMeasurement
    */
+  /*
+    Callout
+    Freehand
+    Delete
+    Area
+    Perimeter
+   */
 
   const tools = [
+    // {
+    //   dataElement: 'marqueeZoomTool',
+    //   text: 'Zoom',
+    //   img: 'icon-header-zoom-marquee',
+    //   handlerKey: 'MarqueeZoomTool'
+    // },
     {
       dataElement: 'selectToolButton',
-      text: 'Select',
+      text: 'tool.select',
       handlerKey: 'AnnotationEdit',
-      img: 'multi select',
+      img: 'icon-pointer',
     },
     {
       dataElement: 'panToolButton',
@@ -56,21 +70,51 @@ const VerticalToolBar = () => {
     },
     {
       dataElement: 'freeTextToolButton',
-      text: 'Text',
+      text: 'annotation.freetext',
       handlerKey: 'AnnotationCreateFreeText',
       img: 'icon-tool-text-free-text',
     },
     {
       dataElement: 'textHighlightToolButton',
-      text: 'Highlight',
+      text: 'annotation.highlight',
       handlerKey: 'AnnotationCreateTextHighlight',
       img: 'icon-tool-text-manipulation-highlight',
     },
     {
       dataElement: 'stickyToolButton',
-      text: 'Sticky',
+      text: 'annotation.stickyNote',
       handlerKey: 'AnnotationCreateSticky',
       img: 'icon-tool-comment-line',
+    },
+    {
+      dataElement: 'calloutToolButton',
+      text: 'annotation.callout',
+      handlerKey: 'AnnotationCreateCallout',
+      img: 'icon-tool-callout-line',
+    },
+    {
+      dataElement: 'cloudToolButton',
+      text: 'annotation.polygonCloud',
+      handlerKey: 'AnnotationCreatePolygonCloud',
+      img: 'icon-tool-shape-cloud',
+    },
+    {
+      dataElement: 'freeHandToolButton',
+      text: 'annotation.freehand',
+      handlerKey: 'AnnotationCreateFreeHand',
+      img: 'icon-tool-pen-line',
+    },
+    {
+      dataElement: 'lineToolButton',
+      text: 'annotation.line',
+      handlerKey: 'AnnotationCreateLine',
+      img: 'icon-tool-shape-line',
+    },
+    {
+      dataElement: 'polygonToolButton',
+      text: 'annotation.polygon',
+      handlerKey: 'AnnotationCreatePolygon',
+      img: 'icon-tool-shape-polygon',
     },
     {
       dataElement: 'arrowToolButton',
@@ -79,62 +123,66 @@ const VerticalToolBar = () => {
       img: 'icon-tool-shape-arrow',
     },
     {
-      dataElement: 'lineToolButton',
-      text: 'Line',
-      handlerKey: 'AnnotationCreateLine',
-      img: 'icon-tool-shape-line',
-    },
-    {
-      dataElement: 'polygonToolButton',
-      text: 'Polygon',
-      handlerKey: 'AnnotationCreatePolygon',
-      img: 'icon-tool-shape-polygon',
-    },
-    {
-      dataElement: 'shapeToolGroupButton',
-      text: 'Rect',
-      handlerKey: 'AnnotationCreateRectangle',
-      img: 'icon-tool-shape-rectangle',
-    },
-    {
-      dataElement: 'ellipseToolButton',
-      text: 'Ellipse',
-      handlerKey: 'AnnotationCreateEllipse',
-      img: 'icon-tool-shape-oval',
-    },
-    {
-      dataElement: 'cloudToolButton',
-      text: 'Cloud',
-      handlerKey: 'AnnotationCreatePolygonCloud',
-      img: 'icon-tool-shape-cloud',
+      dataElement: 'eraserToolButton',
+      text: 'Erase',
+      handlerKey: 'AnnotationEraserTool',
+      img: 'ic_annotation_eraser_black_24px',
     },
     {
       dataElement: 'distanceMeasurementToolButton',
-      text: 'Measure',
+      text: 'Distance Measurement',
       handlerKey: 'AnnotationCreateDistanceMeasurement',
       img: 'icon-tool-measurement-distance-line',
     },
+    {
+      dataElement: 'areaMeasurementToolButton',
+      text: 'Area Measurement',
+      handlerKey: 'AnnotationCreateAreaMeasurement',
+      img: 'icon-tool-measurement-area-polygon-line',
+    },
+    {
+      dataElement: 'perimeterMeasurementToolButton',
+      text: 'Perimeter Measurement',
+      handlerKey: 'AnnotationCreatePerimeterMeasurement',
+      img: 'icon-tool-measurement-perimeter',
+    }
   ];
 
   return (
-    <div className={classNames('verticalToolBarContainer', { 'closed': isAnyRightPanelOpen })}>
+    <div
+      className={classNames('verticalToolBarContainer', { 'closed': isAnyRightPanelOpen })}
+    >
       <div className="verticalToolBar">
-        {tools.map((tool, idx) => {
-          return <CustomToolButton tool={tool} key={idx} />;
-        })}
+        {
+          tools.map((tool, idx) => {
+            return (
+              <CustomToolButton
+                tool={tool}
+                key={idx}
+              />
+            );
+          })
+        }
       </div>
     </div>
   );
 };
 
 const CustomToolButton = ({ tool }) => {
+
   const store = useStore();
 
-  const handleSetToolModeAndGroup = toolMode => {
+  const handleSetToolModeAndGroup = (toolMode) => {
     setToolModeAndGroup(store, toolMode);
   };
 
-  const [isActive] = useSelector(state => [selectors.getActiveToolName(state) === tool.handlerKey]);
+  const [
+    isActive,
+  ] = useSelector(
+    (state) => [
+      selectors.getActiveToolName(state) === tool.handlerKey,
+    ],
+  );
 
   return (
     <ActionButton
@@ -143,6 +191,7 @@ const CustomToolButton = ({ tool }) => {
       title={tool.text}
       img={tool.img}
       onClick={() => handleSetToolModeAndGroup(tool.handlerKey)}
+      forceTooltipPosition={'left'}
     />
   );
 };

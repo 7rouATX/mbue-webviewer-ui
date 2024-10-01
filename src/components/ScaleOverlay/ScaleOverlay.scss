@@ -49,9 +49,11 @@
       width: 100%;
       padding: var(--padding-small) var(--padding);
       background-color: transparent;
-      color: var(--secondary-button-text);
+      // color: var(--secondary-button-text);
+      color: var(--mbue-pink);
       font-weight: normal;
       border: 1px solid var(--secondary-button-border);
+      border-color: var(--mbue-pink);
 
       &:hover {
         @extend %secondary-button-hover;
@@ -117,7 +119,7 @@
         /* match the border of the button so they line up */
         border-top: solid 1px transparent;
       }
-      
+
       & ul {
         margin: 0;
         list-style-type: none;
@@ -132,7 +134,8 @@
         pointer-events: all;
         z-index: 1000;
         background-color: var(--component-background);
-        box-shadow: 0px 0px 4px var(--box-shadow);
+        // box-shadow: 0px 0px 4px var(--box-shadow);
+        box-shadow: 0px 0px 4px var(--mbue-pink);
         padding-left: 0px;
         padding-bottom: var(--padding-small);
       }
@@ -215,7 +218,8 @@
         background-color: var(--dropdown-item-active);
 
         .options {
-          color: var(--dropdown-item-active-text);
+          // color: var(--dropdown-item-active-text);
+          color: var(--mbue-pink);
         }
 
         .Icon {
