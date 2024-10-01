@@ -182,7 +182,11 @@ export default {
           hiddenOnMobileDevice: true,
         },
         // { type: 'divider', hidden: ['small-mobile', 'mobile', 'tablet'] },
-        { type: 'spacer' },
+        // {
+        //   type: 'toolButton',
+        //   img: 'icon-header-zoom-marquee',
+        //   toolName: 'MarqueeZoomTool',
+        // },
         {
           type: 'toolButton',
           toolName: 'Pan',
@@ -191,11 +195,11 @@ export default {
           type: 'toolButton',
           toolName: 'AnnotationEdit',
         },
-        { type: 'spacer' },
-        {
-          type: 'customElement',
-          render: () => <MbueToolRow />,
-        },
+        // { type: 'spacer' },
+        // {
+        //   type: 'customElement',
+        //   render: () => <MbueToolRow />,
+        // },
         // { type: 'toolButton', toolName: 'Pan' },
         // { type: 'toolButton', toolName: 'TextSelect' }, // For mobile
         // { type: 'toolButton', toolName: 'AnnotationEdit', hidden: ['small-mobile', 'mobile'] },
@@ -224,14 +228,14 @@ export default {
           title: 'component.searchPanel',
           hidden: ['small-mobile'],
         },
-        {
-          type: 'toggleElementButton',
-          dataElement: 'toggleNotesButton',
-          img: 'icon-header-chat-line',
-          title: 'component.notesPanel',
-          element: 'notesPanel',
-          hidden: ['small-mobile'],
-        },
+        // {
+        //   type: 'toggleElementButton',
+        //   dataElement: 'toggleNotesButton',
+        //   img: 'icon-header-chat-line',
+        //   title: 'component.notesPanel',
+        //   element: 'notesPanel',
+        //   hidden: ['small-mobile'],
+        // },
         {
           type: 'actionButton',
           dataElement: 'moreButton',
