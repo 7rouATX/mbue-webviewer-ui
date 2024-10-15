@@ -29,7 +29,8 @@ app.get('/', (req, res) => {
   res.sendFile(path.resolve(__dirname, 'src/index.html'));
 });
 
-const sampleURL = encodeURIComponent(JSON.stringify('https://pdftron.s3.amazonaws.com/downloads/pl/demo-annotated.pdf'));
+// const sampleURL = encodeURIComponent(JSON.stringify('https://pdftron.s3.amazonaws.com/downloads/pl/demo-annotated.pdf'));
+const sampleURL = encodeURIComponent(JSON.stringify('http://localhost:3000/assets/smart_diff.pdf'));
 
 app.get('/sample-url', (req, res) => {
 

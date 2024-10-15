@@ -44,7 +44,7 @@ class LeftPanelTabs extends React.Component {
 
     return (
       <Element className="LeftPanelTabs" dataElement="leftPanelTabs">
-        {showPortfolio &&
+        {/* {showPortfolio &&
           <Button
             isActive={this.isActive(DataElements.PORTFOLIO_PANEL)}
             dataElement={DataElements.PORTFOLIO_PANEL_BUTTON}
@@ -52,7 +52,7 @@ class LeftPanelTabs extends React.Component {
             onClick={() => setActiveLeftPanel(DataElements.PORTFOLIO_PANEL)}
             title="portfolio.portfolioPanelTitle"
             tabIndex={isLeftPanelOpen ? 0 : -1}
-          />}
+          />} */}
         <Button
           isActive={this.isActive('thumbnailsPanel')}
           dataElement="thumbnailsPanelButton"
@@ -61,14 +61,14 @@ class LeftPanelTabs extends React.Component {
           title="component.thumbnailsPanel"
           tabIndex={isLeftPanelOpen ? 0 : -1}
         />
-        <Button
+        {/* <Button
           isActive={this.isActive('outlinesPanel')}
           dataElement="outlinesPanelButton"
           img="icon-panel-outlines"
           onClick={() => setActiveLeftPanel('outlinesPanel')}
           title="component.outlinesPanel"
           tabIndex={isLeftPanelOpen ? 0 : -1}
-        />
+        /> */}
         <Button
           isActive={this.isActive('layersPanel')}
           dataElement="layersPanelButton"
@@ -77,30 +77,30 @@ class LeftPanelTabs extends React.Component {
           title="component.layersPanel"
           tabIndex={isLeftPanelOpen ? 0 : -1}
         />
-        <Button
+        {/* <Button
           isActive={this.isActive('bookmarksPanel')}
           dataElement="bookmarksPanelButton"
           img="ic_bookmarks_black_24px"
           onClick={() => setActiveLeftPanel('bookmarksPanel')}
           title="component.bookmarksPanel"
           tabIndex={isLeftPanelOpen ? 0 : -1}
-        />
-        <Button
+        /> */}
+        {/* <Button
           isActive={this.isActive('signaturePanel')}
           dataElement="signaturePanelButton"
           img="icon-tool-signature"
           onClick={() => setActiveLeftPanel('signaturePanel')}
           title="component.signaturePanel"
           tabIndex={isLeftPanelOpen ? 0 : -1}
-        />
-        <Button
+        /> */}
+        {/* <Button
           isActive={this.isActive('attachmentPanel')}
           dataElement="attachmentPanelButton"
           img="ic_fileattachment_24px"
           onClick={() => setActiveLeftPanel('attachmentPanel')}
           title="component.attachmentPanel"
           tabIndex={isLeftPanelOpen ? 0 : -1}
-        />
+        /> */}
         {notesInLeftPanel &&
           <Button
             isActive={this.isActive(DataElements.NOTES_PANEL)}
