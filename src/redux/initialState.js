@@ -4,7 +4,6 @@ import core from 'core';
 import ToggleZoomOverlay from 'components/ToggleZoomOverlay';
 import TrackChangeOverlay from 'components/TrackChangeOverlay';
 import ToolsOverlay from 'components/ToolsOverlay';
-import Ribbons from 'components/Ribbons';
 import ApplyFormFieldButton from 'components/ApplyFormFieldButton';
 import DataElements from 'constants/dataElement';
 import defaultTool from 'constants/defaultTool';
@@ -32,7 +31,7 @@ import { getInstanceID } from 'helpers/getRootNode';
 import { initialColors, initialTextColors } from 'helpers/initialColorStates';
 import { defaultModularComponents, defaultModularHeaders, defaultFlyoutMap, defaultPanels } from './modularComponents';
 import { PANEL_SIZES } from 'constants/panel';
-import MbueToolRow from 'src/components/MbueToolRow';
+import LayersHeaderButton from 'components/LayersHeaderButton';
 
 const { ToolNames } = window.Core.Tools;
 const instanceId = getInstanceID();
@@ -98,6 +97,7 @@ export default {
       [DataElements.FORM_FIELD_INDICATOR_CONTAINER]: true,
       [DataElements.CUSTOM_MODAL]: true,
       [DataElements.RICH_TEXT_STYLE_CONTAINER]: true,
+      layersMenu: false
     },
     hiddenElements: {},
     panelWidths: {
@@ -189,11 +189,16 @@ export default {
         // },
         {
           type: 'toolButton',
-          toolName: 'Pan',
+          toolName: 'AnnotationEdit',
         },
         {
           type: 'toolButton',
-          toolName: 'AnnotationEdit',
+          toolName: 'Pan',
+        },
+        {
+          type: 'customElement',
+          dataElement: 'layersMenuButton',
+          render: () => <LayersHeaderButton />,
         },
         // { type: 'spacer' },
         // {

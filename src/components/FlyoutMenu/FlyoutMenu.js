@@ -31,7 +31,8 @@ const MENUS = [
   DataElements.TOOL_COMMENT_MENU,
   DataElements.TOOL_DRAW_MENU,
   DataElements.TOOL_MEASURE_MENU,
-  DataElements.TOOL_MOBILE_MENU
+  DataElements.TOOL_MOBILE_MENU,
+  'layersMenu',
 ];
 
 const TRIGGERS = [
@@ -45,10 +46,11 @@ const TRIGGERS = [
   DataElements.THUMBNAILS_CONTROL_MANIPULATE_POPUP_TRIGGER,
   DataElements.THUMBNAILS_CONTROL_MANIPULATE_POPUP_SMALL_TRIGGER,
   'tabTrigger',
-  `${DataElements.TOOL_COMMENT_OVERLAY_BUTTON  }_CONTAINER`,
-  `${DataElements.TOOL_DRAW_OVERLAY_BUTTON  }_CONTAINER`,
-  `${DataElements.TOOL_MEASURE_OVERLAY_BUTTON  }_CONTAINER`,
-  `${DataElements.TOOL_MOBILE_OVERLAY_BUTTON  }_CONTAINER`,
+  `${DataElements.TOOL_COMMENT_OVERLAY_BUTTON}_CONTAINER`,
+  `${DataElements.TOOL_DRAW_OVERLAY_BUTTON}_CONTAINER`,
+  `${DataElements.TOOL_MEASURE_OVERLAY_BUTTON}_CONTAINER`,
+  `${DataElements.TOOL_MOBILE_OVERLAY_BUTTON}_CONTAINER`,
+  'layersMenuButton',
 ];
 
 const propTypes = {
@@ -69,13 +71,15 @@ const viewerHeight = window.isApryseWebViewerWebComponent ? getRootNode()?.host.
 function FlyoutMenu({ menu, trigger, onClose, children, ariaLabel }) {
   const dispatch = useDispatch();
 
-  const allOtherMenus = useMemo(() => MENUS.filter((m) => m !== menu), [menu]);
+  const allOtherMenus = useMemo(() => MENUS.filter(m => m !== menu), [menu]);
 
   const isDisabled = useSelector((state) => selectors.isElementDisabled(state, menu));
   const isOpen = useSelector((state) => selectors.isElementOpen(state, menu));
+  // const isOpen = true
 
   const isInDesktopOnlyMode = useSelector((state) => selectors.isInDesktopOnlyMode(state));
-  const pageManipulationOverlayAlternativePosition = useSelector((state) => selectors.getPageManipulationOverlayAlternativePosition(state),
+  const pageManipulationOverlayAlternativePosition = useSelector((state) =>
+    selectors.getPageManipulationOverlayAlternativePosition(state),
   );
 
   const closeMenu = useCallback(() => {
@@ -87,7 +91,7 @@ function FlyoutMenu({ menu, trigger, onClose, children, ariaLabel }) {
   useArrowFocus(!isDisabled && isOpen, closeMenu, overlayRef);
 
   const onClickOutside = useCallback(
-    (e) => {
+    e => {
       const menuButton = getRootNode().querySelector(`[data-element="${trigger}"]`);
       const clickedMenuButton = menuButton?.contains(e.target);
       if (!clickedMenuButton) {
