@@ -648,6 +648,7 @@ export const closeElements = (dataElements) => (dispatch) => {
 };
 
 const rightPanelList = ['searchPanel', DataElements.NOTES_PANEL, 'comparePanel', 'redactionPanel', 'wv3dPropertiesPanel', 'textEditingPanel', 'watermarkPanel'];
+
 export const toggleElement = (dataElement) => (dispatch, getState) => {
   const state = getState();
   const rightGenericPanels = getGenericPanels(state, 'right');
