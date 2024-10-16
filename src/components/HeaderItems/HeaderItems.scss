@@ -6,7 +6,7 @@
   width: 100%;
   height: 100%;
   position: relative;
-  padding: 0 4px;
+  padding: 0 1.5rem;
 
   // Temporary hack for when two dividers are next to each other. This
   // never looks right so we hide one of them. In office editor, left panel
@@ -17,13 +17,13 @@
   }
 
   >.Button, >.toggle-element-button {
-    margin: 0 6px;
-    @include mobile {
-      margin: 0 5px;
-    }
-    @include tablet {
-      margin: 0 10px;
-    }
+    margin: 0 0;
+    // @include mobile {
+    //   margin: 0 5px;
+    // }
+    // @include tablet {
+    //   margin: 0 10px;
+    // }
   }
 
   .tool-group-button {
@@ -167,9 +167,9 @@
     scroll-snap-align: start;
   }
 
-  > .Button , .tool-group-button {
-    width: 48px;
-    height: 48px;
+  .Button , .tool-group-button {
+    width: 32px;
+    height: 32px;
   }
 
   .Button {
@@ -184,5 +184,9 @@
         background: var(--tools-button-active);
       }
     }
+  }
+
+  .zoom-overlay {
+    height: 32px;
   }
 }

@@ -78,6 +78,7 @@ const ThumbnailControls = ({ index }) => {
       onClickAnnouncement={`${t('action.delete')} ${t('action.modal')} ${t('action.isOpen')}`}
     />,
   };
+
   let isCustomized = false;
   const occurredButtons = [];
   const buttons = pageThumbnailControlMenuItems.map((item) => {
@@ -126,7 +127,9 @@ const ThumbnailControls = ({ index }) => {
 
   if (isElementDisabled) {
     return null;
-  } if (isXod || isOffice || document?.isWebViewerServerDocument()) {
+  }
+
+  if (isXod || isOffice || document?.isWebViewerServerDocument()) {
     return (
       <div className="thumbnailControls-overlay" data-element={dataElementName}
         style={{ display: 'flex' }}
