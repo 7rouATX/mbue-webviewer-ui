@@ -74,6 +74,7 @@ export default {
       [DataElements.CALIBRATION_POPUP_BUTTON]: { disabled: true, priorty: 2 },
       [DataElements.LEGACY_RICH_TEXT_POPUP]: { disabled: true, priority: 2 },
       [DataElements.LOGO_BAR]: { disabled: true, priority: 2 },
+      [DataElements.PAGE_MANIPULATION_OVERLAY_BUTTON]: { disabled: true, priority: 2 },
     },
     selectedScale: initialScale,
     isAddingNewScale: false,
@@ -850,7 +851,11 @@ export default {
       { type: 'divider' },
       { dataElement: 'leftPanelPageTabsMoreSmall' },
     ],
-    thumbnailControlMenu: [{ dataElement: 'thumbRotateClockwise' }, { dataElement: 'thumbDelete' }],
+    thumbnailControlMenu: [
+      { dataElement: 'thumbRotateClockwise' },
+      // { dataElement: 'thumbDelete' },
+      { dataElement: 'thumbRotateCounterClockwise' },
+    ],
     toolButtonObjects: {
       AnnotationCreateCountMeasurement: {
         dataElement: 'countMeasurementToolButton',
