@@ -234,14 +234,14 @@ export default {
           title: 'component.searchPanel',
           hidden: ['small-mobile'],
         },
-        // {
-        //   type: 'toggleElementButton',
-        //   dataElement: 'toggleNotesButton',
-        //   img: 'icon-header-chat-line',
-        //   title: 'component.notesPanel',
-        //   element: 'notesPanel',
-        //   hidden: ['small-mobile'],
-        // },
+        {
+          type: 'toggleElementButton',
+          dataElement: 'toggleNotesButton',
+          img: 'icon-header-chat-line',
+          title: 'component.notesPanel',
+          element: 'notesPanel',
+          hidden: ['small-mobile'],
+        },
         {
           type: 'actionButton',
           dataElement: 'moreButton',
