@@ -253,6 +253,10 @@ export default {
           },
           hidden: ['mobile', 'tablet', 'desktop'],
         },
+        {
+          type: 'toolButton',
+          toolName: 'MarqueeZoomTool',
+        }
       ],
       'small-mobile-more-buttons': [
         {
@@ -1780,7 +1784,8 @@ export default {
       AnnotationEdit: {
         dataElement: 'selectToolButton',
         title: 'tool.select',
-        img: 'multi select',
+        // img: 'multi select',
+        img: 'icon-pointer',
         showColor: 'never',
       },
       TextSelect: { dataElement: 'textSelectButton', img: 'icon-header-select-line', showColor: 'never' },

@@ -12,6 +12,7 @@ $left-panel-header-margin-left: 16px;
 $left-header-width: 41px;
 $right-header-width: 41px;
 $logo-bar-height: 24px;
+$mbue-tool-bar-height: 48px;
 
 // Modular headers
 $modular-header-min-height: 32px;
@@ -365,14 +366,14 @@ $light-gray: #e7ebee;
     }
 
     &.tools-header-open {
-      height: calc(100% - 76px); // minus the height of both headers;
+      height: calc(100% - $mbue-tool-bar-height); // minus the height of both headers;
 
       &.ModularPanel {
         height: calc(100% - 98px); // minus the height of the top header - in modular UI we change the height of the top header
       }
 
       &.logo-bar-enabled {
-        height: calc(100% - 76px - $logo-bar-height);
+        height: calc(100% - $mbue-tool-bar-height - $logo-bar-height);
       }
     }
 
@@ -465,7 +466,7 @@ $light-gray: #e7ebee;
   cursor: default;
   background: var(--disabled-button-color);
   color: var(--primary-button-text);
-  
+
   span {
     color: var(--primary-button-text);
   }
