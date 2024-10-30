@@ -48,7 +48,7 @@ function ZoomOverlay(props) {
       {zoomList.map((zoomValue, i) => (
         <OverlayItem key={i} onClick={() => onClickZoomLevelOption(zoomValue)} buttonName={`${zoomValue * 100}%`} selected={currentZoomLevel === zoomValue} role="option" />
       ))}
-      {!isReaderMode && (
+      {/* {!isReaderMode && (
         <>
           {!isMarqueeToolButtonDisabled && (
             <div className="dividerSmall" />
@@ -63,7 +63,7 @@ function ZoomOverlay(props) {
             />
           </div>
         </>
-      )}
+      )} */}
     </>
   );
 }
