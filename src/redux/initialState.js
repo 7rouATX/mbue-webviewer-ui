@@ -32,6 +32,7 @@ import { initialColors, initialTextColors } from 'helpers/initialColorStates';
 import { defaultModularComponents, defaultModularHeaders, defaultFlyoutMap } from './modularComponents';
 import { PANEL_SIZES } from 'constants/panel';
 import LayersHeaderButton from 'components/LayersHeaderButton';
+import LayersToggleButtons from 'components/LayersHeaderButton/LayersToggleButtons';
 
 const { ToolNames } = window.Core.Tools;
 const instanceId = getInstanceID();
@@ -247,7 +248,12 @@ export default {
         {
           type: 'toolButton',
           toolName: 'MarqueeZoomTool',
-        }
+        },
+        {
+          type: 'customElement',
+          dataElement: 'layersToggleMenuButton',
+          render: () => <LayersToggleButtons />,
+        },
       ],
       'small-mobile-more-buttons': [
         {
