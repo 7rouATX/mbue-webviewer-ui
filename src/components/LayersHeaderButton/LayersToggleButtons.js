@@ -36,6 +36,21 @@ function LayersToggleButtons(props) {
           documentViewer.updateView();
         });
       } else {
+        const annots = core.getAnnotationManager().getAnnotationsList();
+        const diffLayer = layers.find((layer) => layer.name.toLowerCase().includes('smart diff'));
+        if (diffLayer.visible) {
+          annots.forEach((annot) => {
+            if (annot.Author === 'mbue') {
+              annot.Hidden = false;
+            }
+          });
+        } else {
+          annots.forEach((annot) => {
+            if (annot.Author === 'mbue') {
+              annot.Hidden = true;
+            }
+          });
+        }
         documentViewer.refreshAll();
         documentViewer.updateView();
       }
@@ -44,7 +59,8 @@ function LayersToggleButtons(props) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'row-reverse', gap: '4px' }}>
-      {(layers?.length || 0) > 0 && layers.some((layer) => layer.name.toLowerCase().includes('smart')) &&
+      {(layers?.length || 0) > 0 &&
+        layers.some((layer) => layer.name.toLowerCase().includes('smart')) &&
         layers.map((layer, i) => (
           <LayerButton key={layer.id} layer={layer} layerUpdated={(updatedLayer) => onLayerUpdated(updatedLayer, i)} />
         ))}
