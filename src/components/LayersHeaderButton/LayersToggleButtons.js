@@ -30,30 +30,30 @@ function LayersToggleButtons(props) {
     const doc = core.getDocument();
     if (doc) {
       doc.setLayersArray(layers);
-      if (core.isFullPDFEnabled()) {
-        toggleAnnotationsVisibility(layers).then(() => {
-          documentViewer.refreshAll();
-          documentViewer.updateView();
+      // if (core.isFullPDFEnabled()) {
+      //   toggleAnnotationsVisibility(layers).then(() => {
+      //     documentViewer.refreshAll();
+      //     documentViewer.updateView();
+      //   });
+      // } else {
+      const annots = core.getAnnotationManager().getAnnotationsList();
+      const diffLayer = layers.find((layer) => layer.name.toLowerCase().includes('smart diff'));
+      if (diffLayer.visible) {
+        annots.forEach((annot) => {
+          if (annot.Author === 'mbue') {
+            annot.Hidden = false;
+          }
         });
       } else {
-        const annots = core.getAnnotationManager().getAnnotationsList();
-        const diffLayer = layers.find((layer) => layer.name.toLowerCase().includes('smart diff'));
-        if (diffLayer.visible) {
-          annots.forEach((annot) => {
-            if (annot.Author === 'mbue') {
-              annot.Hidden = false;
-            }
-          });
-        } else {
-          annots.forEach((annot) => {
-            if (annot.Author === 'mbue') {
-              annot.Hidden = true;
-            }
-          });
-        }
-        documentViewer.refreshAll();
-        documentViewer.updateView();
+        annots.forEach((annot) => {
+          if (annot.Author === 'mbue') {
+            annot.Hidden = true;
+          }
+        });
       }
+      documentViewer.refreshAll();
+      documentViewer.updateView();
+      // }
     }
   }, [layers]);
 
