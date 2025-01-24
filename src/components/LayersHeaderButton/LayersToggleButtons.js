@@ -3,11 +3,11 @@ import { connect, useSelector, useDispatch } from 'react-redux';
 import actions from 'actions';
 import selectors from 'selectors';
 import core from 'core';
-import { toggleAnnotationsVisibility } from '../LayersPanel/helper';
+// import { toggleAnnotationsVisibility } from '../LayersPanel/helper';
 
 import LayerButton from 'components/Layer/LayerButton';
 
-function LayersToggleButtons(props) {
+function LayersToggleButtons() {
   const dispatch = useDispatch();
 
   const [layers] = useSelector((state) => [selectors.getLayers(state)]);
@@ -38,19 +38,22 @@ function LayersToggleButtons(props) {
       // } else {
       const annots = core.getAnnotationManager().getAnnotationsList();
       const diffLayer = layers.find((layer) => layer.name.toLowerCase().includes('smart diff'));
-      if (diffLayer.visible) {
-        annots.forEach((annot) => {
-          if (annot.Author === 'mbue') {
-            annot.Hidden = false;
-          }
-        });
-      } else {
-        annots.forEach((annot) => {
-          if (annot.Author === 'mbue') {
-            annot.Hidden = true;
-          }
-        });
+      if (diffLayer) {
+        if (diffLayer.visible) {
+          annots.forEach((annot) => {
+            if (annot.Author === 'mbue') {
+              annot.Hidden = false;
+            }
+          });
+        } else {
+          annots.forEach((annot) => {
+            if (annot.Author === 'mbue') {
+              annot.Hidden = true;
+            }
+          });
+        }
       }
+
       documentViewer.refreshAll();
       documentViewer.updateView();
       // }
