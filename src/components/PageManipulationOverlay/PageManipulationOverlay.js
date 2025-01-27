@@ -20,7 +20,7 @@ function InitialPageManipulationOverlay({ children, pageNumbers, pageManipulatio
 
     if (!component) {
       if (type === 'divider') {
-        component = <div className="divider" />;
+        // component = <div className="divider" />;
       }
 
       if (type === 'customPageOperation') {
@@ -80,9 +80,9 @@ function PageManipulationOverlay(props) {
 
   return (
     <InitialPageManipulationOverlay pageNumbers={pageNumbers} pageManipulationOverlayItems={filteredPageManipulationOverlayItems}>
-      { !isXod && !isOffice && <PageAdditionalControls pageNumbers={pageNumbers} dataElement="pageAdditionalControls" /> }
+      {/* { !isXod && !isOffice && <PageAdditionalControls pageNumbers={pageNumbers} dataElement="pageAdditionalControls" /> } */}
       <PageRotationControls pageNumbers={pageNumbers} dataElement="pageRotationControls" />
-      { !isXod && !isOffice && <PageManipulationControls pageNumbers={pageNumbers} dataElement="pageManipulationControls" /> }
+      {/* { !isXod && !isOffice && <PageManipulationControls pageNumbers={pageNumbers} dataElement="pageManipulationControls" /> } */}
     </InitialPageManipulationOverlay>
   );
 }
