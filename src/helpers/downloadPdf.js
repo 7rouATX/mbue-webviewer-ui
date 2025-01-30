@@ -21,6 +21,12 @@ let previousWatermarkSettings = { };
 let previousFileName = '';
 
 export default async (dispatch, options = {}, documentViewerKey = 1) => {
+  const documentDownloadUrl = window.localStorage.getItem('wv-document-download-url');
+  if (documentDownloadUrl) {
+    window.open(documentDownloadUrl, '_blank');
+    return;
+  }
+
   let doc = core.getDocument(documentViewerKey);
   if (previousFileName !== doc?.getFilename()) {
     previousFileName = doc?.getFilename();
