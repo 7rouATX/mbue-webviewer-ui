@@ -175,6 +175,18 @@ const sortStrategies = {
       return core.getDisplayAuthor(currNote['Author']);
     },
   },
+  Subject: {
+    getSortedNotes: (notes) => notes.sort((a, b) => {
+      const subjectA = core.getDisplayAuthor(a['Subject'])?.toUpperCase();
+      const subjectB = core.getDisplayAuthor(b['Subject'])?.toUpperCase();
+
+      return subjectA < subjectB ? -1 : subjectA > subjectB ? 1 : 0;
+    }),
+    shouldRenderSeparator: (prevNote, currNote) => prevNote['Subject'] !== currNote['Subject'],
+    getSeparatorContent: (prevNote, currNote) => {
+      return currNote['Subject'];
+    },
+  },
   type: {
     getSortedNotes: (notes) => notes.sort((a, b) => {
       const typeA = getAnnotationClass(a);
@@ -253,5 +265,6 @@ export const NotesPanelSortStrategy = {
   STATUS: 'status',
   AUTHOR: 'author',
   TYPE: 'type',
-  COLOR: 'color'
+  COLOR: 'color',
+  SUBJECT: 'Subject',
 };
