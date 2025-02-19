@@ -37,21 +37,16 @@ function LayersToggleButtons() {
       //   });
       // } else {
       const annots = core.getAnnotationManager().getAnnotationsList();
-      const diffLayer = layers.find((layer) => layer.name.toLowerCase().includes('smart diff'));
+      const diffLayer = layers.find((layer) =>
+        /smart (diff|overlay)/i.test(layer.name)
+      );
+
       if (diffLayer) {
-        if (diffLayer.visible) {
-          annots.forEach((annot) => {
-            if (annot.Author === 'mbue') {
-              annot.Hidden = false;
-            }
-          });
-        } else {
-          annots.forEach((annot) => {
-            if (annot.Author === 'mbue') {
-              annot.Hidden = true;
-            }
-          });
-        }
+        annots.forEach((annot) => {
+          if (annot.Author === 'mbue') {
+            annot.Hidden = !diffLayer.visible;
+          }
+        });
       }
 
       documentViewer.refreshAll();

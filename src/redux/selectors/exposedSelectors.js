@@ -1085,6 +1085,7 @@ export const canRedo = (state) => {
 };
 
 export const getIsCustomUIEnabled = (state) => {
+  // return false;
   return getHashParameters('ui', 'default') != 'legacy' || getFeatureFlags(state).customizableUI;
 };
 

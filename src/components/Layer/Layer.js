@@ -59,7 +59,7 @@ function Layer(props) {
               <div className="content-container">
                 <Choice
                   id={`${layer.id}`}
-                  label={layer.name}
+                  label={layer.name.replace('mbue ','').replace('Diff','Overlay')}
                   aria-label={`${layer.name} ${t('formField.types.checkbox')}`}
                   onChange={() => onChange(!layer.visible)}
                   checked={layer.visible}
@@ -70,7 +70,7 @@ function Layer(props) {
               </div>
             ) : (
               <div className="content-container">
-                <Label label={layer.name}></Label>
+                <Label label={layer.name.replace('mbue ','').replace('Diff','Overlay')}></Label>
               </div>
             )
           }
