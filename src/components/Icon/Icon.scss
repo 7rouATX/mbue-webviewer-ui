@@ -8,6 +8,7 @@
   height: 22px;
   pointer-events: none;
   color: var(--icon-color);
+  position: relative;
 
   &.icon-border {
     rect {
@@ -52,5 +53,9 @@
 
   path[fill='stroke'] {
     fill: none;
+  }
+
+  &>svg {
+    position: absolute;
   }
 }
